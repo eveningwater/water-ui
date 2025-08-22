@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { RadioProps } from '../../types';
-import { radioStyles } from './index-style';
+import { radioStyles } from './style';
 
 export class EwRadio extends BaseComponent {
   private radioProps: RadioProps = {};

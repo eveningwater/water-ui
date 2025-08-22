@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { ColProps } from '../../types';
-import { colStyles } from './index-style';
+import { colStyles } from './style';
 
 export class EwCol extends BaseComponent {
   private colProps: ColProps = {};

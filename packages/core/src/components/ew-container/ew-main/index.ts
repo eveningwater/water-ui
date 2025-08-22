@@ -1,5 +1,5 @@
 import { BaseComponent } from '../../../utils/base-component';
-import { containerStyles } from '../index-style';
+import { containerStyles } from '../style';
 
 export class EwMain extends BaseComponent {
   protected initProps(): void {

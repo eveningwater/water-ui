@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { IconProps } from '../../types';
-import { iconStyles } from './index-style';
+import { iconStyles } from './style';
 
 
 export class EwIcon extends BaseComponent {

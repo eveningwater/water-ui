@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { HeaderProps } from '../../../types';
-import { containerStyles } from '../index-style';
+import { containerStyles } from '../style';
 
 export class EwHeader extends BaseComponent {
   private headerProps: HeaderProps = {};

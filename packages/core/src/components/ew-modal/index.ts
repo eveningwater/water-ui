@@ -1,7 +1,7 @@
 import { BaseComponent } from '../../utils/base-component';
 import { CloseIcon } from '@water-ui/icons';
 import { ModalProps } from '../../types';
-import { modalStyles } from './index-style';
+import { modalStyles } from './style';
 
 export class EwModal extends BaseComponent {
   private modalProps: ModalProps = {};

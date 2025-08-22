@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { RadioGroupProps } from '../../types';
-import { radioGroupStyles } from './index-style';
+import { radioGroupStyles } from './style';
 
 export class EwRadioGroup extends BaseComponent {
   private groupProps: RadioGroupProps = {

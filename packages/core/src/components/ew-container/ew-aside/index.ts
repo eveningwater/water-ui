@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { AsideProps } from '../../../types';
-import { containerStyles } from '../index-style';
+import { containerStyles } from '../style';
 
 export class EwAside extends BaseComponent {
   private asideProps: AsideProps = {};

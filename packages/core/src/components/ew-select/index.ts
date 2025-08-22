@@ -1,7 +1,7 @@
 import { BaseComponent } from "../../utils/base-component";
 import { ArrowIcon, ClearIcon, LoadingIcon } from "@water-ui/icons";
 import { SelectProps } from "../../types";
-import { selectStyles } from "./index-style";
+import { selectStyles } from "./style";
 import "../ew-checkbox";
 
 interface SelectOption {

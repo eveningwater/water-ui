@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { RowProps } from '../../types';
-import { rowStyles } from './index-style';
+import { rowStyles } from './style';
 
 export class EwRow extends BaseComponent {
   private rowProps: RowProps = {};

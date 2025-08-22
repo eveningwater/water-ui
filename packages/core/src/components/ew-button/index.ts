@@ -2,7 +2,7 @@ import { BaseComponent } from '../../utils/base-component';
 import { LoadingIcon } from '@water-ui/icons';
 import { executeInlineCode } from '@water-ui/utils';
 import { ButtonProps } from '../../types';
-import { buttonStyles } from './index-style';
+import { buttonStyles } from './style';
 
 export class EwButton extends BaseComponent {
   private buttonProps: ButtonProps = {};

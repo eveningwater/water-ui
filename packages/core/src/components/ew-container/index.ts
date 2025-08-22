@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { ContainerProps } from '../../types';
-import { containerStyles } from './index-style';
+import { containerStyles } from './style';
 import { EwHeader } from './ew-header';
 import { EwAside } from './ew-aside';
 import { EwMain } from './ew-main';

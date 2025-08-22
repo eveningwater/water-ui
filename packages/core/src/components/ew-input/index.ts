@@ -1,7 +1,7 @@
 import { BaseComponent } from '../../utils/base-component';
 import { ClearIcon, EyeIcon, EyeOffIcon } from '@water-ui/icons';
 import { InputProps } from '../../types';
-import { inputStyles } from './index-style';
+import { inputStyles } from './style';
 
 export class EwInput extends BaseComponent {
   private inputProps: InputProps = {};

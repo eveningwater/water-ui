@@ -1,7 +1,7 @@
 import { BaseComponent } from '../../utils/base-component';
 import { PlusIcon, MinusIcon, ClearIcon } from '@water-ui/icons';
 import { InputNumberProps } from '../../types';
-import { inputNumberStyles } from './index-style';
+import { inputNumberStyles } from './style';
 
 export class EwInputNumber extends BaseComponent {
   private inputNumberProps: InputNumberProps = {};

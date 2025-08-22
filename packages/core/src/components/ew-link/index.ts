@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { LinkProps } from '../../types';
-import { linkStyles } from './index-style';
+import { linkStyles } from './style';
 
 export class EwLink extends BaseComponent {
   private linkProps: LinkProps = {};

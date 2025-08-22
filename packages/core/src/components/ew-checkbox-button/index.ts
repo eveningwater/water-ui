@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { CheckboxProps } from '../../types';
-import { checkboxButtonStyles } from './index-style';
+import { checkboxButtonStyles } from './style';
 
 export class EwCheckboxButton extends BaseComponent {
   private checkboxProps: CheckboxProps = {};

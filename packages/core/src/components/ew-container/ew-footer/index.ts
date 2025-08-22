@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { FooterProps } from '../../../types';
-import { containerStyles } from '../index-style';
+import { containerStyles } from '../style';
 
 export class EwFooter extends BaseComponent {
   private footerProps: FooterProps = {};

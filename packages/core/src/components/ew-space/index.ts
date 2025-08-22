@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { SpaceProps } from '../../types';
-import { spaceStyles } from './index-style';
+import { spaceStyles } from './style';
 import { EwSpaceItem } from './ew-space-item';
 
 export class EwSpace extends BaseComponent {

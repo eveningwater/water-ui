@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { SpaceItemProps } from '../../../types';
-import { spaceItemStyles } from './index-style';
+import { spaceItemStyles } from './style';
 
 export class EwSpaceItem extends BaseComponent {
   private spaceItemProps: SpaceItemProps = {};

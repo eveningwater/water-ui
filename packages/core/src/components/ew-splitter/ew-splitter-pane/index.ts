@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { SplitterPaneProps } from '../../../types';
-import { splitterPaneStyles } from './index-style';
+import { splitterPaneStyles } from './style';
 
 export class EwSplitterPane extends BaseComponent {
   private paneProps: SplitterPaneProps = {};

@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../../utils/base-component';
 import { CheckboxGroupProps } from '../../../types';
-import { checkboxGroupStyles } from './index-style';
+import { checkboxGroupStyles } from './style';
 
 export class EwCheckboxGroup extends BaseComponent {
   private groupProps: CheckboxGroupProps = {

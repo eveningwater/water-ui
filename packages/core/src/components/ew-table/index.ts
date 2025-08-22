@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { TableProps, TableColumn } from '../../types';
-import { tableStyles } from './index-style';
+import { tableStyles } from './style';
 
 export class EwTable extends BaseComponent {
   private tableProps: TableProps = {

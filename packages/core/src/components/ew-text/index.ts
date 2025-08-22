@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { TextProps } from '../../types';
-import { textStyles } from './index-style';
+import { textStyles } from './style';
 
 export class EwText extends BaseComponent {
   private textProps: TextProps = {};

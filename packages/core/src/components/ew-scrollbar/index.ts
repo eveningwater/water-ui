@@ -1,6 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { ScrollbarProps } from '../../types';
-import { scrollbarStyles } from './index-style';
+import { scrollbarStyles } from './style';
 
 export class EwScrollbar extends BaseComponent {
   private scrollbarProps: ScrollbarProps = {};
