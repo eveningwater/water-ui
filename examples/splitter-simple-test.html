@@ -86,8 +86,7 @@
     
     <div class="controls">
       <button onclick="toggleLayout()">切换布局</button>
-      <button onclick="toggleDisabled()">切换禁用状态</button>
-      <button onclick="toggleCollapse()">折叠/展开面板</button>
+      <button onclick="toggleLazy()">切换懒加载模式</button>
     </div>
 
     <div class="status" id="status">
@@ -96,11 +95,11 @@
 
     <div class="splitter-test">
       <ew-splitter id="test-splitter">
-        <ew-splitter-pane size="30%" collapsible>
+        <ew-splitter-pane size="30%" collapsible min="50">
           <div class="pane-content">
             <div class="pane-header">左侧面板</div>
             <div class="pane-text">
-              这是左侧面板，可以拖拽调整大小，也可以折叠。
+              这是左侧面板，可以拖拽调整大小，悬停分割条后点击按钮可以折叠。
             </div>
           </div>
         </ew-splitter-pane>
@@ -129,7 +128,7 @@
     const eventLog = document.getElementById('event-log');
 
     let isVertical = false;
-    let isDisabled = false;
+    let isLazy = false;
 
     function updateStatus(message) {
       status.textContent = `状态: ${message}`;
@@ -141,14 +140,23 @@
     }
 
     // 监听事件
+    splitter.addEventListener('resize-start', (event) => {
+      addEventLog(`开始拖拽: 分割条 ${event.detail.index}, 尺寸 ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
     splitter.addEventListener('resize', (event) => {
-      addEventLog(`面板大小变化: ${event.detail.sizes.map(s => s.toFixed(1) + '%').join(', ')}`);
+      addEventLog(`面板大小变化: ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
+    splitter.addEventListener('resize-end', (event) => {
+      addEventLog(`结束拖拽: 分割条 ${event.detail.index}, 尺寸 ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
+    splitter.addEventListener('collapse', (event) => {
+      addEventLog(`折叠事件: 分割条 ${event.detail.index}, 方向 ${event.detail.type}, 尺寸 ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
     });
 
     const panes = splitter.querySelectorAll('ew-splitter-pane');
     panes.forEach((pane, index) => {
-      pane.addEventListener('collapse', (event) => {
-        addEventLog(`面板 ${index + 1} 折叠: ${event.detail.collapsed ? '是' : '否'}`);
+      pane.addEventListener('update:size', (event) => {
+        addEventLog(`面板 ${index + 1} 尺寸更新: ${event.detail.toFixed(0)}px`);
       });
     });
 
@@ -160,26 +168,15 @@
       addEventLog(`布局切换为: ${isVertical ? '垂直' : '水平'}`);
     };
 
-    window.toggleDisabled = function() {
-      isDisabled = !isDisabled;
-      if (isDisabled) {
-        splitter.setAttribute('disabled', '');
+    window.toggleLazy = function() {
+      isLazy = !isLazy;
+      if (isLazy) {
+        splitter.setAttribute('lazy', '');
       } else {
-        splitter.removeAttribute('disabled');
+        splitter.removeAttribute('lazy');
       }
-      updateStatus(`拖拽功能已${isDisabled ? '禁用' : '启用'}`);
-      addEventLog(`拖拽功能${isDisabled ? '禁用' : '启用'}`);
-    };
-
-    window.toggleCollapse = function() {
-      const collapsiblePane = splitter.querySelector('ew-splitter-pane[collapsible]');
-      if (collapsiblePane) {
-        if (collapsiblePane.isCollapsedState()) {
-          collapsiblePane.expandPane();
-        } else {
-          collapsiblePane.collapsePane();
-        }
-      }
+      updateStatus(`懒加载模式已${isLazy ? '开启' : '关闭'}`);
+      addEventLog(`懒加载模式${isLazy ? '开启' : '关闭'}`);
     };
 
     // 初始化

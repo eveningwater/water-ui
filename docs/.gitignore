@@ -1,0 +1,4 @@
+node_modules
+dist
+.ew-solid-press
+*.log

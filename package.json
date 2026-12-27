@@ -7,12 +7,15 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
+    "dev": "pnpm -r --filter './packages/*' --parallel dev",
     "build": "node build.js",
     "test": "cd packages/core && pnpm test",
-    "build:packages": "pnpm -r build",
+    "build:packages": "pnpm -r --filter './packages/*' build",
     "build:themes": "cd packages/themes && pnpm build:themes",
-    "lint": "pnpm -r lint",
+    "docs:dev": "pnpm --dir docs dev",
+    "docs:build": "pnpm --dir docs build",
+    "docs:preview": "pnpm --dir docs preview",
+    "lint": "pnpm -r --filter './packages/*' lint",
     "example": "cd examples && python3 -m http.server 8080"
   },
   "devDependencies": {

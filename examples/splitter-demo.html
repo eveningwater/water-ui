@@ -219,15 +219,15 @@
     <!-- 可折叠面板 -->
     <div class="demo-section">
       <h2 class="demo-title">可折叠面板</h2>
-      <p class="demo-description">添加 collapsible 属性可以创建可折叠的面板。</p>
+      <p class="demo-description">添加 collapsible 属性可以创建可折叠的面板，鼠标悬停分割条可看到折叠按钮。</p>
       
       <div class="splitter-demo">
         <ew-splitter>
-          <ew-splitter-pane size="25%" collapsible>
+          <ew-splitter-pane size="25%" collapsible min="50">
             <div class="pane-content">
               <div class="pane-header">可折叠面板</div>
               <div class="pane-text">
-                这个面板可以折叠。点击右上角的按钮来折叠或展开面板。
+                这个面板可以折叠。鼠标悬停到分割条上，点击折叠按钮来折叠或展开面板。
                 折叠后，面板会隐藏内容并释放空间给其他面板。
               </div>
             </div>
@@ -277,25 +277,26 @@
     <!-- 禁用拖拽 -->
     <div class="demo-section">
       <h2 class="demo-title">禁用拖拽</h2>
-      <p class="demo-description">设置 disabled 属性可以禁用拖拽功能。</p>
+      <p class="demo-description">任意相邻面板设置 resizable="false" 时，对应分割条不可拖拽。</p>
       
       <div class="splitter-demo">
-        <ew-splitter disabled>
-          <ew-splitter-pane size="40%">
+        <ew-splitter>
+          <ew-splitter-pane>
             <div class="pane-content">
-              <div class="pane-header">固定面板</div>
-              <div class="pane-text">
-                这个分割面板已禁用拖拽功能，面板大小无法调整。
-                适用于需要固定布局的场景。
-              </div>
+              <div class="pane-header">面板 1</div>
+              <div class="pane-text">可自由拖拽调整大小。</div>
             </div>
           </ew-splitter-pane>
-          <ew-splitter-pane size="60%">
+          <ew-splitter-pane resizable="false">
             <div class="pane-content">
-              <div class="pane-header">固定面板</div>
-              <div class="pane-text">
-                右侧面板也是固定的，无法通过拖拽调整大小。
-              </div>
+              <div class="pane-header">面板 2（拖拽禁用）</div>
+              <div class="pane-text">该面板禁用了 resizable，相邻分割条无法拖拽。</div>
+            </div>
+          </ew-splitter-pane>
+          <ew-splitter-pane>
+            <div class="pane-content">
+              <div class="pane-header">面板 3</div>
+              <div class="pane-text">可自由拖拽调整大小。</div>
             </div>
           </ew-splitter-pane>
         </ew-splitter>
@@ -305,7 +306,7 @@
     <!-- 事件监听 -->
     <div class="demo-section">
       <h2 class="demo-title">事件监听</h2>
-      <p class="demo-description">监听 resize 事件来获取面板大小变化。</p>
+      <p class="demo-description">监听 resize-start、resize、resize-end 与 collapse 事件来获取面板大小变化。</p>
       
       <div class="controls">
         <div class="control-group">
@@ -374,21 +375,33 @@
 <span class="tag">&lt;/ew-splitter&gt;</span>
 
 <span class="comment">&lt;!-- 禁用拖拽 --&gt;</span>
-<span class="tag">&lt;ew-splitter</span> <span class="attr">disabled</span><span class="tag">&gt;</span>
+<span class="tag">&lt;ew-splitter&gt;</span>
   <span class="tag">&lt;ew-splitter-pane</span> <span class="attr">size=</span><span class="value">"50%"</span><span class="tag">&gt;</span>
-    固定面板
+    面板 1
+  <span class="tag">&lt;/ew-splitter-pane&gt;</span>
+  <span class="tag">&lt;ew-splitter-pane</span> <span class="attr">resizable=</span><span class="value">"false"</span><span class="tag">&gt;</span>
+    面板 2（拖拽禁用）
   <span class="tag">&lt;/ew-splitter-pane&gt;</span>
 <span class="tag">&lt;/ew-splitter&gt;</span>
 
 <span class="comment">// JavaScript 事件监听</span>
 <span class="tag">const</span> splitter = document.querySelector(<span class="value">'ew-splitter'</span>);
+splitter.addEventListener(<span class="value">'resize-start'</span>, (event) => {
+  console.log(<span class="value">'开始拖拽:'</span>, event.detail.index, event.detail.sizes);
+});
 splitter.addEventListener(<span class="value">'resize'</span>, (event) => {
-  console.log(<span class="value">'面板大小变化:'</span>, event.detail.sizes);
+  console.log(<span class="value">'面板大小变化:'</span>, event.detail.index, event.detail.sizes);
+});
+splitter.addEventListener(<span class="value">'resize-end'</span>, (event) => {
+  console.log(<span class="value">'结束拖拽:'</span>, event.detail.index, event.detail.sizes);
+});
+splitter.addEventListener(<span class="value">'collapse'</span>, (event) => {
+  console.log(<span class="value">'面板折叠:'</span>, event.detail.index, event.detail.type, event.detail.sizes);
 });
 
 <span class="tag">const</span> pane = document.querySelector(<span class="value">'ew-splitter-pane'</span>);
-pane.addEventListener(<span class="value">'collapse'</span>, (event) => {
-  console.log(<span class="value">'面板折叠:'</span>, event.detail.collapsed);
+pane.addEventListener(<span class="value">'update:size'</span>, (event) => {
+  console.log(<span class="value">'面板尺寸:'</span>, event.detail);
 });
       </div>
     </div>
@@ -411,16 +424,26 @@ pane.addEventListener(<span class="value">'collapse'</span>, (event) => {
       eventLog.scrollTop = eventLog.scrollHeight;
     }
 
-    // 监听分割面板的resize事件
+    // 监听分割面板的拖拽事件
+    eventSplitter.addEventListener('resize-start', (event) => {
+      addEventLog(`开始拖拽分割条 ${event.detail.index}: ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
     eventSplitter.addEventListener('resize', (event) => {
-      addEventLog(`面板大小变化: ${event.detail.sizes.map(s => s.toFixed(1) + '%').join(', ')}`);
+      addEventLog(`面板大小变化: ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
+    eventSplitter.addEventListener('resize-end', (event) => {
+      addEventLog(`结束拖拽分割条 ${event.detail.index}: ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
     });
 
-    // 监听面板的折叠/展开事件
-    const panes = eventSplitter.querySelectorAll('ew-splitter-pane');
-    panes.forEach((pane, index) => {
-      pane.addEventListener('collapse', (event) => {
-        addEventLog(`面板 ${index + 1} 折叠: ${event.detail.collapsed ? '是' : '否'}`);
+    // 监听面板折叠/展开事件
+    eventSplitter.addEventListener('collapse', (event) => {
+      addEventLog(`折叠事件: 分割条 ${event.detail.index}, 方向 ${event.detail.type}, 尺寸 ${event.detail.sizes.map(s => s.toFixed(0) + 'px').join(', ')}`);
+    });
+
+    // 监听面板尺寸更新事件
+    eventSplitter.querySelectorAll('ew-splitter-pane').forEach((pane, index) => {
+      pane.addEventListener('update:size', (event) => {
+        addEventLog(`面板 ${index + 1} 尺寸更新: ${event.detail.toFixed(0)}px`);
       });
     });
 

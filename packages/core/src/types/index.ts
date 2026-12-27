@@ -335,17 +335,18 @@ export interface SpaceItemProps extends Omit<BaseComponentProps, 'size'> {
 }
 
 // 分割面板组件属性
-export interface SplitterProps extends BaseComponentProps {
+export interface SplitterProps {
   layout?: 'horizontal' | 'vertical';
+  lazy?: boolean;
 }
 
 // 分割面板子面板属性
-export interface SplitterPaneProps extends Omit<BaseComponentProps, 'size'> {
+export interface SplitterPaneProps {
   size?: string | number;
   min?: string | number;
   max?: string | number;
   resizable?: boolean;
-  collapsible?: boolean;
+  collapsible?: boolean | { start?: boolean; end?: boolean };
 }
 
 // Select 组件属性
