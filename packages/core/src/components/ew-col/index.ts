@@ -7,26 +7,16 @@ export class EwCol extends BaseComponent {
 
   protected initProps(): void {
     super.initProps();
-    const spanAttr = this.getAttribute('span');
-    const offsetAttr = this.getAttribute('offset');
-    const pushAttr = this.getAttribute('push');
-    const pullAttr = this.getAttribute('pull');
-    const xsAttr = this.getAttribute('xs');
-    const smAttr = this.getAttribute('sm');
-    const mdAttr = this.getAttribute('md');
-    const lgAttr = this.getAttribute('lg');
-    const xlAttr = this.getAttribute('xl');
-    
     this.colProps = {
-      span: spanAttr ? parseInt(spanAttr) : undefined,
-      offset: offsetAttr ? parseInt(offsetAttr) : undefined,
-      push: pushAttr ? parseInt(pushAttr) : undefined,
-      pull: pullAttr ? parseInt(pullAttr) : undefined,
-      xs: xsAttr ? this.parseResponsiveValue(xsAttr) : undefined,
-      sm: smAttr ? this.parseResponsiveValue(smAttr) : undefined,
-      md: mdAttr ? this.parseResponsiveValue(mdAttr) : undefined,
-      lg: lgAttr ? this.parseResponsiveValue(lgAttr) : undefined,
-      xl: xlAttr ? this.parseResponsiveValue(xlAttr) : undefined,
+      span: this.parseNumber(this.getAttribute('span')) ?? 24,
+      offset: this.parseNumber(this.getAttribute('offset')),
+      push: this.parseNumber(this.getAttribute('push')),
+      pull: this.parseNumber(this.getAttribute('pull')),
+      xs: this.parseResponsiveValue(this.getAttribute('xs')),
+      sm: this.parseResponsiveValue(this.getAttribute('sm')),
+      md: this.parseResponsiveValue(this.getAttribute('md')),
+      lg: this.parseResponsiveValue(this.getAttribute('lg')),
+      xl: this.parseResponsiveValue(this.getAttribute('xl')),
       tag: this.getAttribute('tag') || 'div'
     };
   }
@@ -43,31 +33,9 @@ export class EwCol extends BaseComponent {
     // 将 CSS 类应用到组件本身
     this.className = this.getColClasses();
 
-    // 获取父组件的 gutter 值
-    const parentRow = this.closest('ew-row');
-    let gutter = 0;
-    
-    if (parentRow) {
-      const rowElement = parentRow.shadowRoot?.querySelector('.ew-row') as HTMLElement;
-      if (rowElement) {
-        const gutterValue = rowElement.style.getPropertyValue('--ew-row-gutter');
-        gutter = parseInt(gutterValue) || 0;
-      }
-    }
-    
-    // 设置 CSS 变量到组件本身
-    this.style.setProperty('--ew-row-gutter', `${gutter}px`);
-    // 设置响应式 gutter 变量，默认使用基础 gutter 值
-    this.style.setProperty('--ew-row-gutter-xs', `${gutter}px`);
-    this.style.setProperty('--ew-row-gutter-sm', `${gutter}px`);
-    this.style.setProperty('--ew-row-gutter-md', `${gutter}px`);
-    this.style.setProperty('--ew-row-gutter-lg', `${gutter}px`);
-    this.style.setProperty('--ew-row-gutter-xl', `${gutter}px`);
-
-    // 创建列元素
+    // 创建列元素（间距变量由父级 ew-row 继承而来）
     const col = this.createElement(tag || 'div', {
-      class: 'ew-col',
-      style: `--ew-row-gutter: ${gutter}px; --ew-row-gutter-xs: ${gutter}px; --ew-row-gutter-sm: ${gutter}px; --ew-row-gutter-md: ${gutter}px; --ew-row-gutter-lg: ${gutter}px; --ew-row-gutter-xl: ${gutter}px;`
+      class: 'ew-col'
     });
 
     // 添加插槽内容
@@ -78,19 +46,42 @@ export class EwCol extends BaseComponent {
     this.shadow.appendChild(col);
   }
 
-  private parseResponsiveValue(value: string): number | object {
+  private parseNumber(value: string | null): number | undefined {
+    if (value === null || value === '') return undefined;
+
+    const parsed = parseInt(value);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  }
+
+  private parseResponsiveValue(value: string | null): number | object | undefined {
+    if (value === null || value === '') return undefined;
+
     // 如果是纯数字，直接返回数字
     if (/^\d+$/.test(value)) {
       return parseInt(value);
     }
-    
+
     // 如果是对象格式，尝试解析
     try {
       return JSON.parse(value);
     } catch {
-      // 如果解析失败，返回数字 0
-      return 0;
+      return undefined;
     }
+  }
+
+  private appendResponsiveClasses(classes: string[], prefix: string, value?: number | object): void {
+    if (value === undefined) return;
+
+    if (typeof value === 'number') {
+      classes.push(`ew-col-${prefix}-${value}`);
+      return;
+    }
+
+    // 对象格式：span 生成栅格类，其余（offset / push / pull）生成对应后缀类
+    Object.entries(value).forEach(([key, item]) => {
+      if (typeof item !== 'number') return;
+      classes.push(key === 'span' ? `ew-col-${prefix}-${item}` : `ew-col-${prefix}-${key}-${item}`);
+    });
   }
 
   private getColClasses(): string {
@@ -117,66 +108,11 @@ export class EwCol extends BaseComponent {
     }
 
     // 响应式类
-    if (xs !== undefined) {
-      if (typeof xs === 'number') {
-        classes.push(`ew-col-xs-${xs}`);
-      } else if (typeof xs === 'object') {
-        // 处理对象格式的响应式配置
-        Object.entries(xs).forEach(([key, value]) => {
-          if (typeof value === 'number') {
-            classes.push(`ew-col-xs-${key}-${value}`);
-          }
-        });
-      }
-    }
-
-    if (sm !== undefined) {
-      if (typeof sm === 'number') {
-        classes.push(`ew-col-sm-${sm}`);
-      } else if (typeof sm === 'object') {
-        Object.entries(sm).forEach(([key, value]) => {
-          if (typeof value === 'number') {
-            classes.push(`ew-col-sm-${key}-${value}`);
-          }
-        });
-      }
-    }
-
-    if (md !== undefined) {
-      if (typeof md === 'number') {
-        classes.push(`ew-col-md-${md}`);
-      } else if (typeof md === 'object') {
-        Object.entries(md).forEach(([key, value]) => {
-          if (typeof value === 'number') {
-            classes.push(`ew-col-md-${key}-${value}`);
-          }
-        });
-      }
-    }
-
-    if (lg !== undefined) {
-      if (typeof lg === 'number') {
-        classes.push(`ew-col-lg-${lg}`);
-      } else if (typeof lg === 'object') {
-        Object.entries(lg).forEach(([key, value]) => {
-          if (typeof value === 'number') {
-            classes.push(`ew-col-lg-${key}-${value}`);
-          }
-        });
-      }
-    }
-
-    if (xl !== undefined) {
-      if (typeof xl === 'number') {
-        classes.push(`ew-col-xl-${xl}`);
-      } else if (typeof xl === 'object') {
-        Object.entries(xl).forEach(([key, value]) => {
-          if (typeof value === 'number') {
-            classes.push(`ew-col-xl-${key}-${value}`);
-          }
-        });
-      }
-    }
+    this.appendResponsiveClasses(classes, 'xs', xs);
+    this.appendResponsiveClasses(classes, 'sm', sm);
+    this.appendResponsiveClasses(classes, 'md', md);
+    this.appendResponsiveClasses(classes, 'lg', lg);
+    this.appendResponsiveClasses(classes, 'xl', xl);
 
     return classes.join(' ');
   }
@@ -187,4 +123,4 @@ export class EwCol extends BaseComponent {
 }
 
 // 注册组件
-customElements.define('ew-col', EwCol); 
+customElements.define('ew-col', EwCol);

@@ -1,7 +1,27 @@
 import { test, expect } from '@playwright/test'
 
-const fixtures = ['button', 'link', 'icon', 'text', 'input', 'input-number', 'checkbox', 'radio'] as const
+const fixtures = [
+  'button',
+  'link',
+  'icon',
+  'text',
+  'input',
+  'input-number',
+  'checkbox',
+  'radio',
+  'select',
+  'table',
+  'scrollbar',
+  'modal',
+  'container',
+  'grid',
+  'space',
+  'splitter'
+] as const
 const themes = ['light', 'dark'] as const
+
+// 弹窗以 fixed 定位覆盖整个视口，需要截取整页而不是夹具区域
+const pageFixtures = new Set<string>(['modal'])
 
 for (const fixture of fixtures) {
   for (const theme of themes) {
@@ -11,7 +31,8 @@ for (const fixture of fixtures) {
       await page.waitForFunction(() => document.body.dataset.fixtureReady === 'true')
       await page.waitForFunction(() => Boolean(customElements.get('ew-button')))
 
-      await expect(page.locator('#fixture')).toHaveScreenshot(`${fixture}-${theme}.png`)
+      const target = pageFixtures.has(fixture) ? page : page.locator('#fixture')
+      await expect(target).toHaveScreenshot(`${fixture}-${theme}.png`)
     })
   }
 }

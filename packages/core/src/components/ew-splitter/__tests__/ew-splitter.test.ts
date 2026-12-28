@@ -308,4 +308,185 @@ describe('EwSplitter', () => {
     expect(pane1.style.flexBasis).toBe('300px');
     expect(pane2.style.flexBasis).toBe('300px');
   });
+
+  it('应该渲染插槽、遮罩与样式', async () => {
+    expect(splitter.shadowRoot?.querySelector('slot')).toBeTruthy();
+    const mask = splitter.shadowRoot?.querySelector('.ew-splitter__mask') as HTMLElement;
+    expect(mask).toBeTruthy();
+    expect(mask.style.display).toBe('none');
+    expect(splitter.shadowRoot?.querySelector('style')?.textContent).toContain('.ew-splitter');
+  });
+
+  it('单个面板时不应该显示分割条', async () => {
+    const single = document.createElement('ew-splitter') as EwSplitter;
+    const pane = document.createElement('ew-splitter-pane') as EwSplitterPane;
+    single.appendChild(pane);
+    document.body.appendChild(single);
+    await wait();
+
+    setContainerSize(single, 400);
+    expect(getBar(single, 0).style.display).toBe('none');
+    expect(pane.style.flexBasis).toBe('400px');
+
+    single.remove();
+  });
+
+  it('应该支持 layout 动态切换与非法值回退', async () => {
+    splitter.setAttribute('layout', 'vertical');
+    await wait();
+    expect(
+      splitter.shadowRoot?.querySelector('.ew-splitter')?.classList.contains('ew-splitter--vertical')
+    ).toBe(true);
+
+    splitter.setAttribute('layout', 'horizontal');
+    await wait();
+    expect(
+      splitter.shadowRoot?.querySelector('.ew-splitter')?.classList.contains('ew-splitter--horizontal')
+    ).toBe(true);
+
+    splitter.setAttribute('layout', 'diagonal');
+    await wait();
+    expect(
+      splitter.shadowRoot?.querySelector('.ew-splitter')?.classList.contains('ew-splitter--horizontal')
+    ).toBe(true);
+  });
+
+  it('lazy="false" 时不应该处于 lazy 拖拽状态', async () => {
+    splitter.setAttribute('lazy', 'false');
+    await wait();
+    setContainerSize(splitter, 600);
+
+    expect(getDragger(splitter, 0).classList.contains('is-lazy')).toBe(false);
+  });
+
+  it('拖拽时应该显示遮罩并锁定光标，结束后恢复', async () => {
+    setContainerSize(splitter, 600);
+    const mask = splitter.shadowRoot?.querySelector('.ew-splitter__mask') as HTMLElement;
+    const dragger = getDragger(splitter, 0);
+
+    dragger.dispatchEvent(createMouseEvent('mousedown', 100));
+    expect(mask.style.display).toBe('block');
+    expect(document.body.style.cursor).toBe('ew-resize');
+    expect(document.body.style.userSelect).toBe('none');
+
+    window.dispatchEvent(createMouseEvent('mouseup', 100));
+    expect(mask.style.display).toBe('none');
+    expect(document.body.style.cursor).toBe('');
+    expect(document.body.style.userSelect).toBe('');
+  });
+
+  it('三面板时第二根分割条应该正确调整相邻面板', async () => {
+    const pane3 = document.createElement('ew-splitter-pane') as EwSplitterPane;
+    pane3.innerHTML = '<div>面板3内容</div>';
+    splitter.appendChild(pane3);
+    await wait();
+    setContainerSize(splitter, 600);
+
+    let resizeDetail: any = null;
+    splitter.addEventListener('resize', (event: any) => {
+      resizeDetail = event.detail;
+    });
+
+    dragBar(splitter, 1, 100, 160);
+
+    expect(pane1.style.flexBasis).toBe('200px');
+    expect(pane2.style.flexBasis).toBe('260px');
+    expect(pane3.style.flexBasis).toBe('140px');
+    expect(resizeDetail.index).toBe(1);
+    expect(resizeDetail.sizes).toEqual([200, 260, 140]);
+  });
+
+  it('拖拽时应该遵守百分比 min 限制', async () => {
+    pane1.setAttribute('min', '20%');
+    pane2.setAttribute('min', '20%');
+    await wait();
+    setContainerSize(splitter, 600);
+
+    dragBar(splitter, 0, 100, -500);
+    expect(pane1.style.flexBasis).toBe('120px');
+    expect(pane2.style.flexBasis).toBe('480px');
+  });
+
+  it('拖拽时应该遵守百分比 max 限制', async () => {
+    pane1.setAttribute('max', '50%');
+    await wait();
+    setContainerSize(splitter, 600);
+
+    dragBar(splitter, 0, 100, 500);
+    expect(pane1.style.flexBasis).toBe('300px');
+    expect(pane2.style.flexBasis).toBe('300px');
+  });
+
+  it('应该支持 collapsible="start end" 与 "both" 配置', async () => {
+    pane1.setAttribute('collapsible', 'start end');
+    pane2.setAttribute('collapsible', 'false');
+    await wait();
+    setContainerSize(splitter, 600);
+
+    const bar = getBar(splitter, 0);
+    const startIcon = bar.querySelector(
+      '.ew-splitter-bar__horizontal-collapse-icon-start'
+    ) as HTMLElement;
+    const endIcon = bar.querySelector(
+      '.ew-splitter-bar__horizontal-collapse-icon-end'
+    ) as HTMLElement;
+
+    expect(startIcon.style.display).toBe('');
+    expect(endIcon.style.display).toBe('none');
+
+    pane2.setAttribute('collapsible', 'both');
+    await wait();
+    expect(endIcon.style.display).toBe('');
+  });
+
+  it('collapsible="false" 时不应该显示折叠按钮', async () => {
+    pane1.setAttribute('collapsible', 'false');
+    pane2.setAttribute('collapsible', 'false');
+    await wait();
+    setContainerSize(splitter, 600);
+
+    const bar = getBar(splitter, 0);
+    expect(
+      (bar.querySelector('.ew-splitter-bar__horizontal-collapse-icon-start') as HTMLElement).style.display
+    ).toBe('none');
+    expect(
+      (bar.querySelector('.ew-splitter-bar__horizontal-collapse-icon-end') as HTMLElement).style.display
+    ).toBe('none');
+  });
+
+  it('应该暴露 splitterPanelRef 面板容器', () => {
+    expect(pane1.splitterPanelRef).toBe(pane1.shadowRoot?.querySelector('.ew-splitter-panel'));
+  });
+
+  it('size 属性变化后应该重新计算面板尺寸', async () => {
+    setContainerSize(splitter, 600);
+
+    pane1.setAttribute('size', '40%');
+    await wait();
+    expect(pane1.style.flexBasis).toBe('240px');
+    expect(pane2.style.flexBasis).toBe('360px');
+
+    pane1.setAttribute('size', '60%');
+    await wait();
+    expect(pane1.style.flexBasis).toBe('360px');
+    expect(pane2.style.flexBasis).toBe('240px');
+  });
+
+  it('应该支持嵌套分割面板', async () => {
+    const inner = document.createElement('ew-splitter') as EwSplitter;
+    inner.setAttribute('layout', 'vertical');
+    const innerPane1 = document.createElement('ew-splitter-pane') as EwSplitterPane;
+    const innerPane2 = document.createElement('ew-splitter-pane') as EwSplitterPane;
+    innerPane1.setAttribute('size', '50%');
+    inner.appendChild(innerPane1);
+    inner.appendChild(innerPane2);
+    pane2.appendChild(inner);
+    await wait();
+
+    expect(
+      inner.shadowRoot?.querySelector('.ew-splitter')?.classList.contains('ew-splitter--vertical')
+    ).toBe(true);
+    expect(innerPane1.style.flexBasis).toBe('50%');
+    expect(innerPane2.style.flexBasis).toBe('50%');
+  });
 });

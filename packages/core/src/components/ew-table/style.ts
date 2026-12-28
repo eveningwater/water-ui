@@ -83,6 +83,17 @@ export const tableStyles = `
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(56, 189, 248, 0.05) 100%);
   }
 
+  /* 纵向边框 */
+  .ew-table--border th,
+  .ew-table--border td {
+    border-right: 1px solid rgba(14, 165, 233, 0.15);
+  }
+
+  .ew-table--border th:last-child,
+  .ew-table--border td:last-child {
+    border-right: none;
+  }
+
   /* 紧凑样式 */
   .ew-table--compact th,
   .ew-table--compact td {
@@ -93,6 +104,42 @@ export const tableStyles = `
   .ew-table--relaxed th,
   .ew-table--relaxed td {
     padding: 24px 12px;
+  }
+
+  /* 尺寸：small / large */
+  .ew-table--small th,
+  .ew-table--small td {
+    padding: 8px 12px;
+  }
+
+  .ew-table--large th,
+  .ew-table--large td {
+    padding: 24px 12px;
+  }
+
+  /* 高亮当前行 */
+  .ew-table__row--current td {
+    background: rgba(14, 165, 233, 0.08);
+  }
+
+  .ew-table tbody tr.ew-table__row--current:hover td {
+    background: rgba(14, 165, 233, 0.12);
+  }
+
+  /* 固定列 */
+  .ew-table td.ew-table__cell--fixed-left,
+  .ew-table td.ew-table__cell--fixed-right {
+    background: #ffffff;
+  }
+
+  .ew-table th.ew-table__cell--fixed-left,
+  .ew-table th.ew-table__cell--fixed-right {
+    background: #f8fafc;
+  }
+
+  .ew-table--stripe tbody tr:nth-child(even) td.ew-table__cell--fixed-left,
+  .ew-table--stripe tbody tr:nth-child(even) td.ew-table__cell--fixed-right {
+    background: #f8fafc;
   }
 
   /* 表格容器 */
@@ -357,5 +404,24 @@ export const tableStyles = `
   :host([data-ew-theme="dark"]) .ew-table--stripe tbody tr:nth-child(even):hover,
   :host([data-ew-theme="dark"]) .ew-table--stripe tbody tr:nth-child(even):hover {
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(125, 211, 252, 0.05) 100%);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-table__row--current td {
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-table td.ew-table__cell--fixed-left,
+  :host([data-ew-theme="dark"]) .ew-table td.ew-table__cell--fixed-right {
+    background: #0f172a;
+  }
+
+  :host([data-ew-theme="dark"]) .ew-table th.ew-table__cell--fixed-left,
+  :host([data-ew-theme="dark"]) .ew-table th.ew-table__cell--fixed-right {
+    background: #1e293b;
+  }
+
+  :host([data-ew-theme="dark"]) .ew-table--stripe tbody tr:nth-child(even) td.ew-table__cell--fixed-left,
+  :host([data-ew-theme="dark"]) .ew-table--stripe tbody tr:nth-child(even) td.ew-table__cell--fixed-right {
+    background: #16243a;
   }
 `; 

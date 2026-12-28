@@ -6,6 +6,7 @@ export class EwTableColumn extends BaseComponent {
 
   protected initProps(): void {
     super.initProps();
+    const fixedAttr = this.getAttribute('fixed');
     this.columnProps = {
       type: (this.getAttribute('type') as TableColumn['type']) || undefined,
       index: this.getAttribute('index') ? parseInt(this.getAttribute('index')!) : undefined,
@@ -14,7 +15,7 @@ export class EwTableColumn extends BaseComponent {
       prop: this.getAttribute('prop') || '',
       width: this.getAttribute('width') ? parseInt(this.getAttribute('width')!) : undefined,
       minWidth: this.getAttribute('min-width') ? parseInt(this.getAttribute('min-width')!) : undefined,
-      fixed: this.getAttribute('fixed') as TableColumn['fixed'] || undefined,
+      fixed: fixedAttr === null ? undefined : fixedAttr === '' ? 'left' : (fixedAttr as TableColumn['fixed']),
       sortable: this.hasAttribute('sortable'),
       sortMethod: undefined, // 需要从父组件传入
       sortBy: this.getAttribute('sort-by') || undefined,

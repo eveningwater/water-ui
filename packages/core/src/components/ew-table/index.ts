@@ -11,6 +11,8 @@ export class EwTable extends BaseComponent {
   private selectedRows: any[] = [];
   private expandedRows: any[] = [];
   private sortState: { prop: string; order: 'ascending' | 'descending' | null } = { prop: '', order: null };
+  private defaultSortApplied = false;
+  private summaryMethodFn?: (param: { columns: TableColumn[]; data: any[] }) => any[];
 
   protected initProps(): void {
     super.initProps();
@@ -51,9 +53,31 @@ export class EwTable extends BaseComponent {
       scrollbarAlwaysOn: this.hasAttribute('scrollbar-always-on'),
       flexible: this.hasAttribute('flexible')
     };
+    this.initExpandedRows();
+  }
+
+  /** 根据 default-expand-all / expand-row-keys 初始化展开行 */
+  private initExpandedRows(): void {
+    if (this.tableProps.defaultExpandAll) {
+      this.expandedRows = this.tableProps.data.map((row) => this.getRowKey(row));
+      return;
+    }
+    this.expandedRows = this.tableProps.expandRowKeys ? [...this.tableProps.expandRowKeys] : [];
   }
 
   protected render(): void {
+    // 应用默认排序（仅首次渲染）
+    if (!this.defaultSortApplied) {
+      this.defaultSortApplied = true;
+      const defaultSort = this.tableProps.defaultSort as
+        | { prop?: string; order?: 'ascending' | 'descending' | null }
+        | undefined;
+      if (defaultSort?.prop && defaultSort.order) {
+        this.sortState = { prop: defaultSort.prop, order: defaultSort.order };
+        this.sortData();
+      }
+    }
+
     // 获取列配置
     this.updateColumns();
     
@@ -73,10 +97,14 @@ export class EwTable extends BaseComponent {
     const tableContainer = this.createElement('div', { class: 'ew-table__container' });
     
     // 创建表格元素
+    const tableStyle = this.hasAttribute('table-layout')
+      ? `table-layout: ${this.tableProps.tableLayout};`
+      : '';
     const table = this.createElement('table', { 
       class: this.getTableClasses(),
       cellspacing: '0',
-      cellpadding: '0'
+      cellpadding: '0',
+      style: tableStyle
     });
     
     // 渲染表头
@@ -124,7 +152,10 @@ export class EwTable extends BaseComponent {
 
   private renderHeader(): HTMLTableSectionElement {
     const thead = this.createElement('thead') as HTMLTableSectionElement;
-    const headerRow = this.createElement('tr');
+    const headerRow = this.createElement('tr', {
+      class: this.stringifyClassName(this.tableProps.headerRowClassName, [undefined, 0]),
+      style: this.stringifyStyle(this.tableProps.headerRowStyle, [undefined, 0])
+    });
     
     this.columns.forEach((column, index) => {
       const th = this.createElement('th', {
@@ -228,6 +259,9 @@ export class EwTable extends BaseComponent {
           else {
             const cellValue = this.getCellValue(row, column);
             td.textContent = cellValue;
+            if (column.showOverflowTooltip) {
+              td.setAttribute('title', cellValue);
+            }
           }
           
           tr.appendChild(td);
@@ -249,8 +283,8 @@ export class EwTable extends BaseComponent {
       
       if (index === 0) {
         td.textContent = this.tableProps.sumText || '合计';
-      } else if (this.tableProps.summaryMethod) {
-        const summaryData = this.tableProps.summaryMethod({
+      } else if (this.summaryMethodFn) {
+        const summaryData = this.summaryMethodFn({
           columns: this.columns,
           data: this.tableProps.data
         });
@@ -277,20 +311,30 @@ export class EwTable extends BaseComponent {
     return classes.join(' ');
   }
 
-  private getHeaderCellClasses(column: TableColumn, _index: number): string {
+  private getHeaderCellClasses(column: TableColumn, index: number): string {
     const classes = [];
     
     if (column.headerAlign) {
       classes.push(`ew-table__cell--${column.headerAlign}`);
     }
+    const fixedClass = this.getFixedClass(column);
+    if (fixedClass) classes.push(fixedClass);
     if (column.className) {
       classes.push(column.className);
     }
+    if (column.labelClassName) {
+      classes.push(column.labelClassName);
+    }
+    const headerCellClassName = this.stringifyClassName(
+      this.tableProps.headerCellClassName,
+      [undefined, column, -1, index]
+    );
+    if (headerCellClassName) classes.push(headerCellClassName);
     
     return classes.join(' ');
   }
 
-  private getHeaderCellStyle(column: TableColumn, _index: number): string {
+  private getHeaderCellStyle(column: TableColumn, index: number): string {
     const styles: string[] = [];
     
     if (column.width) {
@@ -307,6 +351,12 @@ export class EwTable extends BaseComponent {
     if (column.minWidth) {
       styles.push(`min-width: ${column.minWidth}px`);
     }
+    this.appendFixedStyle(styles, column, index);
+    const headerCellStyle = this.stringifyStyle(
+      this.tableProps.headerCellStyle,
+      [undefined, column, -1, index]
+    );
+    if (headerCellStyle) styles.push(headerCellStyle);
     
     return styles.join('; ');
   }
@@ -317,27 +367,14 @@ export class EwTable extends BaseComponent {
     if (this.tableProps.highlightCurrentRow && this.isCurrentRow(row)) {
       classes.push('ew-table__row--current');
     }
-    if (this.tableProps.rowClassName) {
-      if (typeof this.tableProps.rowClassName === 'function') {
-        classes.push(this.tableProps.rowClassName(row, rowIndex));
-      } else {
-        classes.push(this.tableProps.rowClassName);
-      }
-    }
+    const rowClassName = this.stringifyClassName(this.tableProps.rowClassName, [row, rowIndex]);
+    if (rowClassName) classes.push(rowClassName);
     
     return classes.join(' ');
   }
 
   private getRowStyle(row: any, rowIndex: number): string {
-    if (this.tableProps.rowStyle) {
-      if (typeof this.tableProps.rowStyle === 'function') {
-        const style = this.tableProps.rowStyle(row, rowIndex);
-        return Object.entries(style).map(([key, value]) => `${key}: ${value}`).join('; ');
-      } else {
-        return Object.entries(this.tableProps.rowStyle).map(([key, value]) => `${key}: ${value}`).join('; ');
-      }
-    }
-    return '';
+    return this.stringifyStyle(this.tableProps.rowStyle, [row, rowIndex]);
   }
 
   private getCellClasses(row: any, column: TableColumn, rowIndex: number, columnIndex: number): string {
@@ -346,6 +383,8 @@ export class EwTable extends BaseComponent {
     if (column.align) {
       classes.push(`ew-table__cell--${column.align}`);
     }
+    const fixedClass = this.getFixedClass(column);
+    if (fixedClass) classes.push(fixedClass);
     if (this.tableProps.cellClassName) {
       if (typeof this.tableProps.cellClassName === 'function') {
         classes.push(this.tableProps.cellClassName(row, column, rowIndex, columnIndex));
@@ -375,6 +414,8 @@ export class EwTable extends BaseComponent {
     if (column.minWidth) {
       styles.push(`min-width: ${column.minWidth}px`);
     }
+
+    this.appendFixedStyle(styles, column, columnIndex);
     
     if (this.tableProps.cellStyle) {
       if (typeof this.tableProps.cellStyle === 'function') {
@@ -386,6 +427,68 @@ export class EwTable extends BaseComponent {
     }
     
     return styles.join('; ');
+  }
+
+  /** 拼接类名，兼容字符串与函数两种写法 */
+  private stringifyClassName(
+    className?: string | ((...args: any[]) => string),
+    args: any[] = []
+  ): string {
+    if (!className) return '';
+    return typeof className === 'function' ? className(...args) : className;
+  }
+
+  /** 将样式对象或返回样式对象的函数拼接为行内样式 */
+  private stringifyStyle(
+    style?: object | ((...args: any[]) => object),
+    args: any[] = []
+  ): string {
+    if (!style) return '';
+    const value = typeof style === 'function' ? style(...args) : style;
+    if (!value) return '';
+    return Object.entries(value)
+      .map(([key, val]) => `${key}: ${val}`)
+      .join('; ');
+  }
+
+  /** 固定列的类名 */
+  private getFixedClass(column: TableColumn): string {
+    if (!column.fixed) return '';
+    const direction = column.fixed === true ? 'left' : column.fixed;
+    return `ew-table__cell--fixed-${direction}`;
+  }
+
+  /** 追加固定列的粘性定位样式，偏移量由相邻固定列宽度累加得到 */
+  private appendFixedStyle(styles: string[], column: TableColumn, columnIndex: number): void {
+    if (!column.fixed) return;
+    const direction = column.fixed === true ? 'left' : column.fixed;
+    const offset = this.getFixedOffset(direction, columnIndex);
+    styles.push('position: sticky', `${direction}: ${offset}px`, 'z-index: 2');
+  }
+
+  private getFixedOffset(direction: 'left' | 'right', columnIndex: number): number {
+    const getWidth = (col: TableColumn): number => {
+      const width = Number(col.width);
+      return Number.isFinite(width) && width > 0 ? width : 120;
+    };
+
+    let offset = 0;
+    if (direction === 'left') {
+      for (let i = 0; i < columnIndex; i++) {
+        const col = this.columns[i];
+        if (col && (col.fixed === true || col.fixed === 'left')) {
+          offset += getWidth(col);
+        }
+      }
+    } else {
+      for (let i = this.columns.length - 1; i > columnIndex; i--) {
+        const col = this.columns[i];
+        if (col && (col.fixed === true || col.fixed === 'right')) {
+          offset += getWidth(col);
+        }
+      }
+    }
+    return offset;
   }
 
   private getCellValue(row: any, column: TableColumn): string {
@@ -421,14 +524,14 @@ export class EwTable extends BaseComponent {
     if (!column.sortable) return;
     
     const prop = column.prop || '';
-    let order: 'ascending' | 'descending' | null = 'ascending';
-    
+    const sortOrders: ('ascending' | 'descending' | null)[] = column.sortOrders?.length
+      ? column.sortOrders
+      : ['ascending', 'descending', null];
+
+    let order: 'ascending' | 'descending' | null = sortOrders[0] ?? null;
     if (this.sortState.prop === prop) {
-      if (this.sortState.order === 'ascending') {
-        order = 'descending';
-      } else if (this.sortState.order === 'descending') {
-        order = null;
-      }
+      const currentIndex = sortOrders.indexOf(this.sortState.order);
+      order = sortOrders[(currentIndex + 1) % sortOrders.length] ?? null;
     }
     
     this.sortState = { prop, order };
@@ -438,13 +541,30 @@ export class EwTable extends BaseComponent {
     this.dispatchCustomEvent('sort-change', { prop, order });
   }
 
+  /** 根据 sort-by 配置获取排序值 */
+  private getSortValue(row: any, column: TableColumn | undefined, prop: string): any {
+    const sortBy = column?.sortBy;
+    if (Array.isArray(sortBy)) {
+      return sortBy.map((key) => this.getNestedValue(row, key)).join('\u0000');
+    }
+    if (typeof sortBy === 'function') {
+      return sortBy(row, this.tableProps.data.indexOf(row));
+    }
+    if (typeof sortBy === 'string' && sortBy) {
+      return this.getNestedValue(row, sortBy);
+    }
+    return this.getNestedValue(row, prop);
+  }
+
   private sortData(): void {
     if (!this.sortState.order || !this.sortState.prop) return;
+    const column = this.columns.find((item) => item.prop === this.sortState.prop);
     
     this.tableProps.data.sort((a, b) => {
-      const aValue = this.getNestedValue(a, this.sortState.prop);
-      const bValue = this.getNestedValue(b, this.sortState.prop);
+      const aValue = this.getSortValue(a, column, this.sortState.prop);
+      const bValue = this.getSortValue(b, column, this.sortState.prop);
       
+      if (aValue === bValue) return 0;
       if (this.sortState.order === 'ascending') {
         return aValue > bValue ? 1 : -1;
       } else {
@@ -552,7 +672,7 @@ export class EwTable extends BaseComponent {
   }
 
   private isCurrentRow(row: any): boolean {
-    return this.getRowKey(row) === this.tableProps.currentRowKey;
+    return String(this.getRowKey(row)) === String(this.tableProps.currentRowKey);
   }
 
   private getRowKey(row: any): string | number {
@@ -573,12 +693,23 @@ export class EwTable extends BaseComponent {
   }
 
   public setColumns(columns: TableColumn[]): void {
+    this.tableProps.columns = columns;
     this.columns = columns;
     this.render();
   }
 
   public getColumns(): TableColumn[] {
     return this.columns;
+  }
+
+  /** 自定义合计行数据，对应文档中的 summary-method */
+  public set summaryMethod(method: ((param: { columns: TableColumn[]; data: any[] }) => any[]) | undefined) {
+    this.summaryMethodFn = method;
+    this.render();
+  }
+
+  public get summaryMethod(): ((param: { columns: TableColumn[]; data: any[] }) => any[]) | undefined {
+    return this.summaryMethodFn;
   }
 
   public getSelectedRows(): any[] {
@@ -616,6 +747,12 @@ export class EwTable extends BaseComponent {
     }
     
     this.render();
+  }
+
+  connectedCallback(): void {
+    // 重新连接时数据会重新解析，需要重新应用默认排序
+    this.defaultSortApplied = false;
+    super.connectedCallback();
   }
 
   static get observedAttributes(): string[] {
@@ -658,8 +795,12 @@ export class EwTable extends BaseComponent {
     ];
   }
 
-  attributeChangedCallback(_name: string, oldValue: string | null, newValue: string | null): void {
+  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     if (oldValue !== newValue) {
+      // data / default-sort 变化后需要重新应用默认排序
+      if (name === 'data' || name === 'default-sort') {
+        this.defaultSortApplied = false;
+      }
       this.initProps();
       this.render();
     }

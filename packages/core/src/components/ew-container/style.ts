@@ -1,4 +1,31 @@
 export const containerStyles = `
+  /* 组件自身在父级布局中的尺寸行为 */
+  :host(ew-container) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  :host(ew-header),
+  :host(ew-footer) {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  :host(ew-aside) {
+    display: block;
+    flex-shrink: 0;
+    overflow: auto;
+  }
+
+  :host(ew-main) {
+    display: block;
+    flex: 1;
+    flex-basis: auto;
+    min-width: 0;
+    overflow: auto;
+  }
+
   /* 容器基础样式 */
   .ew-container {
     display: flex;
@@ -31,9 +58,10 @@ export const containerStyles = `
     overflow: auto;
     box-sizing: border-box;
     flex-shrink: 0;
+    width: var(--ew-aside-width, 200px);
+    height: 100%;
     background-color: var(--ew-aside-bg-color, #ffffff);
     border-right: 1px solid var(--ew-border-color, #e4e7ed);
-    width: var(--ew-aside-width, 200px);
   }
 
   /* 主内容区组件样式 */
@@ -43,6 +71,7 @@ export const containerStyles = `
     flex-basis: auto;
     overflow: auto;
     box-sizing: border-box;
+    height: 100%;
     padding: var(--ew-main-padding, 20px);
     background-color: var(--ew-main-bg-color, #ffffff);
   }

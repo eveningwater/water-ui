@@ -3,20 +3,31 @@ import { SpaceProps } from '../../types';
 import { spaceStyles } from './style';
 import { EwSpaceItem } from './ew-space-item';
 
+const ALIGNMENTS = ['start', 'end', 'center', 'baseline', 'stretch'];
+
 export class EwSpace extends BaseComponent {
   private spaceProps: SpaceProps = {};
+  private spacerElements: HTMLElement[] = [];
   static ewSpaceItem: typeof EwSpaceItem;
+
+  private handleSlotChangeBound = () => this.syncSpacer();
 
   protected initProps(): void {
     super.initProps();
-    
+
+    const directionAttr = this.getAttribute('direction');
+    const alignmentAttr = this.getAttribute('alignment');
+    const fillRatioAttr = this.getAttribute('fill-ratio');
+
     this.spaceProps = {
-      direction: this.getAttribute('direction') as 'horizontal' | 'vertical' || 'horizontal',
-      alignment: this.getAttribute('alignment') as 'start' | 'end' | 'center' | 'baseline' | 'stretch' || 'start',
+      direction: directionAttr === 'vertical' ? 'vertical' : 'horizontal',
+      alignment: (ALIGNMENTS.includes(alignmentAttr || '')
+        ? alignmentAttr
+        : 'start') as SpaceProps['alignment'],
       size: this.parseSize(this.getAttribute('size')),
       wrap: this.hasAttribute('wrap'),
       fill: this.hasAttribute('fill'),
-      fillRatio: this.getAttribute('fill-ratio') ? parseFloat(this.getAttribute('fill-ratio')!) : undefined,
+      fillRatio: fillRatioAttr !== null && !isNaN(parseFloat(fillRatioAttr)) ? parseFloat(fillRatioAttr) : undefined,
       spacer: this.getAttribute('spacer') || undefined,
       tag: this.getAttribute('tag') || 'div'
     };
@@ -24,13 +35,13 @@ export class EwSpace extends BaseComponent {
 
   private parseSize(sizeAttr: string | null): number | 'small' | 'default' | 'large' | [number, number] | undefined {
     if (!sizeAttr) return 'default';
-    
+
     if (sizeAttr === 'small' || sizeAttr === 'default' || sizeAttr === 'large') {
       return sizeAttr;
     }
-    
+
     if (sizeAttr.includes(',')) {
-      const parts = sizeAttr.split(',').map(s => s.trim());
+      const parts = sizeAttr.split(',').map((s) => s.trim());
       if (parts.length === 2) {
         const x = parseInt(parts[0]);
         const y = parseInt(parts[1]);
@@ -39,7 +50,7 @@ export class EwSpace extends BaseComponent {
         }
       }
     }
-    
+
     const num = parseInt(sizeAttr);
     return isNaN(num) ? 'default' : num;
   }
@@ -73,10 +84,53 @@ export class EwSpace extends BaseComponent {
 
     // 添加插槽内容
     const slot = this.createElement('slot');
+    slot.addEventListener('slotchange', this.handleSlotChangeBound);
     space.appendChild(slot);
 
     // 添加到 Shadow DOM
     this.shadow.appendChild(space);
+
+    // 同步自定义间隔元素
+    this.syncSpacer();
+  }
+
+  /** 按照 spacer 配置在子元素之间插入间隔元素 */
+  private syncSpacer(): void {
+    // 组件未挂载时只做清理，避免反复插入触发 slotchange
+    if (!this.isConnected) {
+      this.spacerElements.forEach((element) => element.remove());
+      this.spacerElements = [];
+      return;
+    }
+
+    const { spacer } = this.spaceProps;
+    const items = Array.from(this.children).filter(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && !child.hasAttribute('data-ew-space-spacer')
+    );
+    const expected = spacer === undefined ? 0 : Math.max(items.length - 1, 0);
+    const spacerText = spacer === undefined ? '' : String(spacer);
+
+    const isUpToDate =
+      this.spacerElements.length === expected &&
+      this.spacerElements.every((element) => element.isConnected && element.textContent === spacerText);
+
+    if (isUpToDate) return;
+
+    this.spacerElements.forEach((element) => element.remove());
+    this.spacerElements = [];
+
+    if (expected === 0) return;
+
+    items.slice(0, -1).forEach((item) => {
+      const spacerElement = document.createElement('span');
+      spacerElement.className = 'ew-space__spacer';
+      spacerElement.setAttribute('data-ew-space-spacer', '');
+      spacerElement.setAttribute('aria-hidden', 'true');
+      spacerElement.textContent = spacerText;
+      item.insertAdjacentElement('afterend', spacerElement);
+      this.spacerElements.push(spacerElement);
+    });
   }
 
   private getSpaceClasses(): string {
@@ -114,46 +168,82 @@ export class EwSpace extends BaseComponent {
   // 公共方法
   public setDirection(direction: 'horizontal' | 'vertical'): void {
     this.spaceProps.direction = direction;
-    this.render();
+    if (this.getAttribute('direction') === direction) {
+      this.render();
+    } else {
+      this.setAttribute('direction', direction);
+    }
   }
 
   public setAlignment(alignment: 'start' | 'end' | 'center' | 'baseline' | 'stretch'): void {
     this.spaceProps.alignment = alignment;
-    this.render();
+    if (this.getAttribute('alignment') === alignment) {
+      this.render();
+    } else {
+      this.setAttribute('alignment', alignment);
+    }
   }
 
   public setSize(size: number | 'small' | 'default' | 'large' | [number, number]): void {
     this.spaceProps.size = size;
-    this.render();
+    const value = Array.isArray(size) ? size.join(',') : String(size);
+    if (this.getAttribute('size') === value) {
+      this.render();
+    } else {
+      this.setAttribute('size', value);
+    }
   }
 
   public setWrap(wrap: boolean): void {
     this.spaceProps.wrap = wrap;
-    this.render();
+    if (this.hasAttribute('wrap') === wrap) {
+      this.render();
+    } else {
+      this.toggleAttribute('wrap', wrap);
+    }
   }
 
   public setFill(fill: boolean): void {
     this.spaceProps.fill = fill;
-    this.render();
+    if (this.hasAttribute('fill') === fill) {
+      this.render();
+    } else {
+      this.toggleAttribute('fill', fill);
+    }
   }
 
   public setFillRatio(ratio: number): void {
     this.spaceProps.fillRatio = ratio;
-    this.render();
+    const value = String(ratio);
+    if (this.getAttribute('fill-ratio') === value) {
+      this.render();
+    } else {
+      this.setAttribute('fill-ratio', value);
+    }
   }
 
   public setSpacer(spacer: string | number): void {
-    this.spaceProps.spacer = spacer;
-    this.render();
+    this.spaceProps.spacer = String(spacer);
+    const value = String(spacer);
+    if (this.getAttribute('spacer') === value) {
+      this.render();
+    } else {
+      this.setAttribute('spacer', value);
+    }
+  }
+
+  disconnectedCallback(): void {
+    this.spacerElements.forEach((element) => element.remove());
+    this.spacerElements = [];
   }
 
   static get observedAttributes(): string[] {
     return ['direction', 'alignment', 'size', 'wrap', 'fill', 'fill-ratio', 'spacer', 'tag'];
   }
 
-  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
-    super.attributeChangedCallback(name, oldValue, newValue);
-    
+  attributeChangedCallback(_name: string, oldValue: string | null, newValue: string | null): void {
+    if (oldValue === newValue) return;
+
     // 重新初始化属性并渲染
     this.initProps();
     this.render();
@@ -161,6 +251,6 @@ export class EwSpace extends BaseComponent {
 }
 
 // 注册组件
-customElements.define('ew-space', EwSpace); 
+customElements.define('ew-space', EwSpace);
 
 EwSpace.ewSpaceItem = EwSpaceItem;

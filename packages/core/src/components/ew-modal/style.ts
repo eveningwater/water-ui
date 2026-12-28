@@ -7,7 +7,7 @@ export const modalStyles = `
     height: 100%;
     z-index: var(--ew-z-index-modal, 1050);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     opacity: 0;
     visibility: hidden;
@@ -38,7 +38,7 @@ export const modalStyles = `
     position: relative;
     width: 90%;
     max-width: 500px;
-    max-height: 90vh;
+    max-height: calc(85vh - 40px);
     background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
     border-radius: var(--ew-modal-border-radius, 12px);
     box-shadow: 0 25px 50px -12px rgba(14, 165, 233, 0.25), 0 10px 20px -5px rgba(14, 165, 233, 0.1);
@@ -75,6 +75,13 @@ export const modalStyles = `
     width: 95%;
     max-width: none;
     height: 95vh;
+    max-height: 95vh;
+  }
+
+  /* 居中 */
+  .ew-modal--center .ew-modal__title,
+  .ew-modal--center .ew-modal__body {
+    text-align: center;
   }
 
   .ew-modal__header {

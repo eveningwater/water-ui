@@ -15,6 +15,11 @@ export class EwScrollbar extends BaseComponent {
   private startX = 0;
   private startScrollTop = 0;
   private startScrollLeft = 0;
+  private documentListenersBound = false;
+  private resizeObserver: ResizeObserver | null = null;
+
+  private handleMouseMoveBound = (event: MouseEvent) => this.handleMouseMove(event);
+  private handleMouseUpBound = () => this.handleMouseUp();
 
   protected initProps(): void {
     super.initProps();
@@ -93,14 +98,12 @@ export class EwScrollbar extends BaseComponent {
 
     // 设置高度
     if (height) {
-      const heightValue = this.getAttribute('height');
-      const heightStr = heightValue && !isNaN(Number(heightValue)) ? `${heightValue}px` : heightValue || String(height);
+      const heightStr = this.normalizeSize(height);
       scrollbar.style.height = heightStr;
       this.wrap!.style.height = heightStr;
     }
     if (maxHeight) {
-      const maxHeightValue = this.getAttribute('max-height');
-      const maxHeightStr = maxHeightValue && !isNaN(Number(maxHeightValue)) ? `${maxHeightValue}px` : maxHeightValue || String(maxHeight);
+      const maxHeightStr = this.normalizeSize(maxHeight);
       scrollbar.style.maxHeight = maxHeightStr;
       this.wrap!.style.maxHeight = maxHeightStr;
     }
@@ -117,6 +120,10 @@ export class EwScrollbar extends BaseComponent {
     }, 100);
   }
 
+  private normalizeSize(value: string | number): string {
+    return typeof value === 'number' || !isNaN(Number(value)) ? `${value}px` : String(value);
+  }
+
   private bindEvents(): void {
     if (!this.wrap || !this.verticalThumb || !this.horizontalThumb) return;
 
@@ -127,16 +134,49 @@ export class EwScrollbar extends BaseComponent {
     this.verticalThumb.addEventListener('mousedown', this.handleVerticalMouseDown.bind(this));
     this.horizontalThumb.addEventListener('mousedown', this.handleHorizontalMouseDown.bind(this));
     
-    // 窗口事件
-    document.addEventListener('mousemove', this.handleMouseMove.bind(this));
-    document.addEventListener('mouseup', this.handleMouseUp.bind(this));
+    // 窗口事件（只在实例上绑定一次，避免重复渲染时累积监听）
+    if (!this.documentListenersBound) {
+      document.addEventListener('mousemove', this.handleMouseMoveBound);
+      document.addEventListener('mouseup', this.handleMouseUpBound);
+      this.documentListenersBound = true;
+    }
+
+    // 监听容器尺寸变化
+    this.observeResize();
 
     // 初始化滚动条
     this.updateScrollbar();
   }
 
+  private observeResize(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    if (this.scrollbarProps.noresize || typeof ResizeObserver === 'undefined' || !this.wrap) return;
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.updateScrollbar();
+    });
+    this.resizeObserver.observe(this.wrap);
+  }
+
+  disconnectedCallback(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
+    if (this.documentListenersBound) {
+      document.removeEventListener('mousemove', this.handleMouseMoveBound);
+      document.removeEventListener('mouseup', this.handleMouseUpBound);
+      this.documentListenersBound = false;
+    }
+  }
+
   private handleScroll(): void {
     this.updateScrollbar();
+    this.dispatchCustomEvent('scroll', {
+      scrollTop: this.wrap?.scrollTop ?? 0,
+      scrollLeft: this.wrap?.scrollLeft ?? 0
+    });
   }
 
   private handleVerticalMouseDown(e: MouseEvent): void {
@@ -205,7 +245,7 @@ export class EwScrollbar extends BaseComponent {
     const horizontalTrackWidth = this.horizontalBar.clientWidth;
 
     // 更新垂直滚动条
-    const verticalRatio = clientHeight / scrollHeight;
+    const verticalRatio = scrollHeight > 0 ? clientHeight / scrollHeight : 1;
     const verticalThumbHeight = Math.max(verticalRatio * verticalTrackHeight, this.scrollbarProps.minSize || 20);
     const verticalMaxScroll = scrollHeight - clientHeight;
     const verticalThumbTop = verticalMaxScroll > 0 ? (scrollTop / verticalMaxScroll) * (verticalTrackHeight - verticalThumbHeight) : 0;
@@ -214,7 +254,7 @@ export class EwScrollbar extends BaseComponent {
     this.verticalThumb.style.transform = `translateY(${verticalThumbTop}px)`;
 
     // 更新水平滚动条
-    const horizontalRatio = clientWidth / scrollWidth;
+    const horizontalRatio = scrollWidth > 0 ? clientWidth / scrollWidth : 1;
     const horizontalThumbWidth = Math.max(horizontalRatio * horizontalTrackWidth, this.scrollbarProps.minSize || 20);
     const horizontalMaxScroll = scrollWidth - clientWidth;
     const horizontalThumbLeft = horizontalMaxScroll > 0 ? (scrollLeft / horizontalMaxScroll) * (horizontalTrackWidth - horizontalThumbWidth) : 0;
@@ -238,28 +278,49 @@ export class EwScrollbar extends BaseComponent {
     } else {
       this.horizontalBar.classList.remove('is-visible');
     }
+
+    this.verticalBar.classList.toggle('is-always', Boolean(always));
+    this.horizontalBar.classList.toggle('is-always', Boolean(always));
   }
 
   // 公共方法
   public setHeight(height: string | number): void {
     this.scrollbarProps.height = height;
-    this.render();
+    const value = String(height);
+    if (this.getAttribute('height') === value) {
+      this.render();
+    } else {
+      this.setAttribute('height', value);
+    }
   }
 
   public setMaxHeight(maxHeight: string | number): void {
     this.scrollbarProps.maxHeight = maxHeight;
-    this.render();
+    const value = String(maxHeight);
+    if (this.getAttribute('max-height') === value) {
+      this.render();
+    } else {
+      this.setAttribute('max-height', value);
+    }
   }
 
   public setAlways(always: boolean): void {
     this.scrollbarProps.always = always;
-    this.render();
+    if (this.hasAttribute('always') === always) {
+      this.render();
+    } else {
+      this.toggleAttribute('always', always);
+    }
   }
 
   public setMinSize(minSize: number): void {
     this.scrollbarProps.minSize = minSize;
-    this.setAttribute('min-size', String(minSize));
-    this.render();
+    const value = String(minSize);
+    if (this.getAttribute('min-size') === value) {
+      this.render();
+    } else {
+      this.setAttribute('min-size', value);
+    }
   }
 
   public scrollTo(options?: ScrollToOptions): void;
@@ -327,9 +388,9 @@ export class EwScrollbar extends BaseComponent {
     return ['height', 'max-height', 'wrap-style', 'wrap-class', 'view-class', 'view-style', 'noresize', 'tag', 'always', 'min-size'];
   }
 
-  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
-    super.attributeChangedCallback(name, oldValue, newValue);
-    
+  attributeChangedCallback(_name: string, oldValue: string | null, newValue: string | null): void {
+    if (oldValue === newValue) return;
+
     // 重新初始化属性并渲染
     this.initProps();
     this.render();

@@ -50,6 +50,19 @@ export const spaceStyles = `
     width: 100%;
   }
 
+  :host([fill]) {
+    display: flex;
+    width: 100%;
+  }
+
+  /* 填充比例：子元素按比例分配剩余空间 */
+  .ew-space--fill slot::slotted(*) {
+    flex-grow: var(--ew-space-fill-ratio, 1);
+    flex-shrink: 1;
+    flex-basis: 0%;
+    min-width: 0;
+  }
+
   /* 间距样式 */
   .ew-space--small {
     gap: 8px;
@@ -63,9 +76,18 @@ export const spaceStyles = `
     gap: 16px;
   }
 
-  /* 自定义间距 */
+  /* 自定义间距，支持水平 / 垂直分别设置 */
   .ew-space--custom {
-    gap: var(--ew-space-gap, 12px);
+    column-gap: var(--ew-space-gap-x, var(--ew-space-gap, 12px));
+    row-gap: var(--ew-space-gap-y, var(--ew-space-gap, 12px));
+  }
+
+  /* 自定义间隔元素（间隔元素插入在宿主元素的子节点之间） */
+  .ew-space slot::slotted(.ew-space__spacer) {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ew-text-color-secondary, #909399);
+    user-select: none;
   }
 
   /* 响应式间距 */

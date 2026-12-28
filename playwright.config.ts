@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const port = process.env.E2E_PORT ?? '5174'
+
 export default defineConfig({
   testDir: './e2e',
   testIgnore: ['**/fixtures/**'],
@@ -7,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5174',
+    baseURL: `http://localhost:${port}`,
     deviceScaleFactor: 1,
     colorScheme: 'light',
     trace: 'off'
@@ -29,8 +31,8 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: 'npx vite --config e2e/vite.config.ts --port 5174 --strictPort',
-    url: 'http://localhost:5174/index.html',
+    command: `npx vite --config e2e/vite.config.ts --port ${port} --strictPort`,
+    url: `http://localhost:${port}/index.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000
   }

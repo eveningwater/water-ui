@@ -206,6 +206,190 @@ const fixtures: Record<string, string> = {
         <ew-radio label="禁用二" value="n"></ew-radio>
       </ew-radio-group>
     </div>
+  `,
+  select: `
+    <div class="fixture-row">
+      <ew-select id="fixture-select-basic" placeholder="请选择城市" clearable style="width: 220px;">
+        <ew-select-option value="beijing" label="北京"></ew-select-option>
+        <ew-select-option value="shanghai" label="上海"></ew-select-option>
+        <ew-select-option value="guangzhou" label="广州"></ew-select-option>
+        <ew-select-option value="hangzhou" label="杭州" disabled></ew-select-option>
+      </ew-select>
+      <ew-select value="shanghai" style="width: 220px;">
+        <ew-select-option value="beijing" label="北京"></ew-select-option>
+        <ew-select-option value="shanghai" label="上海"></ew-select-option>
+        <ew-select-option value="guangzhou" label="广州"></ew-select-option>
+      </ew-select>
+    </div>
+    <div class="fixture-row">
+      <ew-select id="fixture-select-multiple" multiple collapse-tags style="width: 300px;">
+        <ew-select-option value="html" label="HTML"></ew-select-option>
+        <ew-select-option value="css" label="CSS"></ew-select-option>
+        <ew-select-option value="javascript" label="JavaScript"></ew-select-option>
+        <ew-select-option value="typescript" label="TypeScript"></ew-select-option>
+      </ew-select>
+      <ew-select value="beijing" disabled style="width: 200px;">
+        <ew-select-option value="beijing" label="北京"></ew-select-option>
+        <ew-select-option value="shanghai" label="上海"></ew-select-option>
+      </ew-select>
+    </div>
+    <div class="fixture-row">
+      <ew-select placeholder="小尺寸" size="small" style="width: 160px;"></ew-select>
+      <ew-select placeholder="默认尺寸" style="width: 160px;"></ew-select>
+      <ew-select placeholder="大尺寸" size="large" style="width: 160px;"></ew-select>
+    </div>
+  `,
+  table: `
+    <div class="fixture-row">
+      <ew-table
+        stripe
+        border
+        style="width: 100%;"
+        data='[{"name":"张三","age":28,"role":"前端工程师"},{"name":"李四","age":32,"role":"后端工程师"},{"name":"王五","age":26,"role":"UI 设计师"}]'
+      >
+        <ew-table-column prop="name" label="姓名"></ew-table-column>
+        <ew-table-column prop="age" label="年龄" width="100" align="center"></ew-table-column>
+        <ew-table-column prop="role" label="职位"></ew-table-column>
+      </ew-table>
+    </div>
+    <div class="fixture-row">
+      <ew-table
+        size="small"
+        style="width: 100%;"
+        data='[{"name":"张三","score":86},{"name":"李四","score":92},{"name":"王五","score":78}]'
+      >
+        <ew-table-column prop="name" label="姓名"></ew-table-column>
+        <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
+      </ew-table>
+    </div>
+  `,
+  scrollbar: `
+    <div class="fixture-row">
+      <ew-scrollbar height="140px" always style="width: 300px;">
+        <div style="padding: 8px 12px; line-height: 1.8;">
+          <div>第 1 条数据</div>
+          <div>第 2 条数据</div>
+          <div>第 3 条数据</div>
+          <div>第 4 条数据</div>
+          <div>第 5 条数据</div>
+          <div>第 6 条数据</div>
+          <div>第 7 条数据</div>
+          <div>第 8 条数据</div>
+        </div>
+      </ew-scrollbar>
+    </div>
+    <div class="fixture-row">
+      <ew-scrollbar height="90px" always style="width: 300px;">
+        <div style="display: flex; gap: 8px; width: max-content; padding: 8px;">
+          <div style="width: 100px; height: 56px; background: rgba(14, 165, 233, 0.12); border-radius: 6px;"></div>
+          <div style="width: 100px; height: 56px; background: rgba(14, 165, 233, 0.12); border-radius: 6px;"></div>
+          <div style="width: 100px; height: 56px; background: rgba(14, 165, 233, 0.12); border-radius: 6px;"></div>
+          <div style="width: 100px; height: 56px; background: rgba(14, 165, 233, 0.12); border-radius: 6px;"></div>
+        </div>
+      </ew-scrollbar>
+    </div>
+  `,
+  modal: `
+    <ew-modal
+      title="提示"
+      width="420px"
+      top="15vh"
+      model-value="true"
+      show-cancel-button
+      show-confirm-button
+      cancel-button-text="取消"
+      confirm-button-text="确定"
+    >
+      <div style="line-height: 1.7;">这是一段弹窗内容，用于视觉回归测试。</div>
+    </ew-modal>
+  `,
+  container: `
+    <div class="fixture-row">
+      <ew-container
+        direction="vertical"
+        style="width: 100%; height: 200px; border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden;"
+      >
+        <ew-header height="48px"><div class="fixture-pane">Header</div></ew-header>
+        <ew-container>
+          <ew-aside width="140px"><div class="fixture-pane">Aside</div></ew-aside>
+          <ew-main><div class="fixture-pane">Main</div></ew-main>
+        </ew-container>
+        <ew-footer height="44px"><div class="fixture-pane">Footer</div></ew-footer>
+      </ew-container>
+    </div>
+  `,
+  grid: `
+    <div class="fixture-row">
+      <ew-row gutter="12" style="width: 100%;">
+        <ew-col span="8"><div class="fixture-pane">span 8</div></ew-col>
+        <ew-col span="8"><div class="fixture-pane">span 8</div></ew-col>
+        <ew-col span="8"><div class="fixture-pane">span 8</div></ew-col>
+      </ew-row>
+      <ew-row gutter="12" style="width: 100%; margin-top: 8px;">
+        <ew-col span="6" offset="6"><div class="fixture-pane">span 6 offset 6</div></ew-col>
+        <ew-col span="6"><div class="fixture-pane">span 6</div></ew-col>
+      </ew-row>
+      <ew-row gutter="12" type="flex" justify="space-between" align="middle" style="width: 100%; margin-top: 8px;">
+        <ew-col span="4"><div class="fixture-pane">start</div></ew-col>
+        <ew-col span="4"><div class="fixture-pane">middle</div></ew-col>
+        <ew-col span="4"><div class="fixture-pane">end</div></ew-col>
+      </ew-row>
+    </div>
+  `,
+  space: `
+    <div class="fixture-row">
+      <ew-space size="small">
+        <ew-button>按钮 1</ew-button>
+        <ew-button>按钮 2</ew-button>
+        <ew-button>按钮 3</ew-button>
+      </ew-space>
+      <ew-space size="large">
+        <ew-button type="primary">按钮 1</ew-button>
+        <ew-button type="primary">按钮 2</ew-button>
+      </ew-space>
+    </div>
+    <div class="fixture-row">
+      <ew-space size="12" spacer="|">
+        <span>链接 1</span>
+        <span>链接 2</span>
+        <span>链接 3</span>
+      </ew-space>
+    </div>
+    <div class="fixture-row">
+      <ew-space direction="vertical" size="8">
+        <ew-button size="small">第一行</ew-button>
+        <ew-button size="small">第二行</ew-button>
+      </ew-space>
+      <ew-space fill size="12">
+        <ew-button type="success" plain>等分 1</ew-button>
+        <ew-button type="success" plain>等分 2</ew-button>
+      </ew-space>
+    </div>
+  `,
+  splitter: `
+    <div class="fixture-row">
+      <ew-splitter id="fixture-splitter-horizontal" style="width: 100%; height: 160px; border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden;">
+        <ew-splitter-pane size="30%" collapsible>
+          <div class="fixture-pane">30%</div>
+        </ew-splitter-pane>
+        <ew-splitter-pane collapsible>
+          <div class="fixture-pane">自动分配</div>
+        </ew-splitter-pane>
+        <ew-splitter-pane>
+          <div class="fixture-pane">自动分配</div>
+        </ew-splitter-pane>
+      </ew-splitter>
+    </div>
+    <div class="fixture-row">
+      <ew-splitter layout="vertical" style="width: 100%; height: 160px; border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden;">
+        <ew-splitter-pane size="50%">
+          <div class="fixture-pane">上 50%</div>
+        </ew-splitter-pane>
+        <ew-splitter-pane>
+          <div class="fixture-pane">下 50%</div>
+        </ew-splitter-pane>
+      </ew-splitter>
+    </div>
   `
 }
 
@@ -223,5 +407,14 @@ if (theme === 'dark' || theme === 'ink') {
 const container = document.getElementById('fixture')
 if (container) {
   container.innerHTML = fixtures[fixtureName] ?? fixtures.button
+
+  // 多选下拉的初始值需要通过属性方法设置，attribute 只支持字符串
+  if (fixtureName === 'select') {
+    const multiple = container.querySelector('#fixture-select-multiple') as
+      | (HTMLElement & { setValue?: (value: string[]) => void })
+      | null
+    multiple?.setValue?.(['html', 'css'])
+  }
+
   document.body.dataset.fixtureReady = 'true'
 }

@@ -98,6 +98,371 @@ const tableEntry: WaterDocEntry = {
     console.log('排序变化：', event.detail)
   })
 </script>`
+    },
+    {
+      title: { zh: '序号、对齐与默认排序' },
+      desc: {
+        zh: 'type="index" 生成序号列，align / header-align 控制单元格与表头对齐，default-sort 设置初始排序。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--block"
+          html={`
+            <ew-table
+              default-sort='{"prop":"score","order":"descending"}'
+              data='[{"name":"张三","score":86,"city":"北京"},{"name":"李四","score":92,"city":"上海"},{"name":"王五","score":78,"city":"广州"}]'
+            >
+              <ew-table-column type="index" label="#" width="60"></ew-table-column>
+              <ew-table-column prop="name" label="姓名" width="120"></ew-table-column>
+              <ew-table-column prop="score" label="分数" width="100" align="center" header-align="center"></ew-table-column>
+              <ew-table-column prop="city" label="城市" min-width="120" align="right" header-align="right"></ew-table-column>
+            </ew-table>
+          `}
+        />
+      ),
+      code: `<ew-table default-sort='{"prop":"score","order":"descending"}'
+  data='[{"name":"张三","score":86},{"name":"李四","score":92}]'>
+  <ew-table-column type="index" label="#" width="60"></ew-table-column>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+  <ew-table-column prop="score" label="分数" align="center" header-align="center"></ew-table-column>
+</ew-table>`
+    },
+    {
+      title: { zh: '展开行' },
+      desc: { zh: 'type="expand" 生成展开列，展开状态变化时触发 expand-change 事件。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-table
+              id="demo-table-expand"
+              data='[{"id":1,"name":"张三","email":"zhangsan@example.com"},{"id":2,"name":"李四","email":"lisi@example.com"}]'
+            >
+              <ew-table-column type="expand" width="48"></ew-table-column>
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="email" label="邮箱"></ew-table-column>
+            </ew-table>
+            <span class="water-demo__label" id="demo-table-expand-log">尚未展开任何行</span>
+          `}
+          setup={(root) => {
+            const table = root.querySelector('#demo-table-expand')!
+            const log = root.querySelector('#demo-table-expand-log')!
+            const handler = (event: Event) => {
+              const detail = (event as CustomEvent).detail
+              log.textContent = `${detail.expanded ? '展开' : '收起'}：${detail.row.name}`
+            }
+            table.addEventListener('expand-change', handler)
+            return () => table.removeEventListener('expand-change', handler)
+          }}
+        />
+      ),
+      code: `<ew-table data='[{"id":1,"name":"张三","email":"zhangsan@example.com"}]'>
+  <ew-table-column type="expand" width="48"></ew-table-column>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+  <ew-table-column prop="email" label="邮箱"></ew-table-column>
+</ew-table>
+
+<script>
+  const table = document.querySelector('ew-table')
+  table.addEventListener('expand-change', (event) => {
+    console.log('展开状态：', event.detail.expanded, event.detail.row)
+  })
+</script>`
+    },
+    {
+      title: { zh: '尺寸、隐藏表头与空数据' },
+      desc: {
+        zh: 'size 支持 small / medium / large；show-header="false" 隐藏表头；empty-text 自定义空数据文案。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-table
+              size="small"
+              stripe
+              data='[{"name":"张三","score":86},{"name":"李四","score":92}]'
+            >
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
+            </ew-table>
+            <ew-table
+              size="large"
+              border
+              data='[{"name":"张三","score":86},{"name":"李四","score":92}]'
+            >
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
+            </ew-table>
+            <ew-table show-header="false" data='[{"name":"张三","score":86}]'>
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
+            </ew-table>
+            <ew-table empty-text="没有匹配的数据" data='[]'>
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="score" label="分数"></ew-table-column>
+            </ew-table>
+          `}
+        />
+      ),
+      code: `<ew-table size="small" stripe data='[{"name":"张三","score":86}]'>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+  <ew-table-column prop="score" label="分数"></ew-table-column>
+</ew-table>
+
+<ew-table show-header="false" data='[{"name":"张三","score":86}]'>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+</ew-table>
+
+<ew-table empty-text="没有匹配的数据" data="[]">
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+</ew-table>`
+    },
+    {
+      title: { zh: '合计行' },
+      desc: {
+        zh: 'show-summary 显示合计行，sum-text 自定义合计文案，通过 summaryMethod 计算各列合计数据。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-table
+              id="demo-table-summary"
+              show-summary
+              sum-text="总计"
+              data='[{"name":"张三","score":86},{"name":"李四","score":92},{"name":"王五","score":78}]'
+            >
+              <ew-table-column prop="name" label="姓名"></ew-table-column>
+              <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
+            </ew-table>
+          `}
+          setup={(root) => {
+            const table = root.querySelector('#demo-table-summary') as HTMLElement & {
+              summaryMethod?: (param: { data: { name: string; score: number }[] }) => unknown[]
+            }
+            table.summaryMethod = ({ data }) => [
+              '总计',
+              `${data.reduce((total, row) => total + row.score, 0)} 分`
+            ]
+          }}
+        />
+      ),
+      code: `<ew-table id="summary-table" show-summary sum-text="总计"
+  data='[{"name":"张三","score":86},{"name":"李四","score":92}]'>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+  <ew-table-column prop="score" label="分数"></ew-table-column>
+</ew-table>
+
+<script>
+  const table = document.querySelector('#summary-table')
+  table.summaryMethod = ({ data }) => [
+    '总计',
+    data.reduce((total, row) => total + row.score, 0)
+  ]
+</script>`
+    },
+    {
+      title: { zh: '固定列与溢出提示' },
+      desc: {
+        zh: 'fixed="left" / fixed="right" 固定列，show-overflow-tooltip 在内容溢出时展示原生提示，table-layout 控制表格布局。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--block"
+          html={`
+            <ew-table
+              table-layout="fixed"
+              style="display: block; width: 420px;"
+              data='[{"id":1,"name":"张三","role":"前端工程师，负责组件库与文档站建设","city":"北京","score":86},{"id":2,"name":"李四","role":"后端工程师，负责服务端接口与数据存储","city":"上海","score":92},{"id":3,"name":"王五","role":"UI 设计师，负责设计系统与视觉规范","city":"广州","score":78}]'
+            >
+              <ew-table-column prop="id" label="ID" width="80" fixed="left"></ew-table-column>
+              <ew-table-column prop="name" label="姓名" width="120" fixed="left"></ew-table-column>
+              <ew-table-column prop="role" label="职位" width="220" show-overflow-tooltip></ew-table-column>
+              <ew-table-column prop="city" label="城市" width="160" show-overflow-tooltip></ew-table-column>
+              <ew-table-column prop="score" label="分数" width="90" align="center" fixed="right"></ew-table-column>
+            </ew-table>
+          `}
+        />
+      ),
+      code: `<ew-table table-layout="fixed" style="display: block; width: 420px;"
+  data='[{"id":1,"name":"张三","role":"前端工程师","city":"北京","score":86}]'>
+  <ew-table-column prop="id" label="ID" width="80" fixed="left"></ew-table-column>
+  <ew-table-column prop="name" label="姓名" width="120" fixed="left"></ew-table-column>
+  <ew-table-column prop="role" label="职位" width="220" show-overflow-tooltip></ew-table-column>
+  <ew-table-column prop="score" label="分数" width="90" fixed="right"></ew-table-column>
+</ew-table>`
+    },
+    {
+      title: { zh: '当前行高亮与自定义样式' },
+      desc: {
+        zh: 'highlight-current-row 配合 current-row-key 高亮当前行；row-style / cell-style / header-cell-style 支持 JSON 行内样式，row-class-name / cell-class-name / header-*-class-name 支持自定义类名。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--block"
+          html={`
+            <ew-table
+              highlight-current-row
+              current-row-key="2"
+              row-class-name="water-table-row"
+              row-style='{"fontStyle":"italic"}'
+              cell-class-name="water-table-cell"
+              cell-style='{"color":"#0ea5e9"}'
+              header-row-class-name="water-table-header-row"
+              header-row-style='{"background":"#f1f5f9"}'
+              header-cell-class-name="water-table-header-cell"
+              header-cell-style='{"letter-spacing":"1px"}'
+              data='[{"id":1,"name":"张三","score":86},{"id":2,"name":"李四","score":92},{"id":3,"name":"王五","score":78}]'
+            >
+              <ew-table-column prop="name" label="姓名" width="120"></ew-table-column>
+              <ew-table-column prop="score" label="分数" width="100" align="center"></ew-table-column>
+            </ew-table>
+          `}
+        />
+      ),
+      code: `<ew-table highlight-current-row current-row-key="2"
+  row-style='{"fontStyle":"italic"}'
+  cell-style='{"color":"#0ea5e9"}'
+  header-row-style='{"background":"#f1f5f9"}'
+  header-cell-style='{"letter-spacing":"1px"}'
+  data='[{"id":1,"name":"张三","score":86},{"id":2,"name":"李四","score":92}]'>
+  <ew-table-column prop="name" label="姓名"></ew-table-column>
+  <ew-table-column prop="score" label="分数"></ew-table-column>
+</ew-table>`
+    },
+    {
+      title: { zh: '列配置与实例方法' },
+      desc: {
+        zh: '通过 columns 属性或 setColumns 设置列配置，列配置支持 formatter；实例方法可动态操作数据、列与选中状态。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-table
+              id="demo-table-method"
+              row-key="id"
+              columns='[{"prop":"id","label":"ID","width":80},{"prop":"name","label":"姓名","width":120},{"prop":"score","label":"分数","width":100,"align":"center"},{"type":"selection","width":48}]'
+              data='[{"id":1,"name":"张三","score":86},{"id":2,"name":"李四","score":92}]'
+            ></ew-table>
+            <div class="water-demo-row">
+              <ew-button id="demo-table-append" size="small" type="primary" plain>setData 追加</ew-button>
+              <ew-button id="demo-table-toggle-row" size="small" plain>toggleRowSelection</ew-button>
+              <ew-button id="demo-table-toggle-all" size="small" plain>toggleAllSelection</ew-button>
+              <ew-button id="demo-table-clear" size="small" plain>clearSelection</ew-button>
+              <ew-button id="demo-table-columns" size="small" plain>setColumns</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-table-method-log"></span>
+          `}
+          setup={(root) => {
+            const table = root.querySelector('#demo-table-method') as HTMLElement & {
+              getData?: () => { id: number; name: string; score: number }[]
+              setData?: (data: { id: number; name: string; score: number }[]) => void
+              getColumns?: () => unknown[]
+              setColumns?: (columns: unknown[]) => void
+              getSelectedRows?: () => unknown[]
+              clearSelection?: () => void
+              toggleRowSelection?: (row: unknown, selected?: boolean) => void
+              toggleAllSelection?: () => void
+            }
+            const log = root.querySelector('#demo-table-method-log')!
+            let nextId = 3
+
+            const updateLog = () => {
+              log.textContent = `数据 ${table.getData?.().length ?? 0} 行，已选 ${
+                table.getSelectedRows?.().length ?? 0
+              } 行，共 ${table.getColumns?.().length ?? 0} 列`
+            }
+
+            const handlers: [string, () => void][] = [
+              [
+                '#demo-table-append',
+                () => {
+                  table.setData?.([
+                    ...(table.getData?.() ?? []),
+                    { id: nextId, name: `赵六${nextId}`, score: 80 + (nextId % 10) }
+                  ])
+                  nextId += 1
+                  updateLog()
+                }
+              ],
+              [
+                '#demo-table-toggle-row',
+                () => {
+                  table.toggleRowSelection?.(table.getData?.()[0])
+                  updateLog()
+                }
+              ],
+              [
+                '#demo-table-toggle-all',
+                () => {
+                  table.toggleAllSelection?.()
+                  updateLog()
+                }
+              ],
+              [
+                '#demo-table-clear',
+                () => {
+                  table.clearSelection?.()
+                  updateLog()
+                }
+              ],
+              [
+                '#demo-table-columns',
+                () => {
+                  table.setColumns?.([
+                    { prop: 'id', label: 'ID', width: 80 },
+                    { prop: 'name', label: '姓名', width: 120 },
+                    { prop: 'score', label: '分数', width: 100, align: 'center' },
+                    {
+                      prop: 'score',
+                      label: '等级',
+                      width: 100,
+                      align: 'center',
+                      formatter: (row: { score: number }) => (row.score >= 90 ? '优秀' : '良好')
+                    },
+                    { type: 'selection', width: 48 }
+                  ])
+                  updateLog()
+                }
+              ]
+            ]
+
+            const listeners = handlers.map(([selector, handler]) => {
+              const button = root.querySelector(selector)!
+              button.addEventListener('click', handler)
+              return () => button.removeEventListener('click', handler)
+            })
+            table.addEventListener('selection-change', updateLog)
+            updateLog()
+
+            return () => {
+              listeners.forEach((dispose) => dispose())
+              table.removeEventListener('selection-change', updateLog)
+            }
+          }}
+        />
+      ),
+      code: `<ew-table id="method-table"
+  columns='[{"prop":"id","label":"ID","width":80},{"prop":"name","label":"姓名"},{"type":"selection","width":48}]'
+  data='[{"id":1,"name":"张三","score":86},{"id":2,"name":"李四","score":92}]'
+></ew-table>
+
+<script>
+  const table = document.querySelector('#method-table')
+
+  table.setData([...table.getData(), { id: 3, name: '王五', score: 78 }])
+  table.toggleRowSelection(table.getData()[0])
+  table.toggleAllSelection()
+  table.clearSelection()
+  table.setColumns([
+    { prop: 'name', label: '姓名' },
+    { prop: 'score', label: '等级', formatter: (row) => (row.score >= 90 ? '优秀' : '良好') }
+  ])
+
+  console.log(table.getData(), table.getColumns(), table.getSelectedRows())
+</script>`
     }
   ],
   props: [
@@ -113,8 +478,13 @@ const tableEntry: WaterDocEntry = {
     { name: 'row-key', type: 'string', default: "'id'", desc: { zh: '行数据的唯一键' } },
     { name: 'empty-text', type: 'string', default: "'暂无数据'", desc: { zh: '空数据提示文本' } },
     { name: 'show-summary / sum-text', type: 'boolean / string', default: "false / '合计'", desc: { zh: '是否显示合计行及合计文案' } },
-    { name: 'row-class-name / row-style / cell-class-name / cell-style', type: 'string', desc: { zh: '行与单元格的类名或样式配置' } },
-    { name: 'header-row-class-name / header-row-style / header-cell-class-name / header-cell-style', type: 'string', desc: { zh: '表头行与单元格的类名或样式配置' } },
+    { name: 'summary-method', type: '(param: { columns, data }) => any[]', desc: { zh: '合计行数据计算函数，通过 JS 属性 summaryMethod 设置' } },
+    { name: 'default-expand-all', type: 'boolean', default: 'false', desc: { zh: '是否默认展开所有行（配合 expand 列使用）' } },
+    { name: 'expand-row-keys', type: 'array', desc: { zh: '默认展开的行 key 集合，属性格式为 JSON 数组字符串' } },
+    { name: 'row-class-name / cell-class-name', type: 'string', desc: { zh: '行与单元格的自定义类名' } },
+    { name: 'row-style / cell-style', type: 'object', desc: { zh: '行与单元格的行内样式，属性格式为 JSON 对象字符串' } },
+    { name: 'header-row-class-name / header-cell-class-name', type: 'string', desc: { zh: '表头行与表头单元格的自定义类名' } },
+    { name: 'header-row-style / header-cell-style', type: 'object', desc: { zh: '表头行与表头单元格的行内样式，属性格式为 JSON 对象字符串' } },
     { name: 'default-sort', type: 'object', desc: { zh: '默认排序配置，JSON 字符串' } },
     { name: 'tooltip-effect', type: "'dark' | 'light'", default: "'dark'", desc: { zh: '提示主题' } },
     { name: 'table-layout', type: "'fixed' | 'auto'", default: "'auto'", desc: { zh: '表格布局模式' } },
@@ -155,12 +525,12 @@ const scrollbarEntry: WaterDocEntry = {
   demos: [
     {
       title: { zh: '基础用法' },
-      desc: { zh: '通过 height 或 max-height 限制容器高度，超出部分自动出现自定义滚动条。' },
+      desc: { zh: '通过 height 限制容器高度，内容超出时出现自定义滚动条；滚动时触发 scroll 事件并返回当前位置。' },
       demo: () => (
         <WaterDemo
-          class="water-demo--block"
+          class="water-demo--column"
           html={`
-            <ew-scrollbar height="180px" style="width: 100%; max-width: 420px;">
+            <ew-scrollbar id="demo-scrollbar-base" height="180px" style="width: 100%; max-width: 420px;">
               <div style="padding: 12px 16px; line-height: 1.8; font-size: 13px;">
                 <div>第 1 条数据：Water UI 滚动条组件</div>
                 <div>第 2 条数据：支持自定义滚动条样式</div>
@@ -174,7 +544,18 @@ const scrollbarEntry: WaterDocEntry = {
                 <div>第 10 条数据：结束</div>
               </div>
             </ew-scrollbar>
+            <span class="water-demo__label" id="demo-scrollbar-base-log">scrollTop：0，scrollLeft：0</span>
           `}
+          setup={(root) => {
+            const scrollbar = root.querySelector('#demo-scrollbar-base')!
+            const log = root.querySelector('#demo-scrollbar-base-log')!
+            const handler = (event: Event) => {
+              const detail = (event as CustomEvent).detail as { scrollTop: number; scrollLeft: number }
+              log.textContent = `scrollTop：${Math.round(detail.scrollTop)}，scrollLeft：${Math.round(detail.scrollLeft)}`
+            }
+            scrollbar.addEventListener('scroll', handler)
+            return () => scrollbar.removeEventListener('scroll', handler)
+          }}
         />
       ),
       code: `<ew-scrollbar height="180px">
@@ -183,16 +564,25 @@ const scrollbarEntry: WaterDocEntry = {
     <div>第 2 条数据：支持自定义滚动条样式</div>
     <!-- 更多内容 -->
   </div>
-</ew-scrollbar>`
+</ew-scrollbar>
+
+<script>
+  const scrollbar = document.querySelector('ew-scrollbar')
+  scrollbar.addEventListener('scroll', (event) => {
+    console.log('滚动位置：', event.detail)
+  })
+</script>`
     },
     {
-      title: { zh: '常显滚动条与最大高度' },
-      desc: { zh: '设置 always 让滚动条常显，使用 max-height 在内容不足时不占满高度。' },
+      title: { zh: '最大高度、常显与最小尺寸' },
+      desc: {
+        zh: 'max-height 让容器在内容不足时自适应高度；always 让滚动条常显；min-size 控制滑块的最小像素尺寸。'
+      },
       demo: () => (
         <WaterDemo
-          class="water-demo--block"
+          class="water-demo--column"
           html={`
-            <ew-scrollbar max-height="140px" always style="width: 100%; max-width: 420px;">
+            <ew-scrollbar max-height="140px" always min-size="40" style="width: 100%; max-width: 420px;">
               <div style="padding: 12px 16px; line-height: 1.8; font-size: 13px;">
                 <div>内容较少时容器高度自适应</div>
                 <div>内容超出 max-height 时出现滚动条</div>
@@ -200,26 +590,281 @@ const scrollbarEntry: WaterDocEntry = {
                 <div>第 4 行内容</div>
                 <div>第 5 行内容</div>
                 <div>第 6 行内容</div>
+                <div>第 7 行内容</div>
+              </div>
+            </ew-scrollbar>
+            <ew-scrollbar max-height="120px" style="width: 100%; max-width: 420px;">
+              <div style="padding: 12px 16px; line-height: 1.8; font-size: 13px;">
+                <div>内容未超出 max-height，不显示滚动条</div>
+                <div>第二行内容</div>
               </div>
             </ew-scrollbar>
           `}
         />
       ),
-      code: `<ew-scrollbar max-height="140px" always>
+      code: `<ew-scrollbar max-height="140px" always min-size="40">
   <div style="padding: 12px 16px; line-height: 1.8;">
     <div>内容较少时容器高度自适应</div>
     <div>内容超出 max-height 时出现滚动条</div>
   </div>
+</ew-scrollbar>
+
+<ew-scrollbar max-height="120px">
+  <div>内容未超出 max-height，不显示滚动条</div>
 </ew-scrollbar>`
+    },
+    {
+      title: { zh: '横向滚动与自定义样式' },
+      desc: {
+        zh: 'tag 自定义内容视图标签；wrap-class / wrap-style 作用于包裹层，view-class / view-style 作用于内容视图；内容超宽时出现横向滚动条。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--block"
+          html={`
+            <ew-scrollbar
+              tag="section"
+              height="96px"
+              wrap-class="demo-scrollbar-wrap"
+              wrap-style="padding: 4px;"
+              view-class="demo-scrollbar-view"
+              view-style="display: flex; gap: 8px; width: max-content; padding: 8px;"
+              style="width: 100%; max-width: 420px;"
+            >
+              <div style="width: 120px; height: 56px; border-radius: 6px; background: #ecf5ff; color: #409eff; display: flex; align-items: center; justify-content: center; font-size: 13px;">卡片 1</div>
+              <div style="width: 120px; height: 56px; border-radius: 6px; background: #f0f9eb; color: #67c23a; display: flex; align-items: center; justify-content: center; font-size: 13px;">卡片 2</div>
+              <div style="width: 120px; height: 56px; border-radius: 6px; background: #fdf6ec; color: #e6a23c; display: flex; align-items: center; justify-content: center; font-size: 13px;">卡片 3</div>
+              <div style="width: 120px; height: 56px; border-radius: 6px; background: #fef0f0; color: #f56c6c; display: flex; align-items: center; justify-content: center; font-size: 13px;">卡片 4</div>
+              <div style="width: 120px; height: 56px; border-radius: 6px; background: #f4f4f5; color: #909399; display: flex; align-items: center; justify-content: center; font-size: 13px;">卡片 5</div>
+            </ew-scrollbar>
+          `}
+        />
+      ),
+      code: `<ew-scrollbar
+  tag="section"
+  height="96px"
+  wrap-class="demo-scrollbar-wrap"
+  wrap-style="padding: 4px;"
+  view-class="demo-scrollbar-view"
+  view-style="display: flex; gap: 8px; width: max-content;"
+>
+  <div class="demo-card">卡片 1</div>
+  <div class="demo-card">卡片 2</div>
+  <div class="demo-card">卡片 3</div>
+</ew-scrollbar>`
+    },
+    {
+      title: { zh: '实例方法控制滚动' },
+      desc: {
+        zh: '通过 scrollTo / scrollToTop / scrollToBottom / scrollToLeft / scrollToRight 控制滚动位置，并通过 get 系列方法读取滚动信息。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-scrollbar id="demo-scrollbar-method" height="140px" style="width: 100%; max-width: 420px;">
+              <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 1 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 2 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 3 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 4 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 5 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 6 行</div>
+                <div style="height: 40px; line-height: 40px; padding: 0 12px; background: #f5f7fa; border-radius: 4px; font-size: 13px;">第 7 行</div>
+              </div>
+            </ew-scrollbar>
+            <div class="water-demo-row">
+              <ew-button id="demo-scrollbar-top" size="small" plain>scrollToTop</ew-button>
+              <ew-button id="demo-scrollbar-bottom" size="small" plain>scrollToBottom</ew-button>
+              <ew-button id="demo-scrollbar-to" size="small" plain>scrollTo(60)</ew-button>
+              <ew-button id="demo-scrollbar-height" size="small" plain>setHeight(200)</ew-button>
+              <ew-button id="demo-scrollbar-max-height" size="small" plain>setMaxHeight(240)</ew-button>
+            </div>
+            <div class="water-demo-row">
+              <ew-button id="demo-scrollbar-always" size="small" plain>setAlways(true)</ew-button>
+              <ew-button id="demo-scrollbar-min-size" size="small" plain>setMinSize(40)</ew-button>
+              <ew-button id="demo-scrollbar-force" size="small" plain>forceUpdateScrollbar</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-scrollbar-method-log"></span>
+          `}
+          setup={(root) => {
+            const scrollbar = root.querySelector('#demo-scrollbar-method') as HTMLElement & {
+              scrollTo?: (options: ScrollToOptions) => void
+              scrollToTop?: () => void
+              scrollToBottom?: () => void
+              setHeight?: (height: string | number) => void
+              setMaxHeight?: (maxHeight: string | number) => void
+              setAlways?: (always: boolean) => void
+              setMinSize?: (minSize: number) => void
+              forceUpdateScrollbar?: () => void
+              getScrollTop?: () => number
+              getScrollLeft?: () => number
+              getScrollHeight?: () => number
+              getClientHeight?: () => number
+            }
+            const log = root.querySelector('#demo-scrollbar-method-log')!
+
+            const updateLog = () => {
+              log.textContent = `scrollTop：${Math.round(scrollbar.getScrollTop?.() ?? 0)}，scrollLeft：${Math.round(
+                scrollbar.getScrollLeft?.() ?? 0
+              )}，内容高度：${scrollbar.getScrollHeight?.() ?? 0}，可视高度：${scrollbar.getClientHeight?.() ?? 0}`
+            }
+
+            const handlers: [string, () => void][] = [
+              ['#demo-scrollbar-top', () => scrollbar.scrollToTop?.()],
+              ['#demo-scrollbar-bottom', () => scrollbar.scrollToBottom?.()],
+              ['#demo-scrollbar-to', () => scrollbar.scrollTo?.({ top: 60 })],
+              ['#demo-scrollbar-height', () => scrollbar.setHeight?.(200)],
+              ['#demo-scrollbar-max-height', () => scrollbar.setMaxHeight?.(240)],
+              ['#demo-scrollbar-always', () => scrollbar.setAlways?.(true)],
+              ['#demo-scrollbar-min-size', () => scrollbar.setMinSize?.(40)],
+              ['#demo-scrollbar-force', () => scrollbar.forceUpdateScrollbar?.()]
+            ]
+
+            const listeners = handlers.map(([selector, handler]) => {
+              const button = root.querySelector(selector)!
+              const listener = () => {
+                handler()
+                updateLog()
+              }
+              button.addEventListener('click', listener)
+              return () => button.removeEventListener('click', listener)
+            })
+            scrollbar.addEventListener('scroll', updateLog)
+            updateLog()
+
+            return () => {
+              listeners.forEach((dispose) => dispose())
+              scrollbar.removeEventListener('scroll', updateLog)
+            }
+          }}
+        />
+      ),
+      code: `<ew-scrollbar id="method-scrollbar" height="140px">
+  <div style="padding: 12px;">滚动内容</div>
+</ew-scrollbar>
+
+<script>
+  const scrollbar = document.querySelector('#method-scrollbar')
+
+  scrollbar.scrollToTop()
+  scrollbar.scrollToBottom()
+  scrollbar.scrollTo({ top: 60 })
+  scrollbar.setHeight(200)
+  scrollbar.setMaxHeight(240)
+  scrollbar.setAlways(true)
+  scrollbar.setMinSize(40)
+  scrollbar.forceUpdateScrollbar()
+
+  console.log(scrollbar.getScrollTop(), scrollbar.getScrollLeft())
+  console.log(scrollbar.getScrollHeight(), scrollbar.getScrollWidth())
+  console.log(scrollbar.getClientHeight(), scrollbar.getClientWidth())
+</script>`
+    },
+    {
+      title: { zh: '尺寸监听与 noresize' },
+      desc: {
+        zh: '默认通过 ResizeObserver 监听容器尺寸变化并自动更新滚动条；设置 noresize 后不再监听，需要手动调用 forceUpdateScrollbar 更新。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div id="demo-scrollbar-resize-box" style="width: 100%; max-width: 420px; transition: width 0.2s;">
+              <ew-scrollbar id="demo-scrollbar-resize" height="110px" style="width: 100%;">
+                <div style="display: flex; gap: 8px; width: max-content; padding: 8px;">
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #ecf5ff; border-radius: 4px; font-size: 13px;">默认监听</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #ecf5ff; border-radius: 4px; font-size: 13px;">自动更新</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #ecf5ff; border-radius: 4px; font-size: 13px;">滚动条尺寸</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #ecf5ff; border-radius: 4px; font-size: 13px;">卡片 4</div>
+                </div>
+              </ew-scrollbar>
+              <ew-scrollbar id="demo-scrollbar-noresize" height="110px" noresize style="width: 100%; margin-top: 8px;">
+                <div style="display: flex; gap: 8px; width: max-content; padding: 8px;">
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #f0f9eb; border-radius: 4px; font-size: 13px;">noresize</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #f0f9eb; border-radius: 4px; font-size: 13px;">不监听尺寸</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #f0f9eb; border-radius: 4px; font-size: 13px;">手动更新</div>
+                  <div style="width: 120px; height: 40px; line-height: 40px; text-align: center; background: #f0f9eb; border-radius: 4px; font-size: 13px;">卡片 4</div>
+                </div>
+              </ew-scrollbar>
+            </div>
+            <div class="water-demo-row">
+              <ew-button id="demo-scrollbar-narrow" size="small" plain>宽度 60%</ew-button>
+              <ew-button id="demo-scrollbar-wide" size="small" plain>宽度 100%</ew-button>
+              <ew-button id="demo-scrollbar-update" size="small" plain>forceUpdateScrollbar</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-scrollbar-resize-log"></span>
+          `}
+          setup={(root) => {
+            const box = root.querySelector('#demo-scrollbar-resize-box') as HTMLElement
+            const resizeScrollbar = root.querySelector('#demo-scrollbar-resize') as HTMLElement & {
+              getClientWidth?: () => number
+              forceUpdateScrollbar?: () => void
+            }
+            const noresizeScrollbar = root.querySelector('#demo-scrollbar-noresize') as HTMLElement & {
+              getClientWidth?: () => number
+              forceUpdateScrollbar?: () => void
+            }
+            const log = root.querySelector('#demo-scrollbar-resize-log')!
+
+            const updateLog = () => {
+              log.textContent = `容器宽度：${Math.round(box.getBoundingClientRect().width)}px，默认监听可视宽度：${
+                resizeScrollbar.getClientWidth?.() ?? 0
+              }px`
+            }
+
+            const handlers: [string, () => void][] = [
+              ['#demo-scrollbar-narrow', () => { box.style.width = '60%' }],
+              ['#demo-scrollbar-wide', () => { box.style.width = '100%' }],
+              [
+                '#demo-scrollbar-update',
+                () => {
+                  resizeScrollbar.forceUpdateScrollbar?.()
+                  noresizeScrollbar.forceUpdateScrollbar?.()
+                }
+              ]
+            ]
+
+            const listeners = handlers.map(([selector, handler]) => {
+              const button = root.querySelector(selector)!
+              const listener = () => {
+                handler()
+                setTimeout(updateLog, 0)
+              }
+              button.addEventListener('click', listener)
+              return () => button.removeEventListener('click', listener)
+            })
+            updateLog()
+
+            return () => listeners.forEach((dispose) => dispose())
+          }}
+        />
+      ),
+      code: `<div id="resize-box" style="width: 100%;">
+  <!-- 默认监听容器尺寸 -->
+  <ew-scrollbar height="110px">
+    <div style="width: 600px;">横向滚动内容</div>
+  </ew-scrollbar>
+
+  <!-- 关闭尺寸监听，需手动更新 -->
+  <ew-scrollbar height="110px" noresize>
+    <div style="width: 600px;">横向滚动内容</div>
+  </ew-scrollbar>
+</div>
+
+<script>
+  document.querySelector('#resize-box').style.width = '60%'
+  document.querySelector('ew-scrollbar[noresize]').forceUpdateScrollbar()
+</script>`
     }
   ],
   props: [
-    { name: 'height', type: 'string | number', desc: { zh: '容器固定高度' } },
-    { name: 'max-height', type: 'string | number', desc: { zh: '容器最大高度' } },
+    { name: 'height', type: 'string | number', desc: { zh: '容器固定高度，数字按像素处理' } },
+    { name: 'max-height', type: 'string | number', desc: { zh: '容器最大高度，数字按像素处理' } },
     { name: 'always', type: 'boolean', default: 'false', desc: { zh: '滚动条是否常显' } },
-    { name: 'min-size', type: 'number', default: '20', desc: { zh: '滚动条最小尺寸（像素）' } },
-    { name: 'noresize', type: 'boolean', default: 'false', desc: { zh: '是否禁用容器尺寸监听' } },
-    { name: 'tag', type: 'string', default: "'div'", desc: { zh: '外层容器标签名' } },
+    { name: 'min-size', type: 'number', default: '20', desc: { zh: '滚动条滑块最小尺寸（像素）' } },
+    { name: 'noresize', type: 'boolean', default: 'false', desc: { zh: '是否关闭容器尺寸监听（关闭后需手动调用 forceUpdateScrollbar）' } },
+    { name: 'tag', type: 'string', default: "'div'", desc: { zh: '内容视图容器的标签名' } },
     { name: 'wrap-style / wrap-class', type: 'string', desc: { zh: '包裹容器的行内样式与类名' } },
     { name: 'view-class / view-style', type: 'string', desc: { zh: '内容视图容器的类名与行内样式' } }
   ],
