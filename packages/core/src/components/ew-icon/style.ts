@@ -76,11 +76,4 @@ export const iconStyles = `
     stroke-width: 0;
     vertical-align: baseline;
   }
-
-  /* 暗色主题支持 */
-  @media (prefers-color-scheme: dark) {
-    .ew-icon {
-      color: var(--ew-text-color-dark, var(--ew-text-color));
-    }
-  }
 `; 

@@ -121,6 +121,14 @@ export const inputNumberStyles = `
     border-left: 1px solid var(--ew-border-color, #e2e8f0);
   }
 
+  /* 两侧控制按钮：左侧仅减少按钮 */
+  .ew-input-number__controls--left {
+    margin-left: 0;
+    margin-right: 8px;
+    border-left: none;
+    border-right: 1px solid var(--ew-border-color, #e2e8f0);
+  }
+
   .ew-input-number__decrease,
   .ew-input-number__increase {
     display: flex;

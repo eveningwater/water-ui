@@ -17,7 +17,7 @@ export class EwLink extends BaseComponent {
   }
 
   protected render(): void {
-    const { href, target } = this.linkProps;
+    const { href, target, disabled } = this.linkProps;
 
     // 确定标签类型
     const tag = href ? 'a' : 'span';
@@ -25,10 +25,15 @@ export class EwLink extends BaseComponent {
     // 创建链接元素
     const link = this.createElement(tag, {
       class: this.getLinkClasses(),
+      tabindex: disabled ? '-1' : '0',
       ...(href && { href }),
       ...(href && { target }),
       ...(target === '_blank' && { rel: 'noopener noreferrer' })
     });
+
+    if (disabled) {
+      link.setAttribute('aria-disabled', 'true');
+    }
 
     // 添加插槽内容（包括图标）
     const slot = this.createElement('slot');

@@ -2,12 +2,17 @@ import { BaseComponent } from '../../utils/base-component';
 import { TextProps } from '../../types';
 import { textStyles } from './style';
 
+const TEXT_DECORATIONS = ['italic', 'underline', 'line-through'];
+
 export class EwText extends BaseComponent {
   private textProps: TextProps = {};
 
   protected initProps(): void {
     super.initProps();
-    
+
+    // style 属性同时是原生样式属性，只有装饰类取值才作为文本装饰处理
+    const decoration = this.getAttribute('style');
+
     this.textProps = {
       type: (this.getAttribute('type') as TextProps['type']) || undefined,
       size: (this.getAttribute('size') as TextProps['size']) || 'default',
@@ -15,7 +20,9 @@ export class EwText extends BaseComponent {
       lineClamp: (this.getAttribute('line-clamp') ? parseInt(this.getAttribute('line-clamp')!) as 1 | 2 | 3 : undefined),
       align: (this.getAttribute('align') as TextProps['align']) || undefined,
       weight: (this.getAttribute('weight') as TextProps['weight']) || undefined,
-      style: (this.getAttribute('style') as TextProps['style']) || undefined,
+      style: decoration && TEXT_DECORATIONS.includes(decoration)
+        ? (decoration as TextProps['style'])
+        : undefined,
       disabled: this.hasAttribute('disabled'),
       clickable: this.hasAttribute('clickable'),
       responsive: this.hasAttribute('responsive'),
@@ -24,7 +31,7 @@ export class EwText extends BaseComponent {
   }
 
   protected render(): void {
-    const { tag, clickable } = this.textProps;
+    const { tag, clickable, disabled } = this.textProps;
 
     // 清空并重新渲染
     this.shadow.innerHTML = '';
@@ -32,13 +39,20 @@ export class EwText extends BaseComponent {
     // 注入样式
     this.injectStyles(textStyles);
 
-    // 将类名添加到宿主元素
-    this.className = this.getTextClasses();
+    const classes = this.getTextClasses();
 
-    // 创建文本元素
+    // 将类名添加到宿主元素
+    this.className = classes;
+
+    // 创建文本元素，同时应用装饰类，保证截断等样式在真实盒子上生效
     const text = this.createElement(tag || 'span', {
-      class: 'ew-text'
+      class: classes ? `ew-text ${classes}` : 'ew-text',
+      ...(clickable ? { tabindex: disabled ? '-1' : '0' } : {})
     });
+
+    if (disabled) {
+      text.setAttribute('aria-disabled', 'true');
+    }
 
     // 添加插槽内容
     const slot = this.createElement('slot');

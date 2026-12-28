@@ -312,11 +312,11 @@ export const buttonStyles = `
   }
 
   /* 暗色主题 */
-  :host([data-ew-theme="dark"]) .ew-button--primary:not(.ew-button--text):not(.ew-button--link),
-  :host([data-ew-theme="dark"]) .ew-button--success:not(.ew-button--text):not(.ew-button--link),
-  :host([data-ew-theme="dark"]) .ew-button--warning:not(.ew-button--text):not(.ew-button--link),
-  :host([data-ew-theme="dark"]) .ew-button--danger:not(.ew-button--text):not(.ew-button--link),
-  :host([data-ew-theme="dark"]) .ew-button--info:not(.ew-button--text):not(.ew-button--link) {
+  :host([data-ew-theme="dark"]) .ew-button--primary:not(.ew-button--plain):not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--success:not(.ew-button--plain):not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--warning:not(.ew-button--plain):not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--danger:not(.ew-button--plain):not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--info:not(.ew-button--plain):not(.ew-button--text):not(.ew-button--link) {
     color: #0f172a;
   }
 

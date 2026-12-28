@@ -1,168 +1,176 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { EwIcon } from '../index';
 
-describe('EwIcon', () => {
-  let icon: any;
+const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  beforeEach(async () => {
-    icon = document.createElement('ew-icon');
-    document.body.appendChild(icon);
-    await new Promise(resolve => setTimeout(resolve, 10));
+describe('EwIcon', () => {
+  let icon: EwIcon;
+  let host: HTMLElement;
+
+  const getIconElement = () =>
+    icon.shadowRoot?.querySelector('.ew-icon') as HTMLElement;
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    icon = document.createElement('ew-icon') as EwIcon;
+    host.appendChild(icon);
   });
 
   afterEach(() => {
-    if (icon && icon.parentNode) {
-      icon.parentNode.removeChild(icon);
+    host.remove();
+  });
+
+  it('应该正确渲染图标容器与默认插槽', async () => {
+    await wait();
+    expect(icon.shadowRoot).toBeTruthy();
+    expect(getIconElement()).toBeTruthy();
+    expect(getIconElement().className).toBe('ew-icon');
+    expect(icon.shadowRoot?.querySelector('slot')).toBeTruthy();
+  });
+
+  it('默认情况下不应附加尺寸或颜色样式', async () => {
+    await wait();
+    const iconElement = getIconElement();
+    expect(iconElement.className).toBe('ew-icon');
+    expect(iconElement.style.fontSize).toBe('');
+    expect(iconElement.style.color).toBe('');
+  });
+
+  it('应该保留默认插槽中的 SVG 内容', async () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.appendChild(path);
+    icon.appendChild(svg);
+    await wait();
+
+    expect(icon.querySelector('svg')).toBe(svg);
+    const slot = icon.shadowRoot?.querySelector('slot') as HTMLSlotElement;
+    expect(slot).toBeTruthy();
+  });
+
+  it('应该设置 small 与 large 尺寸类', async () => {
+    icon.setAttribute('size', 'small');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(true);
+
+    icon.setAttribute('size', 'large');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--large')).toBe(true);
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(false);
+  });
+
+  it('应该支持数字和 CSS 长度作为自定义尺寸', async () => {
+    icon.setAttribute('size', '20');
+    await wait();
+    expect(getIconElement().style.fontSize).toBe('20px');
+
+    icon.setAttribute('size', '28px');
+    await wait();
+    expect(getIconElement().style.fontSize).toBe('28px');
+
+    icon.setAttribute('size', '2rem');
+    await wait();
+    expect(getIconElement().style.fontSize).toBe('2rem');
+
+    icon.removeAttribute('size');
+    await wait();
+    expect(getIconElement().style.fontSize).toBe('');
+  });
+
+  it('应该为所有语义色设置对应颜色类', async () => {
+    const colors = ['primary', 'success', 'warning', 'danger', 'info'];
+    for (const color of colors) {
+      icon.setAttribute('color', color);
+      await wait();
+      expect(getIconElement().classList.contains(`ew-icon--${color}`)).toBe(true);
+      expect(getIconElement().style.color).toBe('');
     }
   });
 
-  describe('基本功能', () => {
-    it('应该正确渲染图标组件', () => {
-      expect(icon.shadowRoot).toBeTruthy();
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement).toBeTruthy();
-    });
+  it('应该支持自定义颜色值', async () => {
+    icon.setAttribute('color', '#0ea5e9');
+    await wait();
+    expect(getIconElement().className).toBe('ew-icon');
+    expect(getIconElement().style.color).toMatch(/#0ea5e9|rgb\(14, 165, 233\)/);
 
+    icon.setAttribute('color', 'crimson');
+    await wait();
+    expect(getIconElement().style.color).toMatch(/crimson|rgb\(220, 20, 60\)/);
 
+    icon.removeAttribute('color');
+    await wait();
+    expect(getIconElement().style.color).toBe('');
   });
 
-  describe('插槽内容', () => {
-    it('应该包含插槽', async () => {
-      await new Promise(resolve => setTimeout(resolve, 10));
+  it('应该移除尺寸与颜色类', async () => {
+    icon.setAttribute('size', 'small');
+    icon.setAttribute('color', 'primary');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(true);
+    expect(getIconElement().classList.contains('ew-icon--primary')).toBe(true);
 
-      const slotElement = icon.shadowRoot.querySelector('slot');
-      expect(slotElement).toBeTruthy();
-    });
+    icon.removeAttribute('size');
+    icon.removeAttribute('color');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(false);
+    expect(getIconElement().classList.contains('ew-icon--primary')).toBe(false);
   });
 
-  describe('尺寸变体', () => {
-    it('应该设置small尺寸', async () => {
-      icon.setAttribute('size', 'small');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--small')).toBe(true);
-    });
-
-    it('应该设置large尺寸', async () => {
-      icon.setAttribute('size', 'large');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--large')).toBe(true);
-    });
-
-    it('应该移除尺寸类', async () => {
-      icon.setAttribute('size', 'small');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      icon.removeAttribute('size');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--small')).toBe(false);
-    });
+  it('应该支持尺寸与颜色属性组合', async () => {
+    icon.setAttribute('size', 'small');
+    icon.setAttribute('color', 'primary');
+    await wait();
+    const iconElement = getIconElement();
+    expect(iconElement.classList.contains('ew-icon--small')).toBe(true);
+    expect(iconElement.classList.contains('ew-icon--primary')).toBe(true);
   });
 
-  describe('颜色变体', () => {
-    it('应该设置primary颜色', async () => {
-      icon.setAttribute('color', 'primary');
-      await new Promise(resolve => setTimeout(resolve, 10));
+  it('应该响应 size 属性变化', async () => {
+    icon.setAttribute('size', 'small');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(true);
 
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--primary')).toBe(true);
-    });
-
-    it('应该设置success颜色', async () => {
-      icon.setAttribute('color', 'success');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--success')).toBe(true);
-    });
-
-    it('应该设置warning颜色', async () => {
-      icon.setAttribute('color', 'warning');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--warning')).toBe(true);
-    });
-
-    it('应该设置danger颜色', async () => {
-      icon.setAttribute('color', 'danger');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--danger')).toBe(true);
-    });
-
-    it('应该设置info颜色', async () => {
-      icon.setAttribute('color', 'info');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--info')).toBe(true);
-    });
-
-    it('应该移除颜色类', async () => {
-      icon.setAttribute('color', 'primary');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      icon.removeAttribute('color');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--primary')).toBe(false);
-    });
+    icon.setAttribute('size', 'large');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--large')).toBe(true);
+    expect(getIconElement().classList.contains('ew-icon--small')).toBe(false);
   });
 
-  describe('属性组合', () => {
-    it('应该支持多个属性组合', async () => {
-      icon.setAttribute('size', 'small');
-      icon.setAttribute('color', 'primary');
-      await new Promise(resolve => setTimeout(resolve, 10));
+  it('应该响应 color 属性变化', async () => {
+    icon.setAttribute('color', 'primary');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--primary')).toBe(true);
 
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--small')).toBe(true);
-      expect(iconElement.classList.contains('ew-icon--primary')).toBe(true);
-    });
+    icon.setAttribute('color', 'success');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--success')).toBe(true);
+    expect(getIconElement().classList.contains('ew-icon--primary')).toBe(false);
   });
 
-  describe('样式验证', () => {
-    it('应该应用正确的CSS类', () => {
-      const iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon')).toBe(true);
-    });
+  it('应该在语义色与自定义颜色之间切换', async () => {
+    icon.setAttribute('color', 'danger');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--danger')).toBe(true);
+
+    icon.setAttribute('color', '#10b981');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--danger')).toBe(false);
+    expect(getIconElement().style.color).toMatch(/#10b981|rgb\(16, 185, 129\)/);
   });
 
-  describe('属性变化', () => {
-    it('应该响应size属性变化', async () => {
-      icon.setAttribute('size', 'small');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      
-      let iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--small')).toBe(true);
+  it('应该在预设尺寸与自定义尺寸之间切换', async () => {
+    icon.setAttribute('size', 'large');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--large')).toBe(true);
 
-      icon.setAttribute('size', 'large');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      
-      iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--large')).toBe(true);
-      expect(iconElement.classList.contains('ew-icon--small')).toBe(false);
-    });
-
-    it('应该响应color属性变化', async () => {
-      icon.setAttribute('color', 'primary');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      
-      let iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--primary')).toBe(true);
-
-      icon.setAttribute('color', 'success');
-      await new Promise(resolve => setTimeout(resolve, 10));
-      
-      iconElement = icon.shadowRoot.querySelector('.ew-icon');
-      expect(iconElement.classList.contains('ew-icon--success')).toBe(true);
-      expect(iconElement.classList.contains('ew-icon--primary')).toBe(false);
-    });
+    icon.setAttribute('size', '32');
+    await wait();
+    expect(getIconElement().classList.contains('ew-icon--large')).toBe(false);
+    expect(getIconElement().style.fontSize).toBe('32px');
   });
-}); 
+
+  it('应该声明正确的 observedAttributes', () => {
+    expect(EwIcon.observedAttributes).toEqual(['size', 'color']);
+  });
+});

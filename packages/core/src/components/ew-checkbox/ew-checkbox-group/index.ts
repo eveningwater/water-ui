@@ -93,6 +93,14 @@ export class EwCheckboxGroup extends BaseComponent {
       if (this.groupProps.size && this.groupProps.size !== 'medium') {
         checkbox.setAttribute('size', this.groupProps.size);
       }
+
+      // 按钮样式与边框需要透传到子复选框才能生效
+      if (this.hasAttribute('button')) {
+        checkbox.setAttribute('button', '');
+      }
+      if (this.groupProps.border) {
+        checkbox.setAttribute('border', '');
+      }
     });
   }
 

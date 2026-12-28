@@ -28,8 +28,19 @@ export class EwInput extends BaseComponent {
   }
 
   protected render(): void {
-    const { type, placeholder, disabled, readonly, clearable, showPassword } = this.inputProps;
-    
+    const {
+      type,
+      placeholder,
+      disabled,
+      readonly,
+      clearable,
+      showPassword,
+      maxlength,
+      minlength,
+      autocomplete,
+      name
+    } = this.inputProps;
+
     // 创建输入框容器
     const inputContainer = this.createElement('div', { class: this.getInputClasses() });
 
@@ -43,6 +54,10 @@ export class EwInput extends BaseComponent {
       value: this.inputProps.value || '',
       ...(disabled ? { disabled: '' } : {}),
       ...(readonly ? { readonly: '' } : {}),
+      ...(maxlength !== undefined ? { maxlength: String(maxlength) } : {}),
+      ...(minlength !== undefined ? { minlength: String(minlength) } : {}),
+      ...(name ? { name } : {}),
+      ...(autocomplete ? { autocomplete } : {}),
       class: 'ew-input__inner'
     });
 
@@ -51,6 +66,7 @@ export class EwInput extends BaseComponent {
 
     // 添加事件监听器
     input.addEventListener('input', this.handleInput.bind(this));
+    input.addEventListener('change', this.handleNativeChange.bind(this));
     input.addEventListener('focus', this.handleFocus.bind(this));
     input.addEventListener('blur', this.handleBlur.bind(this));
     input.addEventListener('keydown', this.handleKeydown.bind(this));
@@ -110,10 +126,15 @@ export class EwInput extends BaseComponent {
     const target = event.target as HTMLInputElement;
     this.inputProps.value = target.value;
     this.dispatchCustomEvent('input', target.value);
-    this.dispatchCustomEvent('change', target.value);
-    
+
     // 更新清除按钮显示状态，而不是重新渲染整个组件
     this.updateClearButton();
+  }
+
+  private handleNativeChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.inputProps.value = target.value;
+    this.dispatchCustomEvent('change', target.value);
   }
 
   private updateClearButton(): void {
@@ -148,7 +169,14 @@ export class EwInput extends BaseComponent {
   private handlePasswordToggle(): void {
     if (this.inputProps.type === 'password') {
       this.isPasswordVisible = !this.isPasswordVisible;
+      const caret = this.inputElement?.value.length ?? 0;
       this.render();
+
+      // 切换后保持焦点与光标位置
+      if (this.inputElement && !this.inputProps.disabled && !this.inputProps.readonly) {
+        this.inputElement.focus();
+        this.inputElement.setSelectionRange(caret, caret);
+      }
     }
   }
 

@@ -194,7 +194,7 @@ export const radioStyles = `
     left: 100%;
   }
 
-  .ew-radio--button .ew-radio__input:checked + .ew-radio__label {
+  .ew-radio--button .ew-radio__input:checked ~ .ew-radio__label {
     background: linear-gradient(135deg, var(--ew-color-primary, #0ea5e9) 0%, var(--ew-color-primary-light, #38bdf8) 100%);
     border-color: var(--ew-color-primary, #0ea5e9);
     color: var(--ew-color-white, #ffffff);
@@ -202,7 +202,7 @@ export const radioStyles = `
     transform: translateY(-1px);
   }
 
-  .ew-radio--button .ew-radio__input:focus + .ew-radio__label {
+  .ew-radio--button .ew-radio__input:focus ~ .ew-radio__label {
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1), 0 4px 12px rgba(14, 165, 233, 0.3);
   }
 
@@ -290,6 +290,13 @@ export const radioStyles = `
     border-color: var(--ew-border-color-dark, #334155);
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     color: var(--ew-text-color-dark, #e2e8f0);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-radio--button .ew-radio__input:checked ~ .ew-radio__label,
+  :host([data-ew-theme="dark"]) .ew-radio--button .ew-radio__input:checked ~ .ew-radio__label {
+    border-color: var(--ew-color-primary, #38bdf8);
+    background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
+    color: #0f172a;
   }
 
   :host([data-ew-theme="dark"]) .ew-radio--border,

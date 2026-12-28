@@ -24,6 +24,14 @@
   width: 100%;
 }
 
+.water-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
 .water-demo__label {
   font-size: 13px;
   color: var(--ew-text-color-regular, #606266);

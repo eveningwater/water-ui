@@ -24,8 +24,13 @@ export class EwRadioButton extends BaseComponent {
       size: (this.getAttribute('size') as 'small' | 'medium' | 'large') || 'medium'
     };
 
-    // 初始化状态
-    this.isChecked = this.radioProps.checked || this.radioProps.defaultChecked || false;
+    // 初始化状态：checked / default-checked 或 model-value 与 value 匹配时选中
+    this.isChecked =
+      this.radioProps.checked ||
+      this.radioProps.defaultChecked ||
+      (this.radioProps.modelValue !== '' &&
+        this.radioProps.modelValue?.toString() === this.radioProps.value?.toString()) ||
+      false;
   }
 
   protected render(): void {
@@ -54,6 +59,7 @@ export class EwRadioButton extends BaseComponent {
     input.addEventListener('change', this.handleChange.bind(this));
     input.addEventListener('focus', this.handleFocus.bind(this));
     input.addEventListener('blur', this.handleBlur.bind(this));
+    input.addEventListener('click', this.handleClick.bind(this));
 
     // 组装组件
     buttonContainer.appendChild(input);
@@ -97,9 +103,10 @@ export class EwRadioButton extends BaseComponent {
     // 更新modelValue
     this.radioProps.modelValue = this.radioProps.value;
     
-    // 触发事件
-    this.dispatchCustomEvent('change', this.radioProps.value);
-    this.dispatchCustomEvent('input', this.radioProps.value);
+    // 触发事件；在分组内时不冒泡，避免与分组的 change / input 重复
+    const inGroup = Boolean(this.closest('ew-radio-group'));
+    this.dispatchCustomEvent('change', this.radioProps.value, { bubbles: !inGroup });
+    this.dispatchCustomEvent('input', this.radioProps.value, { bubbles: !inGroup });
     
     // 更新DOM属性
     this.setAttribute('model-value', this.radioProps.value?.toString() || '');
@@ -116,6 +123,17 @@ export class EwRadioButton extends BaseComponent {
     this.dispatchCustomEvent('blur', event);
   }
 
+  private handleClick(event: Event): void {
+    event.stopPropagation();
+
+    if (this.radioProps.disabled) {
+      event.preventDefault();
+      return;
+    }
+
+    this.dispatchCustomEvent('click', event);
+  }
+
   private notifyParent(): void {
     // 查找父级radio-group
     const parent = this.closest('ew-radio-group');
@@ -127,13 +145,15 @@ export class EwRadioButton extends BaseComponent {
   // 公共方法
   public setChecked(checked: boolean): void {
     this.isChecked = checked;
-    
+
     if (this.inputElement) {
       this.inputElement.checked = checked;
     }
-    
+
     if (checked) {
       this.setAttribute('model-value', this.radioProps.value?.toString() || '');
+    } else {
+      this.removeAttribute('model-value');
     }
   }
 

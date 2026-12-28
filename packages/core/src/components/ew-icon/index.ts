@@ -15,10 +15,29 @@ export class EwIcon extends BaseComponent {
   }
 
   protected render(): void {
+    const { size, color } = this.iconProps;
+
     // 创建图标容器
     const iconContainer = this.createElement('i', {
       class: this.getIconClasses()
     });
+
+    // 支持自定义尺寸：数字或数字字符串按 px 处理，其余按 CSS 长度值处理
+    if (size && size !== 'small' && size !== 'large') {
+      const sizeValue =
+        typeof size === 'number' || /^\d+(\.\d+)?$/.test(String(size))
+          ? `${size}px`
+          : String(size);
+      iconContainer.style.fontSize = sizeValue;
+    }
+
+    // 支持自定义颜色
+    if (
+      color &&
+      !['primary', 'success', 'warning', 'danger', 'info'].includes(color)
+    ) {
+      iconContainer.style.color = color;
+    }
 
     // 添加插槽内容
     const slot = this.createElement('slot');

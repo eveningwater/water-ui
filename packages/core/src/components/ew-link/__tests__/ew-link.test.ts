@@ -1,334 +1,316 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EwLink } from '../index';
 
-describe('EwLink', () => {
-  let link: any;
+const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  beforeEach(async () => {
-    link = document.createElement('ew-link');
-    document.body.appendChild(link);
-    await new Promise(resolve => setTimeout(resolve, 10));
+describe('EwLink', () => {
+  let link: EwLink;
+  let host: HTMLElement;
+
+  const getLink = () => link.shadowRoot?.querySelector('.ew-link') as HTMLElement;
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    link = document.createElement('ew-link') as EwLink;
+    host.appendChild(link);
   });
 
   afterEach(() => {
-    if (link && link.parentNode) {
-      link.parentNode.removeChild(link);
-    }
+    host.remove();
   });
 
-  describe('基本功能', () => {
-    it('应该正确渲染链接组件', () => {
+  describe('基础渲染', () => {
+    it('应该渲染 .ew-link 与默认插槽', async () => {
+      link.textContent = '链接文本';
+      await wait();
+
       expect(link.shadowRoot).toBeTruthy();
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement).toBeTruthy();
+      expect(getLink()).toBeTruthy();
+      expect(getLink().classList.contains('ew-link')).toBe(true);
+      expect(link.shadowRoot?.querySelector('slot')).toBeTruthy();
+      expect(link.textContent).toBe('链接文本');
     });
 
-    it('应该不设置默认类型', () => {
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--primary')).toBe(false);
+    it('无 href 时应渲染为 span', async () => {
+      await wait();
+      expect(getLink().tagName.toLowerCase()).toBe('span');
+      expect(getLink().hasAttribute('href')).toBe(false);
     });
 
-    it('应该包含插槽', () => {
-      const slot = link.shadowRoot.querySelector('slot');
-      expect(slot).toBeTruthy();
+    it('有 href 时应渲染为 a 并设置地址', async () => {
+      link.setAttribute('href', 'https://example.com');
+      await wait();
+
+      expect(getLink().tagName.toLowerCase()).toBe('a');
+      expect(getLink().getAttribute('href')).toBe('https://example.com');
     });
 
-    it('应该渲染为span标签（无href时）', () => {
-      const linkElement = link.shadowRoot.querySelector('span');
-      expect(linkElement).toBeTruthy();
+    it('动态移除 href 应回退为 span', async () => {
+      link.setAttribute('href', '/guide/');
+      await wait();
+      expect(getLink().tagName.toLowerCase()).toBe('a');
+
+      link.removeAttribute('href');
+      await wait();
+      expect(getLink().tagName.toLowerCase()).toBe('span');
+    });
+
+    it('未设置 type 时不应带有颜色类', async () => {
+      await wait();
+      expect(getLink().className).toBe('ew-link');
     });
   });
 
-  describe('链接类型', () => {
-    it('应该设置primary类型', async () => {
+  describe('type 主题色', () => {
+    it.each(['primary', 'success', 'warning', 'danger', 'info'])(
+      'type=%s 应添加对应样式类',
+      async (type) => {
+        link.setAttribute('type', type);
+        await wait();
+        expect(getLink().classList.contains(`ew-link--${type}`)).toBe(true);
+      }
+    );
+
+    it('切换 type 应替换样式类', async () => {
       link.setAttribute('type', 'primary');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--primary')).toBe(true);
-    });
-
-    it('应该设置success类型', async () => {
-      link.setAttribute('type', 'success');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--success')).toBe(true);
-    });
-
-    it('应该设置warning类型', async () => {
-      link.setAttribute('type', 'warning');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--warning')).toBe(true);
-    });
-
-    it('应该设置danger类型', async () => {
+      await wait();
       link.setAttribute('type', 'danger');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--danger')).toBe(true);
+      expect(getLink().classList.contains('ew-link--danger')).toBe(true);
+      expect(getLink().classList.contains('ew-link--primary')).toBe(false);
     });
 
-    it('应该设置info类型', async () => {
-      link.setAttribute('type', 'info');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--info')).toBe(true);
+    it('移除 type 应清除颜色类', async () => {
+      link.setAttribute('type', 'success');
+      await wait();
+      link.removeAttribute('type');
+      await wait();
+      expect(getLink().className).toBe('ew-link');
     });
   });
 
-  describe('下划线功能', () => {
-    it('应该显示下划线', async () => {
+  describe('下划线', () => {
+    it('设置 underline 应添加样式类', async () => {
       link.setAttribute('underline', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--underline')).toBe(true);
+      await wait();
+      expect(getLink().classList.contains('ew-link--underline')).toBe(true);
     });
 
-    it('应该移除下划线属性', async () => {
+    it('移除 underline 应清除样式类', async () => {
       link.setAttribute('underline', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
       link.removeAttribute('underline');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--underline')).toBe(false);
+      await wait();
+      expect(getLink().classList.contains('ew-link--underline')).toBe(false);
     });
   });
 
   describe('禁用状态', () => {
-    it('应该设置禁用状态', async () => {
+    it('应添加禁用类与 aria-disabled，并设置 tabindex=-1', async () => {
       link.setAttribute('disabled', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--disabled')).toBe(true);
+      expect(getLink().classList.contains('ew-link--disabled')).toBe(true);
+      expect(getLink().getAttribute('aria-disabled')).toBe('true');
+      expect(getLink().getAttribute('tabindex')).toBe('-1');
     });
 
-    it('应该在禁用状态下阻止点击事件', async () => {
+    it('可用状态下应设置 tabindex=0，且无 aria-disabled', async () => {
+      await wait();
+      expect(getLink().getAttribute('tabindex')).toBe('0');
+      expect(getLink().hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('禁用时不应触发 click 事件', async () => {
       link.setAttribute('disabled', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
 
-      const clickHandler = vi.fn();
-      link.addEventListener('click', clickHandler);
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
+      getLink().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      linkElement.click();
+      expect(handler).not.toHaveBeenCalled();
+    });
 
-      expect(clickHandler).not.toHaveBeenCalled();
+    it('禁用时不应触发鼠标事件', async () => {
+      link.setAttribute('disabled', '');
+      await wait();
+
+      const enter = vi.fn();
+      const leave = vi.fn();
+      link.addEventListener('mouseenter', enter);
+      link.addEventListener('mouseleave', leave);
+
+      getLink().dispatchEvent(new Event('mouseenter'));
+      getLink().dispatchEvent(new Event('mouseleave'));
+
+      expect(enter).not.toHaveBeenCalled();
+      expect(leave).not.toHaveBeenCalled();
+    });
+
+    it('禁用时不应响应键盘事件', async () => {
+      link.setAttribute('disabled', '');
+      await wait();
+
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
+      getLink().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('取消禁用后应恢复交互', async () => {
+      link.setAttribute('disabled', '');
+      await wait();
+      link.removeAttribute('disabled');
+      await wait();
+
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
+      getLink().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(getLink().classList.contains('ew-link--disabled')).toBe(false);
+      expect(getLink().getAttribute('tabindex')).toBe('0');
     });
   });
 
-  describe('href属性', () => {
-    it('应该渲染为a标签（有href时）', async () => {
+  describe('target 与外链图标', () => {
+    it('默认 target 为 _self', async () => {
       link.setAttribute('href', 'https://example.com');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('a');
-      expect(linkElement).toBeTruthy();
-      expect(linkElement.getAttribute('href')).toBe('https://example.com');
+      await wait();
+      expect(getLink().getAttribute('target')).toBe('_self');
     });
 
-    it('应该设置target属性', async () => {
+    it('target=_blank 时应添加 rel', async () => {
       link.setAttribute('href', 'https://example.com');
       link.setAttribute('target', '_blank');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
 
-      const linkElement = link.shadowRoot.querySelector('a');
-      expect(linkElement.getAttribute('target')).toBe('_blank');
-      expect(linkElement.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(getLink().getAttribute('target')).toBe('_blank');
+      expect(getLink().getAttribute('rel')).toBe('noopener noreferrer');
     });
 
-    it('应该设置默认target为_self', async () => {
-      link.setAttribute('href', 'https://example.com');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('a');
-      expect(linkElement.getAttribute('target')).toBe('_self');
-    });
-  });
-
-
-
-  describe('外部链接图标', () => {
-    it('应该为_blank目标显示外部链接图标', async () => {
+    it('target=_blank 时应显示外链图标', async () => {
       link.setAttribute('href', 'https://example.com');
       link.setAttribute('target', '_blank');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await wait();
 
-      const externalIcon = link.shadowRoot.querySelector('.ew-link__external');
-      expect(externalIcon).toBeTruthy();
-      expect(externalIcon.textContent).toBe('↗');
+      const icon = link.shadowRoot?.querySelector('.ew-link__external');
+      expect(icon).toBeTruthy();
+      expect(icon?.textContent).toBe('↗');
     });
 
-    it('应该为http链接显示外部链接图标', async () => {
+    it('http 地址即使 target=_self 也显示外链图标', async () => {
       link.setAttribute('href', 'https://example.com');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const externalIcon = link.shadowRoot.querySelector('.ew-link__external');
-      expect(externalIcon).toBeTruthy();
+      await wait();
+      expect(link.shadowRoot?.querySelector('.ew-link__external')).toBeTruthy();
     });
 
-    it('不应该为内部链接显示外部链接图标', async () => {
-      link.setAttribute('href', '/internal-link');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const externalIcon = link.shadowRoot.querySelector('.ew-link__external');
-      expect(externalIcon).toBeFalsy();
-    });
-  });
-
-  describe('事件处理', () => {
-    it('应该触发点击事件', async () => {
-      const clickHandler = vi.fn();
-      link.addEventListener('click', clickHandler);
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      linkElement.click();
-
-      expect(clickHandler).toHaveBeenCalled();
+    it('内部地址不显示外链图标', async () => {
+      link.setAttribute('href', '/guide/');
+      await wait();
+      expect(link.shadowRoot?.querySelector('.ew-link__external')).toBeFalsy();
     });
 
-    it('应该触发鼠标进入事件', async () => {
-      const mouseenterHandler = vi.fn();
-      link.addEventListener('mouseenter', mouseenterHandler);
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      linkElement.dispatchEvent(new Event('mouseenter'));
-
-      expect(mouseenterHandler).toHaveBeenCalled();
-    });
-
-    it('应该触发鼠标离开事件', async () => {
-      const mouseleaveHandler = vi.fn();
-      link.addEventListener('mouseleave', mouseleaveHandler);
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      linkElement.dispatchEvent(new Event('mouseleave'));
-
-      expect(mouseleaveHandler).toHaveBeenCalled();
-    });
-
-    it('应该在禁用状态下阻止事件', async () => {
-      link.setAttribute('disabled', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const mouseenterHandler = vi.fn();
-      const mouseleaveHandler = vi.fn();
-      link.addEventListener('mouseenter', mouseenterHandler);
-      link.addEventListener('mouseleave', mouseleaveHandler);
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      linkElement.dispatchEvent(new Event('mouseenter'));
-      linkElement.dispatchEvent(new Event('mouseleave'));
-
-      // 在禁用状态下，鼠标事件被阻止
-      expect(mouseenterHandler).not.toHaveBeenCalled();
-      expect(mouseleaveHandler).not.toHaveBeenCalled();
+    it('无 href 时不显示外链图标', async () => {
+      await wait();
+      expect(link.shadowRoot?.querySelector('.ew-link__external')).toBeFalsy();
     });
   });
 
-  describe('键盘事件', () => {
-    it('应该响应Enter键', async () => {
-      const clickHandler = vi.fn();
-      link.addEventListener('click', clickHandler);
+  describe('事件', () => {
+    it('点击应触发 click 事件并透传原始事件', async () => {
+      await wait();
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const enterEvent = new KeyboardEvent('keydown', { key: 'Enter' });
-      linkElement.dispatchEvent(enterEvent);
+      const mouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+      getLink().dispatchEvent(mouseEvent);
 
-      expect(clickHandler).toHaveBeenCalled();
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect((handler.mock.calls[0][0] as CustomEvent).detail).toBe(mouseEvent);
     });
 
-    it('应该响应空格键', async () => {
-      const clickHandler = vi.fn();
-      link.addEventListener('click', clickHandler);
+    it('鼠标移入移出应触发对应事件', async () => {
+      await wait();
+      const enter = vi.fn();
+      const leave = vi.fn();
+      link.addEventListener('mouseenter', enter);
+      link.addEventListener('mouseleave', leave);
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const spaceEvent = new KeyboardEvent('keydown', { key: ' ' });
-      linkElement.dispatchEvent(spaceEvent);
+      getLink().dispatchEvent(new Event('mouseenter'));
+      getLink().dispatchEvent(new Event('mouseleave'));
 
-      expect(clickHandler).toHaveBeenCalled();
+      expect(enter).toHaveBeenCalledTimes(1);
+      expect(leave).toHaveBeenCalledTimes(1);
     });
 
-    it('应该在禁用状态下阻止键盘事件', async () => {
-      link.setAttribute('disabled', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
+    it('按 Enter 应触发 click 事件', async () => {
+      await wait();
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
 
-      const clickHandler = vi.fn();
-      link.addEventListener('click', clickHandler);
+      getLink().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const enterEvent = new KeyboardEvent('keydown', { key: 'Enter' });
-      linkElement.dispatchEvent(enterEvent);
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
 
-      expect(clickHandler).not.toHaveBeenCalled();
+    it('按空格应触发 click 事件', async () => {
+      await wait();
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
+
+      getLink().dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    it('其他按键不应触发 click 事件', async () => {
+      await wait();
+      const handler = vi.fn();
+      link.addEventListener('click', handler);
+
+      getLink().dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+
+      expect(handler).not.toHaveBeenCalled();
     });
   });
 
   describe('公共方法', () => {
-    it('应该支持focus方法', async () => {
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const focusSpy = vi.spyOn(linkElement, 'focus');
-
+    it('focus() 应让内部链接获得焦点', async () => {
+      await wait();
       link.focus();
-
-      expect(focusSpy).toHaveBeenCalled();
+      expect(link.shadowRoot?.activeElement).toBe(getLink());
     });
 
-    it('应该支持blur方法', async () => {
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const blurSpy = vi.spyOn(linkElement, 'blur');
-
+    it('blur() 应让内部链接失去焦点', async () => {
+      await wait();
+      link.focus();
       link.blur();
-
-      expect(blurSpy).toHaveBeenCalled();
+      expect(link.shadowRoot?.activeElement).toBe(null);
     });
 
-    it('应该在禁用状态下阻止focus', async () => {
+    it('禁用时 focus() 不应聚焦', async () => {
       link.setAttribute('disabled', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      const focusSpy = vi.spyOn(linkElement, 'focus');
+      await wait();
 
       link.focus();
-
-      expect(focusSpy).not.toHaveBeenCalled();
+      expect(link.shadowRoot?.activeElement).toBe(null);
     });
   });
 
-  describe('样式验证', () => {
-    it('应该应用正确的CSS类', () => {
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link')).toBe(true);
-    });
-
-    it('应该支持多个属性组合', async () => {
-      link.setAttribute('type', 'success');
-      link.setAttribute('underline', '');
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      const linkElement = link.shadowRoot.querySelector('.ew-link');
-      expect(linkElement.classList.contains('ew-link--success')).toBe(true);
-      expect(linkElement.classList.contains('ew-link--underline')).toBe(true);
+  describe('属性声明', () => {
+    it('应声明正确的 observedAttributes', () => {
+      expect(EwLink.observedAttributes).toEqual([
+        'type',
+        'underline',
+        'disabled',
+        'href',
+        'target'
+      ]);
     });
   });
-
-  describe('内容渲染', () => {
-    it('应该支持文本内容', () => {
-      link.textContent = '测试链接';
-      expect(link.textContent).toBe('测试链接');
-    });
-
-    it('应该支持HTML内容', () => {
-      link.innerHTML = '<strong>粗体链接</strong>';
-      expect(link.innerHTML).toBe('<strong>粗体链接</strong>');
-    });
-  });
-}); 
+});

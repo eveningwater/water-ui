@@ -74,11 +74,15 @@ export abstract class BaseComponent extends HTMLElement {
     return element;
   }
 
-  protected dispatchCustomEvent(name: string, detail?: any): void {
+  protected dispatchCustomEvent(
+    name: string,
+    detail?: any,
+    options?: { bubbles?: boolean; composed?: boolean }
+  ): void {
     const event = new CustomEvent(name, {
       detail,
-      bubbles: true,
-      composed: true
+      bubbles: options?.bubbles ?? true,
+      composed: options?.composed ?? true
     });
     this.dispatchEvent(event);
   }

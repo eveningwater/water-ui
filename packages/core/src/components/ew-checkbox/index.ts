@@ -20,8 +20,8 @@ export class EwCheckbox extends BaseComponent {
       button: this.hasAttribute('button'),
       checked: this.hasAttribute('checked'),
       defaultChecked: this.hasAttribute('default-checked'),
-      trueLabel: this.getAttribute('true-label') || 'true',
-      falseLabel: this.getAttribute('false-label') || 'false',
+      trueLabel: this.getAttribute('true-label') ?? undefined,
+      falseLabel: this.getAttribute('false-label') ?? undefined,
       id: this.getAttribute('id') || '',
       controls: this.getAttribute('controls') || '',
       disabled: this.hasAttribute('disabled'),
@@ -130,9 +130,10 @@ export class EwCheckbox extends BaseComponent {
     // 更新modelValue
     this.checkboxProps.modelValue = this.isChecked;
     
-    // 触发事件
-    this.dispatchCustomEvent('change', this.isChecked);
-    this.dispatchCustomEvent('input', this.isChecked);
+    // 触发事件；在分组内时不冒泡，避免与分组的 change / input 重复
+    const inGroup = Boolean(this.closest('ew-checkbox-group'));
+    this.dispatchCustomEvent('change', this.isChecked, { bubbles: !inGroup });
+    this.dispatchCustomEvent('input', this.isChecked, { bubbles: !inGroup });
     
     // 更新DOM属性
     this.setAttribute('model-value', this.isChecked.toString());
@@ -196,7 +197,14 @@ export class EwCheckbox extends BaseComponent {
   }
 
   public getValue(): string | number | boolean {
-    return this.checkboxProps.value || this.isChecked;
+    const { value, trueLabel, falseLabel } = this.checkboxProps;
+
+    // 优先使用 value，其次根据选中状态返回 true-label / false-label
+    if (value !== '' && value !== undefined) {
+      return value;
+    }
+
+    return this.isChecked ? trueLabel ?? true : falseLabel ?? false;
   }
 
   public toggle(): void {

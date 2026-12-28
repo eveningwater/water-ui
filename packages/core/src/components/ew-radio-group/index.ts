@@ -93,6 +93,14 @@ export class EwRadioGroup extends BaseComponent {
       if (this.groupProps.name) {
         radio.setAttribute('name', this.groupProps.name);
       }
+
+      // 按钮样式与边框需要透传到子单选框才能生效
+      if (this.hasAttribute('button')) {
+        radio.setAttribute('button', '');
+      }
+      if (this.groupProps.border) {
+        radio.setAttribute('border', '');
+      }
     });
   }
 

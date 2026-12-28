@@ -243,7 +243,7 @@ export const checkboxStyles = `
     left: 100%;
   }
 
-  .ew-checkbox--button .ew-checkbox__input:checked + .ew-checkbox__label {
+  .ew-checkbox--button .ew-checkbox__input:checked ~ .ew-checkbox__label {
     background: linear-gradient(135deg, var(--ew-color-primary, #0ea5e9) 0%, var(--ew-color-primary-light, #38bdf8) 100%);
     border-color: var(--ew-color-primary, #0ea5e9);
     color: var(--ew-color-white, #ffffff);
@@ -251,7 +251,7 @@ export const checkboxStyles = `
     transform: translateY(-1px);
   }
 
-  .ew-checkbox--button .ew-checkbox__input:focus + .ew-checkbox__label {
+  .ew-checkbox--button .ew-checkbox__input:focus ~ .ew-checkbox__label {
     box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1), 0 4px 12px rgba(14, 165, 233, 0.3);
   }
 
@@ -355,7 +355,7 @@ export const checkboxStyles = `
     color: var(--ew-text-color-dark, #e2e8f0);
   }
 
-  :host([data-ew-theme="dark"]) .ew-checkbox--button .ew-checkbox__input:checked + .ew-checkbox__label {
+  :host([data-ew-theme="dark"]) .ew-checkbox--button .ew-checkbox__input:checked ~ .ew-checkbox__label {
     border-color: var(--ew-color-primary, #38bdf8);
     background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
     color: #0f172a;

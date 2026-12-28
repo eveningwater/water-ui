@@ -11,6 +11,7 @@ export class EwInputNumber extends BaseComponent {
   private increaseButton: HTMLElement | null = null;
   private decreaseButton: HTMLElement | null = null;
   private debounceTimer: number | null = null;
+  private lastCommittedValue: number | null = null;
 
   protected initProps(): void {
     super.initProps();
@@ -48,11 +49,12 @@ export class EwInputNumber extends BaseComponent {
     // 重新初始化属性以确保获取最新值
     this.initProps();
     
-    const { 
-      min, max, step, stepStrictly, disabled, controls, 
-      controlsPosition, placeholder, readonly, clearable 
+    const {
+      min, max, step, disabled,
+      controlsPosition, placeholder, readonly, clearable,
+      name, label, form, required, autofocus
     } = this.inputNumberProps;
-    
+
     // 创建输入框容器
     const inputContainer = this.createElement('div', { class: this.getInputClasses() });
 
@@ -69,9 +71,14 @@ export class EwInputNumber extends BaseComponent {
 
     if (min !== undefined) inputAttrs.min = min.toString();
     if (max !== undefined) inputAttrs.max = max.toString();
-    if (stepStrictly && step !== undefined) inputAttrs.step = step.toString();
+    if (step !== undefined) inputAttrs.step = step.toString();
     if (disabled) inputAttrs.disabled = '';
     if (readonly) inputAttrs.readonly = '';
+    if (name) inputAttrs.name = name;
+    if (form) inputAttrs.form = form;
+    if (required) inputAttrs.required = '';
+    if (label) inputAttrs['aria-label'] = label;
+    if (autofocus) inputAttrs.autofocus = '';
 
     const input = this.createElement('input', inputAttrs);
 
@@ -98,35 +105,51 @@ export class EwInputNumber extends BaseComponent {
     }
 
     // 添加控制按钮
-    if (controls) {
-      const controlsContainer = this.createElement('div', { class: 'ew-input-number__controls' });
-      
-      // 减少按钮
-      this.decreaseButton = this.createElement('span', { class: 'ew-input-number__decrease' });
-      this.decreaseButton.innerHTML = MinusIcon({ size: '14px' });
-      this.decreaseButton.addEventListener('click', (e) => this.handleDecrease(e));
-      controlsContainer.appendChild(this.decreaseButton);
+    if (this.inputNumberProps.controls) {
+      const createControls = (classes: string) => {
+        const container = this.createElement('div', { class: classes });
 
-      // 增加按钮
-      this.increaseButton = this.createElement('span', { class: 'ew-input-number__increase' });
-      this.increaseButton.innerHTML = PlusIcon({ size: '14px' });
-      this.increaseButton.addEventListener('click', (e) => this.handleIncrease(e));
-      controlsContainer.appendChild(this.increaseButton);
+        // 减少按钮
+        this.decreaseButton = this.createElement('span', { class: 'ew-input-number__decrease' });
+        this.decreaseButton.innerHTML = MinusIcon({ size: '14px' });
+        this.decreaseButton.addEventListener('click', (e) => this.handleDecrease(e));
+        container.appendChild(this.decreaseButton);
+
+        // 增加按钮
+        this.increaseButton = this.createElement('span', { class: 'ew-input-number__increase' });
+        this.increaseButton.innerHTML = PlusIcon({ size: '14px' });
+        this.increaseButton.addEventListener('click', (e) => this.handleIncrease(e));
+        container.appendChild(this.increaseButton);
+
+        return container;
+      };
 
       if (controlsPosition === 'both') {
-        // 两侧都有控制按钮
-        inputWrapper.appendChild(controlsContainer);
-        const rightControls = controlsContainer.cloneNode(true) as HTMLElement;
-        inputWrapper.appendChild(rightControls);
-        
-        // 重新绑定事件
-        const rightDecrease = rightControls.querySelector('.ew-input-number__decrease') as HTMLElement;
-        const rightIncrease = rightControls.querySelector('.ew-input-number__increase') as HTMLElement;
-        rightDecrease.addEventListener('click', (e) => this.handleDecrease(e));
+        // 左侧减少、右侧增加的对称布局
+        const decreaseOnly = this.createElement('div', {
+          class: 'ew-input-number__controls ew-input-number__controls--left'
+        });
+        const leftDecrease = this.createElement('span', { class: 'ew-input-number__decrease' });
+        leftDecrease.innerHTML = MinusIcon({ size: '14px' });
+        leftDecrease.addEventListener('click', (e) => this.handleDecrease(e));
+        decreaseOnly.appendChild(leftDecrease);
+
+        const rightControls = this.createElement('div', {
+          class: 'ew-input-number__controls ew-input-number__controls--right'
+        });
+        const rightIncrease = this.createElement('span', { class: 'ew-input-number__increase' });
+        rightIncrease.innerHTML = PlusIcon({ size: '14px' });
         rightIncrease.addEventListener('click', (e) => this.handleIncrease(e));
+        rightControls.appendChild(rightIncrease);
+
+        inputWrapper.insertBefore(decreaseOnly, input);
+        inputWrapper.appendChild(rightControls);
+
+        this.decreaseButton = leftDecrease;
+        this.increaseButton = rightIncrease;
       } else {
-        // 默认右侧控制按钮
-        inputWrapper.appendChild(controlsContainer);
+        // 默认右侧堆叠控制按钮
+        inputWrapper.appendChild(createControls('ew-input-number__controls'));
       }
     }
 
@@ -147,6 +170,11 @@ export class EwInputNumber extends BaseComponent {
 
     // 更新按钮状态
     this.updateControlsState();
+
+    // 自动聚焦
+    if (autofocus) {
+      this.inputElement?.focus();
+    }
   }
 
   private getInputClasses(): string {
@@ -217,15 +245,14 @@ export class EwInputNumber extends BaseComponent {
       this.updateControlsState();
       this.updateClearButton();
       
-      // 防抖处理
+      // 防抖处理：输入阶段只触发 input，change 在失焦或按钮操作时触发
       if (this.debounceTimer) {
         clearTimeout(this.debounceTimer);
       }
       
       this.debounceTimer = window.setTimeout(() => {
         this.dispatchCustomEvent('input', newValue);
-        this.dispatchCustomEvent('change', newValue);
-      }, this.inputNumberProps.debounce || 300);
+      }, this.inputNumberProps.debounce ?? 300);
     }
   }
 
@@ -244,7 +271,13 @@ export class EwInputNumber extends BaseComponent {
         }
       }
     }
-    
+
+    // 输入过程中未提交的值，在失焦时提交 change
+    if (this.currentValue !== this.lastCommittedValue) {
+      this.lastCommittedValue = this.currentValue;
+      this.dispatchCustomEvent('change', this.currentValue);
+    }
+
     this.dispatchCustomEvent('blur', event);
   }
 
@@ -278,6 +311,7 @@ export class EwInputNumber extends BaseComponent {
       }
       this.updateControlsState();
       this.updateClearButton();
+      this.lastCommittedValue = newValue;
       this.dispatchCustomEvent('input', newValue);
       this.dispatchCustomEvent('change', newValue);
     }
@@ -301,6 +335,7 @@ export class EwInputNumber extends BaseComponent {
       }
       this.updateControlsState();
       this.updateClearButton();
+      this.lastCommittedValue = newValue;
       this.dispatchCustomEvent('input', newValue);
       this.dispatchCustomEvent('change', newValue);
     }
@@ -316,6 +351,7 @@ export class EwInputNumber extends BaseComponent {
       this.currentValue = null;
       this.updateControlsState();
       this.updateClearButton();
+      this.lastCommittedValue = null;
       this.dispatchCustomEvent('input', null);
       this.dispatchCustomEvent('change', null);
       this.inputElement.focus();
@@ -360,8 +396,9 @@ export class EwInputNumber extends BaseComponent {
     }
     this.updateControlsState();
     this.updateClearButton();
-    
+
     // 触发事件
+    this.lastCommittedValue = this.currentValue;
     this.dispatchCustomEvent('input', this.currentValue);
     this.dispatchCustomEvent('change', this.currentValue);
   }
@@ -377,9 +414,13 @@ export class EwInputNumber extends BaseComponent {
   }
 
   public blur(): void {
-    if (this.inputElement) {
-      this.inputElement.blur();
-      // 手动触发 blur 事件
+    if (!this.inputElement) return;
+
+    const wasFocused = this.shadowRoot?.activeElement === this.inputElement;
+    this.inputElement.blur();
+
+    // 未处于聚焦状态时不会触发原生 blur，这里补发一次事件
+    if (!wasFocused) {
       this.dispatchCustomEvent('blur', new Event('blur'));
     }
   }

@@ -10,10 +10,19 @@ export const textStyles = `
 
   .ew-text {
     display: inline-block;
+    max-width: 100%;
     font-size: inherit;
     line-height: inherit;
     color: inherit;
     box-sizing: border-box;
+    vertical-align: top;
+  }
+
+  .ew-text.ew-text--truncate,
+  .ew-text.ew-text--line-clamp-1,
+  .ew-text.ew-text--line-clamp-2,
+  .ew-text.ew-text--line-clamp-3 {
+    width: 100%;
   }
 
   /* 文本类型 */

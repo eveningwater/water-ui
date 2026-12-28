@@ -133,6 +133,11 @@ export const inputStyles = `
     border-radius: 50%;
     cursor: pointer;
     transition: all var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
+    opacity: 1;
+  }
+
+  /* 清除按钮仅在悬停或聚焦时显示，密码切换按钮常驻显示 */
+  .ew-input__clear {
     opacity: 0;
   }
 

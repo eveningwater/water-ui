@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EwRadioButton } from '../index';
 
 describe('EwRadioButton', () => {
@@ -102,5 +102,141 @@ describe('EwRadioButton', () => {
     await new Promise(resolve => setTimeout(resolve, 10));
     
     expect(radioButton.getValue()).toBe('button-value');
+  });
+
+  describe('渲染结构与状态', () => {
+    const getInner = () =>
+      radioButton.shadowRoot?.querySelector('input') as HTMLInputElement;
+    const getLabel = () =>
+      radioButton.shadowRoot?.querySelector('label') as HTMLElement;
+
+    it('应渲染按钮式单选框与文本', async () => {
+      radioButton.setAttribute('label', '小');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(getInner().type).toBe('radio');
+      expect(
+        radioButton.shadowRoot?.querySelector('.ew-radio-button__inner')?.textContent
+      ).toBe('小');
+    });
+
+    it('checked 应作为初始选中状态', async () => {
+      radioButton.setAttribute('checked', '');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(getInner().checked).toBe(true);
+      expect(radioButton.getChecked()).toBe(true);
+    });
+
+    it('size=small / large 应添加样式类', async () => {
+      radioButton.setAttribute('size', 'small');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(getLabel().classList.contains('ew-radio-button--small')).toBe(true);
+
+      radioButton.setAttribute('size', 'large');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(getLabel().classList.contains('ew-radio-button--large')).toBe(true);
+    });
+
+    it('border 应添加边框样式类', async () => {
+      radioButton.setAttribute('border', '');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(getLabel().classList.contains('ew-radio-button--border')).toBe(true);
+    });
+
+    it('应透传 name / value / id / controls', async () => {
+      radioButton.setAttribute('name', 'size');
+      radioButton.setAttribute('value', 'small');
+      radioButton.setAttribute('id', 'btn-small');
+      radioButton.setAttribute('controls', 'panel-3');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(getInner().getAttribute('name')).toBe('size');
+      expect(getInner().getAttribute('value')).toBe('small');
+      expect(getInner().getAttribute('id')).toBe('btn-small');
+      expect(getInner().getAttribute('aria-controls')).toBe('panel-3');
+    });
+  });
+
+  describe('事件与方法', () => {
+    const getInner = () =>
+      radioButton.shadowRoot?.querySelector('input') as HTMLInputElement;
+
+    it('change 与 input 应携带选中值', async () => {
+      radioButton.setAttribute('value', 'medium');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const onChange = vi.fn();
+      const onInput = vi.fn();
+      radioButton.addEventListener('change', onChange);
+      radioButton.addEventListener('input', onInput);
+
+      const inner = getInner();
+      inner.checked = true;
+      inner.dispatchEvent(new Event('change'));
+
+      expect((onChange.mock.calls[0][0] as CustomEvent).detail).toBe('medium');
+      expect((onInput.mock.calls[0][0] as CustomEvent).detail).toBe('medium');
+    });
+
+    it('click 应透传原始事件，禁用时不触发', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const onClick = vi.fn();
+      radioButton.addEventListener('click', onClick);
+      const event = new MouseEvent('click', { bubbles: true });
+      getInner().dispatchEvent(event);
+      expect(onClick).toHaveBeenCalledTimes(1);
+
+      radioButton.setAttribute('disabled', '');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const disabledClick = vi.fn();
+      radioButton.addEventListener('click', disabledClick);
+      getInner().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(disabledClick).not.toHaveBeenCalled();
+    });
+
+    it('应转发 focus 与 blur', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const onFocus = vi.fn();
+      const onBlur = vi.fn();
+      radioButton.addEventListener('focus', onFocus);
+      radioButton.addEventListener('blur', onBlur);
+
+      getInner().dispatchEvent(new FocusEvent('focus'));
+      getInner().dispatchEvent(new FocusEvent('blur'));
+
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('setChecked 应同步选中状态与 model-value', async () => {
+      radioButton.setAttribute('value', 'large');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      radioButton.setChecked(true);
+      expect(getInner().checked).toBe(true);
+      expect(radioButton.getChecked()).toBe(true);
+      expect(radioButton.getAttribute('model-value')).toBe('large');
+    });
+
+    it('应声明完整的 observedAttributes', () => {
+      expect(EwRadioButton.observedAttributes).toEqual([
+        'model-value',
+        'label',
+        'value',
+        'name',
+        'border',
+        'button',
+        'checked',
+        'default-checked',
+        'id',
+        'controls',
+        'disabled',
+        'size'
+      ]);
+    });
   });
 }); 

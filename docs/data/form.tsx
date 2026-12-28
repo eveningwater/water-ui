@@ -6,7 +6,7 @@ const inputEntry: WaterDocEntry = {
   group: 'form',
   name: { zh: 'Input 输入框' },
   desc: {
-    zh: '通过鼠标或键盘输入内容的输入框组件，支持清除、密码显示切换、禁用与只读状态。'
+    zh: '通过鼠标或键盘输入内容的输入框组件，支持清除、密码显示切换、尺寸、长度限制、禁用与只读状态。'
   },
   demos: [
     {
@@ -45,8 +45,47 @@ const inputEntry: WaterDocEntry = {
 </script>`
     },
     {
-      title: { zh: '密码与禁用状态' },
-      desc: { zh: '设置 type="password" 与 show-password 支持切换密码可见性。' },
+      title: { zh: '尺寸' },
+      desc: { zh: '通过 size 设置 small / medium / large 三种尺寸。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-input placeholder="小尺寸" size="small" style="width: 200px;"></ew-input>
+            <ew-input placeholder="默认尺寸" style="width: 200px;"></ew-input>
+            <ew-input placeholder="大尺寸" size="large" style="width: 200px;"></ew-input>
+          `}
+        />
+      ),
+      code: `<ew-input placeholder="小尺寸" size="small"></ew-input>
+<ew-input placeholder="默认尺寸"></ew-input>
+<ew-input placeholder="大尺寸" size="large"></ew-input>`
+    },
+    {
+      title: { zh: '输入类型' },
+      desc: { zh: 'type 支持 text、password、email、number、tel、url 等原生输入类型。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-input type="email" placeholder="邮箱" clearable style="width: 220px;"></ew-input>
+              <ew-input type="number" placeholder="数字" clearable style="width: 220px;"></ew-input>
+            </div>
+            <div class="water-demo-row">
+              <ew-input type="tel" placeholder="电话" clearable style="width: 220px;"></ew-input>
+              <ew-input type="url" placeholder="网址" clearable style="width: 220px;"></ew-input>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-input type="email" placeholder="邮箱" clearable></ew-input>
+<ew-input type="number" placeholder="数字" clearable></ew-input>
+<ew-input type="tel" placeholder="电话" clearable></ew-input>
+<ew-input type="url" placeholder="网址" clearable></ew-input>`
+    },
+    {
+      title: { zh: '密码与显示切换' },
+      desc: { zh: 'type="password" 搭配 show-password 可切换密码可见性，切换后保持焦点与光标位置。' },
       demo: () => (
         <WaterDemo
           html={`
@@ -58,29 +97,125 @@ const inputEntry: WaterDocEntry = {
               style="width: 240px;"
             ></ew-input>
             <ew-input
-              placeholder="禁用状态"
-              disabled
-              value="不可编辑"
+              type="password"
+              placeholder="不可切换"
+              value="123456"
               style="width: 240px;"
-            ></ew-input>
-            <ew-input
-              placeholder="只读状态"
-              readonly
-              value="只读内容"
-              style="width: 240px;"
-            ></ew-input>
-            <ew-input
-              placeholder="小尺寸"
-              size="small"
-              style="width: 200px;"
             ></ew-input>
           `}
         />
       ),
       code: `<ew-input type="password" placeholder="请输入密码" show-password clearable></ew-input>
-<ew-input placeholder="禁用状态" disabled value="不可编辑"></ew-input>
-<ew-input placeholder="只读状态" readonly value="只读内容"></ew-input>
-<ew-input placeholder="小尺寸" size="small"></ew-input>`
+<ew-input type="password" placeholder="不可切换" value="123456"></ew-input>`
+    },
+    {
+      title: { zh: '禁用与只读' },
+      desc: { zh: 'disabled 完全禁用，readonly 只读但仍可聚焦与复制。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-input placeholder="禁用状态" disabled value="不可编辑" clearable style="width: 220px;"></ew-input>
+            <ew-input placeholder="只读状态" readonly value="只读内容" clearable style="width: 220px;"></ew-input>
+          `}
+        />
+      ),
+      code: `<ew-input placeholder="禁用状态" disabled value="不可编辑" clearable></ew-input>
+<ew-input placeholder="只读状态" readonly value="只读内容" clearable></ew-input>`
+    },
+    {
+      title: { zh: '长度限制与原生属性' },
+      desc: {
+        zh: 'maxlength / minlength 限制输入长度，name / autocomplete 透传到内部原生输入框。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-input
+              id="demo-input-length"
+              placeholder="最多输入 10 个字符"
+              maxlength="10"
+              minlength="3"
+              clearable
+              style="width: 260px;"
+            ></ew-input>
+            <ew-input
+              placeholder="用户名"
+              name="username"
+              autocomplete="username"
+              clearable
+              style="width: 260px;"
+            ></ew-input>
+            <span class="water-demo__label" id="demo-input-length-log">已输入 0 / 10</span>
+          `}
+          setup={(root) => {
+            const input = root.querySelector('#demo-input-length')!
+            const log = root.querySelector('#demo-input-length-log')!
+            const handler = (event: Event) => {
+              const value = String((event as CustomEvent).detail ?? '')
+              log.textContent = `已输入 ${value.length} / 10`
+            }
+            input.addEventListener('input', handler)
+            return () => input.removeEventListener('input', handler)
+          }}
+        />
+      ),
+      code: `<ew-input placeholder="最多输入 10 个字符" maxlength="10" minlength="3" clearable></ew-input>
+<ew-input placeholder="用户名" name="username" autocomplete="username" clearable></ew-input>`
+    },
+    {
+      title: { zh: '事件' },
+      desc: {
+        zh: 'input 在输入时触发，change 在失焦或清除时触发，另支持 focus、blur、keydown。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-input
+              id="demo-input-events"
+              placeholder="输入、失焦或按键均可触发事件"
+              clearable
+              style="width: 280px;"
+            ></ew-input>
+            <span class="water-demo__label" id="demo-input-event-log">事件：无</span>
+          `}
+          setup={(root) => {
+            const input = root.querySelector('#demo-input-events')!
+            const log = root.querySelector('#demo-input-event-log')!
+            const onInput = (event: Event) =>
+              (log.textContent = `input：${(event as CustomEvent).detail || '空'}`)
+            const onChange = (event: Event) =>
+              (log.textContent = `change：${(event as CustomEvent).detail || '空'}`)
+            const onFocus = () => (log.textContent = '事件：focus')
+            const onBlur = () => (log.textContent = '事件：blur')
+            const onKeydown = (event: Event) =>
+              (log.textContent = `keydown：${(event as CustomEvent).detail?.key ?? ''}`)
+            input.addEventListener('input', onInput)
+            input.addEventListener('change', onChange)
+            input.addEventListener('focus', onFocus)
+            input.addEventListener('blur', onBlur)
+            input.addEventListener('keydown', onKeydown)
+            return () => {
+              input.removeEventListener('input', onInput)
+              input.removeEventListener('change', onChange)
+              input.removeEventListener('focus', onFocus)
+              input.removeEventListener('blur', onBlur)
+              input.removeEventListener('keydown', onKeydown)
+            }
+          }}
+        />
+      ),
+      code: `<ew-input id="input" placeholder="请输入内容" clearable></ew-input>
+
+<script>
+  const input = document.querySelector('#input')
+  input.addEventListener('input', (event) => console.log('input', event.detail))
+  input.addEventListener('change', (event) => console.log('change', event.detail))
+  input.addEventListener('focus', () => console.log('focus'))
+  input.addEventListener('blur', () => console.log('blur'))
+  input.addEventListener('keydown', (event) => console.log('keydown', event.detail.key))
+</script>`
     }
   ],
   props: [
@@ -89,17 +224,17 @@ const inputEntry: WaterDocEntry = {
     { name: 'value', type: 'string', default: "''", desc: { zh: '输入框的值' } },
     { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用' } },
     { name: 'readonly', type: 'boolean', default: 'false', desc: { zh: '是否只读' } },
-    { name: 'clearable', type: 'boolean', default: 'false', desc: { zh: '是否显示清除按钮' } },
-    { name: 'show-password', type: 'boolean', default: 'false', desc: { zh: '是否显示密码切换按钮' } },
+    { name: 'clearable', type: 'boolean', default: 'false', desc: { zh: '是否显示清除按钮，禁用或只读时不显示' } },
+    { name: 'show-password', type: 'boolean', default: 'false', desc: { zh: 'type="password" 时是否显示密码切换按钮' } },
     { name: 'size', type: "'small' | 'medium' | 'large'", default: "'medium'", desc: { zh: '输入框尺寸' } },
-    { name: 'maxlength', type: 'number', desc: { zh: '最大输入长度' } },
-    { name: 'minlength', type: 'number', desc: { zh: '最小输入长度' } },
-    { name: 'autocomplete', type: 'string', default: "'off'", desc: { zh: '自动完成属性' } },
-    { name: 'name', type: 'string', default: "''", desc: { zh: '原生输入框 name 属性' } }
+    { name: 'maxlength', type: 'number', desc: { zh: '最大输入长度，透传到内部原生输入框' } },
+    { name: 'minlength', type: 'number', desc: { zh: '最小输入长度，透传到内部原生输入框' } },
+    { name: 'autocomplete', type: 'string', default: "'off'", desc: { zh: '自动完成属性，透传到内部原生输入框' } },
+    { name: 'name', type: 'string', default: "''", desc: { zh: '原生输入框 name 属性，透传到内部输入框' } }
   ],
   events: [
     { name: 'input', detail: 'string', desc: { zh: '输入时触发，detail 为当前输入值' } },
-    { name: 'change', detail: 'string', desc: { zh: '值变化或清除时触发，detail 为当前输入值' } },
+    { name: 'change', detail: 'string', desc: { zh: '失焦或点击清除时触发，detail 为当前输入值' } },
     { name: 'focus', detail: 'FocusEvent', desc: { zh: '获得焦点时触发' } },
     { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } },
     { name: 'keydown', detail: 'KeyboardEvent', desc: { zh: '按下键盘时触发' } }
@@ -116,29 +251,29 @@ const inputNumberEntry: WaterDocEntry = {
   demos: [
     {
       title: { zh: '基础用法' },
-      desc: { zh: '通过 min / max / step 控制取值范围与步长，controls-position 控制按钮位置。' },
+      desc: { zh: '通过 min / max / step 控制取值范围与步长，输入完成后（失焦）或点击按钮时触发 change。' },
       demo: () => (
         <WaterDemo
+          class="water-demo--column"
           html={`
-            <ew-input-number
-              id="demo-number-basic"
-              model-value="3"
-              min="0"
-              max="10"
-              step="1"
-            ></ew-input-number>
-            <ew-input-number
-              model-value="2.5"
-              min="0"
-              max="10"
-              step="0.5"
-              precision="1"
-              controls-position="both"
-            ></ew-input-number>
-            <ew-input-number
-              model-value="5"
-              disabled
-            ></ew-input-number>
+            <div class="water-demo-row">
+              <ew-input-number
+                id="demo-number-basic"
+                model-value="3"
+                min="0"
+                max="10"
+                step="1"
+              ></ew-input-number>
+              <ew-input-number
+                model-value="2.5"
+                min="0"
+                max="10"
+                step="0.5"
+                precision="1"
+              ></ew-input-number>
+              <ew-input-number model-value="5" disabled></ew-input-number>
+              <ew-input-number model-value="6" readonly></ew-input-number>
+            </div>
             <span class="water-demo__label" id="demo-number-log">当前值：3</span>
           `}
           setup={(root) => {
@@ -154,15 +289,9 @@ const inputNumberEntry: WaterDocEntry = {
         />
       ),
       code: `<ew-input-number model-value="3" min="0" max="10" step="1"></ew-input-number>
-<ew-input-number
-  model-value="2.5"
-  min="0"
-  max="10"
-  step="0.5"
-  precision="1"
-  controls-position="both"
-></ew-input-number>
+<ew-input-number model-value="2.5" min="0" max="10" step="0.5" precision="1"></ew-input-number>
 <ew-input-number model-value="5" disabled></ew-input-number>
+<ew-input-number model-value="6" readonly></ew-input-number>
 
 <script>
   const number = document.querySelector('ew-input-number')
@@ -170,31 +299,249 @@ const inputNumberEntry: WaterDocEntry = {
     console.log('当前值：', event.detail)
   })
 </script>`
+    },
+    {
+      title: { zh: '尺寸' },
+      desc: { zh: '通过 size 设置 small / medium / large 三种尺寸。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-input-number size="small" model-value="1" style="width: 150px;"></ew-input-number>
+            <ew-input-number model-value="2" style="width: 150px;"></ew-input-number>
+            <ew-input-number size="large" model-value="3" style="width: 150px;"></ew-input-number>
+          `}
+        />
+      ),
+      code: `<ew-input-number size="small" model-value="1"></ew-input-number>
+<ew-input-number model-value="2"></ew-input-number>
+<ew-input-number size="large" model-value="3"></ew-input-number>`
+    },
+    {
+      title: { zh: '精度与严格步长' },
+      desc: {
+        zh: 'precision 控制小数位数，step-strictly 让数值只能是 step 的整数倍（以 min 或 0 为基准）。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-input-number model-value="1" step="0.1" precision="2" style="width: 160px;"></ew-input-number>
+              <ew-input-number model-value="0" step="3" step-strictly min="0" max="30" style="width: 160px;"></ew-input-number>
+              <ew-input-number model-value="2" step="5" step-strictly min="2" max="22" style="width: 160px;"></ew-input-number>
+            </div>
+            <span class="water-demo__label">第三个输入框以 min=2 为基准，取值始终为 2 + 5n</span>
+          `}
+        />
+      ),
+      code: `<ew-input-number model-value="1" step="0.1" precision="2"></ew-input-number>
+<ew-input-number model-value="0" step="3" step-strictly min="0" max="30"></ew-input-number>
+<ew-input-number model-value="2" step="5" step-strictly min="2" max="22"></ew-input-number>`
+    },
+    {
+      title: { zh: '按钮位置与无按钮模式' },
+      desc: {
+        zh: 'controls-position 支持 right（右侧上下堆叠）与 both（左侧减少、右侧增加）；controls="false" 关闭按钮。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-input-number model-value="4" controls-position="both" style="width: 170px;"></ew-input-number>
+            <ew-input-number model-value="4" style="width: 170px;"></ew-input-number>
+            <ew-input-number model-value="4" controls="false" style="width: 170px;"></ew-input-number>
+          `}
+        />
+      ),
+      code: `<ew-input-number model-value="4" controls-position="both"></ew-input-number>
+<ew-input-number model-value="4"></ew-input-number>
+<ew-input-number model-value="4" controls="false"></ew-input-number>`
+    },
+    {
+      title: { zh: '清除与原生属性' },
+      desc: {
+        zh: 'clearable 支持一键清空；name / form / required / label / placeholder / autofocus 会透传到内部原生输入框。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-input-number
+                model-value="12"
+                clearable
+                placeholder="可清除"
+                style="width: 170px;"
+              ></ew-input-number>
+              <ew-input-number
+                name="amount"
+                label="金额"
+                required
+                placeholder="必填金额"
+                style="width: 170px;"
+              ></ew-input-number>
+              <ew-input-number
+                model-value="8"
+                clearable
+                style="width: 170px;"
+              ></ew-input-number>
+            </div>
+            <span class="water-demo__label" id="demo-number-clear-log">当前值：12</span>
+          `}
+          setup={(root) => {
+            const numbers = root.querySelectorAll('ew-input-number')
+            const target = numbers[2]!
+            const log = root.querySelector('#demo-number-clear-log')!
+            const handler = (event: Event) => {
+              const value = (event as CustomEvent).detail
+              log.textContent = `当前值：${value ?? '空'}`
+            }
+            target.addEventListener('change', handler)
+            return () => target.removeEventListener('change', handler)
+          }}
+        />
+      ),
+      code: `<ew-input-number model-value="12" clearable placeholder="可清除"></ew-input-number>
+<ew-input-number name="amount" label="金额" required placeholder="必填金额"></ew-input-number>`
+    },
+    {
+      title: { zh: '事件' },
+      desc: {
+        zh: 'input 在输入防抖后触发，change 在失焦、点击增减按钮或清除时触发，另支持 focus、blur、keydown（上下方向键可步进）。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-input-number
+              id="demo-number-events"
+              model-value="5"
+              debounce="300"
+              style="width: 180px;"
+            ></ew-input-number>
+            <span class="water-demo__label" id="demo-number-event-log">事件：无</span>
+          `}
+          setup={(root) => {
+            const number = root.querySelector('#demo-number-events')!
+            const log = root.querySelector('#demo-number-event-log')!
+            const onInput = (event: Event) =>
+              (log.textContent = `input：${(event as CustomEvent).detail ?? '空'}`)
+            const onChange = (event: Event) =>
+              (log.textContent = `change：${(event as CustomEvent).detail ?? '空'}`)
+            const onFocus = () => (log.textContent = '事件：focus')
+            const onBlur = () => (log.textContent = '事件：blur')
+            const onKeydown = (event: Event) =>
+              (log.textContent = `keydown：${(event as CustomEvent).detail?.key ?? ''}`)
+            number.addEventListener('input', onInput)
+            number.addEventListener('change', onChange)
+            number.addEventListener('focus', onFocus)
+            number.addEventListener('blur', onBlur)
+            number.addEventListener('keydown', onKeydown)
+            return () => {
+              number.removeEventListener('input', onInput)
+              number.removeEventListener('change', onChange)
+              number.removeEventListener('focus', onFocus)
+              number.removeEventListener('blur', onBlur)
+              number.removeEventListener('keydown', onKeydown)
+            }
+          }}
+        />
+      ),
+      code: `<ew-input-number id="number" model-value="5" debounce="300"></ew-input-number>
+
+<script>
+  const number = document.querySelector('#number')
+  number.addEventListener('input', (event) => console.log('input', event.detail))
+  number.addEventListener('change', (event) => console.log('change', event.detail))
+  number.addEventListener('focus', () => console.log('focus'))
+  number.addEventListener('blur', () => console.log('blur'))
+  number.addEventListener('keydown', (event) => console.log('keydown', event.detail.key))
+</script>`
+    },
+    {
+      title: { zh: '实例方法' },
+      desc: { zh: '通过 setValue / getValue / focus / blur / select 方法控制数值与焦点。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-input-number id="demo-number-method" model-value="5" min="0" max="20" style="width: 180px;"></ew-input-number>
+              <ew-button id="demo-number-set" type="primary" plain size="small">setValue(15)</ew-button>
+              <ew-button id="demo-number-get" type="primary" plain size="small">getValue()</ew-button>
+              <ew-button id="demo-number-focus" type="primary" plain size="small">focus()</ew-button>
+              <ew-button id="demo-number-blur" type="primary" plain size="small">blur()</ew-button>
+              <ew-button id="demo-number-select" type="primary" plain size="small">select()</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-number-method-log">方法：无</span>
+          `}
+          setup={(root) => {
+            const number = root.querySelector('#demo-number-method') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const log = root.querySelector('#demo-number-method-log')!
+            const bind = (id: string, handler: () => void) => {
+              const button = root.querySelector(`#${id}`)!
+              button.addEventListener('click', handler)
+              return () => button.removeEventListener('click', handler)
+            }
+            const cleanups = [
+              bind('demo-number-set', () => {
+                number.setValue(15)
+                log.textContent = '方法：setValue(15)'
+              }),
+              bind('demo-number-get', () => {
+                log.textContent = `方法：getValue() → ${number.getValue()}`
+              }),
+              bind('demo-number-focus', () => {
+                number.focus()
+                log.textContent = '方法：focus()'
+              }),
+              bind('demo-number-blur', () => {
+                number.blur()
+                log.textContent = '方法：blur()'
+              }),
+              bind('demo-number-select', () => {
+                number.select()
+                log.textContent = '方法：select()'
+              })
+            ]
+            return () => cleanups.forEach((dispose) => dispose())
+          }}
+        />
+      ),
+      code: `<ew-input-number id="number" model-value="5" min="0" max="20"></ew-input-number>
+
+<script>
+  const number = document.querySelector('#number')
+  number.setValue(15)
+  console.log(number.getValue())
+  number.focus()
+  number.blur()
+  number.select()
+</script>`
     }
   ],
   props: [
     { name: 'model-value', type: 'number', desc: { zh: '当前数值' } },
     { name: 'min', type: 'number', default: '-Infinity', desc: { zh: '允许的最小值' } },
     { name: 'max', type: 'number', default: 'Infinity', desc: { zh: '允许的最大值' } },
-    { name: 'step', type: 'number', default: '1', desc: { zh: '步进值' } },
-    { name: 'step-strictly', type: 'boolean', default: 'false', desc: { zh: '是否只能输入 step 的倍数' } },
-    { name: 'precision', type: 'number', desc: { zh: '数值精度（小数位数）' } },
+    { name: 'step', type: 'number', default: '1', desc: { zh: '步进值，同时透传到原生输入框' } },
+    { name: 'step-strictly', type: 'boolean', default: 'false', desc: { zh: '是否只能输入 step 的倍数（以 min 或 0 为基准）' } },
+    { name: 'precision', type: 'number', desc: { zh: '数值精度（小数位数），失焦与设置值时按此格式化' } },
     { name: 'size', type: "'small' | 'medium' | 'large'", default: "'medium'", desc: { zh: '输入框尺寸' } },
     { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用' } },
     { name: 'controls', type: 'boolean', default: 'true', desc: { zh: '是否显示增减按钮，设置为 "false" 关闭' } },
-    { name: 'controls-position', type: "'right' | 'both'", default: "'right'", desc: { zh: '增减按钮位置' } },
-    { name: 'name / label / form', type: 'string', desc: { zh: '原生表单相关属性' } },
+    { name: 'controls-position', type: "'right' | 'both'", default: "'right'", desc: { zh: '增减按钮位置：右侧堆叠或左右分列' } },
+    { name: 'name / label / form', type: 'string', desc: { zh: '透传到内部原生输入框的表单相关属性，label 作为 aria-label' } },
     { name: 'placeholder', type: 'string', desc: { zh: '占位提示文本' } },
-    { name: 'readonly', type: 'boolean', default: 'false', desc: { zh: '是否只读' } },
+    { name: 'readonly', type: 'boolean', default: 'false', desc: { zh: '是否只读，只读时增减与清除均不可用' } },
     { name: 'clearable', type: 'boolean', default: 'false', desc: { zh: '是否显示清除按钮' } },
-    { name: 'autofocus', type: 'boolean', default: 'false', desc: { zh: '是否自动聚焦' } },
-    { name: 'required', type: 'boolean', default: 'false', desc: { zh: '是否必填' } },
+    { name: 'autofocus', type: 'boolean', default: 'false', desc: { zh: '是否在渲染后自动聚焦' } },
+    { name: 'required', type: 'boolean', default: 'false', desc: { zh: '是否必填，透传到原生输入框' } },
     { name: 'validate-event', type: 'boolean', default: 'true', desc: { zh: '是否触发表单校验事件' } },
-    { name: 'debounce', type: 'number', default: '300', desc: { zh: '输入防抖时间（毫秒）' } }
+    { name: 'debounce', type: 'number', default: '300', desc: { zh: '输入阶段 input 事件的防抖时间（毫秒）' } }
   ],
   events: [
-    { name: 'input', detail: 'number | null', desc: { zh: '输入过程中触发' } },
-    { name: 'change', detail: 'number | null', desc: { zh: '值变化或清空时触发' } },
+    { name: 'input', detail: 'number | null', desc: { zh: '输入阶段按 debounce 防抖后触发，detail 为当前数值' } },
+    { name: 'change', detail: 'number | null', desc: { zh: '失焦提交、点击增减按钮或清除时触发，detail 为当前数值' } },
     { name: 'focus', detail: 'FocusEvent', desc: { zh: '获得焦点时触发' } },
     { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } },
     { name: 'keydown', detail: 'KeyboardEvent', desc: { zh: '按下键盘时触发' } }
@@ -318,6 +665,209 @@ const checkboxEntry: WaterDocEntry = {
   <ew-checkbox label="选项一" value="1"></ew-checkbox>
   <ew-checkbox label="选项二" value="2"></ew-checkbox>
 </ew-checkbox-group>`
+    },
+    {
+      title: { zh: '全选与半选联动' },
+      desc: {
+        zh: '配合 setChecked / setIndeterminate / selectAll / clearSelection 实现全选、半选与清空。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-checkbox id="demo-checkbox-all" label="全选"></ew-checkbox>
+              <ew-button id="demo-checkbox-clear" size="small" plain type="primary">clearSelection()</ew-button>
+            </div>
+            <ew-checkbox-group id="demo-checkbox-all-group">
+              <ew-checkbox label="苹果" value="apple"></ew-checkbox>
+              <ew-checkbox label="香蕉" value="banana"></ew-checkbox>
+              <ew-checkbox label="橙子" value="orange"></ew-checkbox>
+            </ew-checkbox-group>
+            <span class="water-demo__label" id="demo-checkbox-all-log">已选择：无</span>
+          `}
+          setup={(root) => {
+            const all = root.querySelector('#demo-checkbox-all') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const group = root.querySelector('#demo-checkbox-all-group') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const clear = root.querySelector('#demo-checkbox-clear')!
+            const log = root.querySelector('#demo-checkbox-all-log')!
+
+            const syncAll = () => {
+              const values = group.getValue() as unknown[]
+              const total = group.querySelectorAll('ew-checkbox').length
+              all.setChecked(values.length === total && total > 0)
+              all.setIndeterminate(values.length > 0 && values.length < total)
+              log.textContent = `已选择：${values.length ? values.join('、') : '无'}`
+            }
+
+            const onAllChange = (event: Event) => {
+              if ((event as CustomEvent).detail) {
+                group.selectAll()
+              } else {
+                group.clearSelection()
+              }
+              syncAll()
+            }
+            const onGroupChange = () => syncAll()
+            const onClear = () => {
+              group.clearSelection()
+              syncAll()
+            }
+
+            all.addEventListener('change', onAllChange)
+            group.addEventListener('change', onGroupChange)
+            clear.addEventListener('click', onClear)
+
+            return () => {
+              all.removeEventListener('change', onAllChange)
+              group.removeEventListener('change', onGroupChange)
+              clear.removeEventListener('click', onClear)
+            }
+          }}
+        />
+      ),
+      code: `<ew-checkbox id="all" label="全选"></ew-checkbox>
+<ew-checkbox-group id="group">
+  <ew-checkbox label="苹果" value="apple"></ew-checkbox>
+  <ew-checkbox label="香蕉" value="banana"></ew-checkbox>
+</ew-checkbox-group>
+
+<script>
+  const all = document.querySelector('#all')
+  const group = document.querySelector('#group')
+
+  all.addEventListener('change', (event) => {
+    event.detail ? group.selectAll() : group.clearSelection()
+  })
+
+  group.addEventListener('change', (event) => {
+    const total = group.querySelectorAll('ew-checkbox').length
+    all.setChecked(event.detail.length === total)
+    all.setIndeterminate(event.detail.length > 0 && event.detail.length < total)
+  })
+</script>`
+    },
+    {
+      title: { zh: '数量限制、禁用与尺寸' },
+      desc: {
+        zh: 'min / max 限制可勾选数量，disabled 禁用整个分组，size 统一组内尺寸，border 显示边框。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-checkbox-group id="demo-checkbox-limit" max="2" min="1">
+              <ew-checkbox label="最多选 2 项" value="a"></ew-checkbox>
+              <ew-checkbox label="至少选 1 项" value="b"></ew-checkbox>
+              <ew-checkbox label="选项三" value="c"></ew-checkbox>
+            </ew-checkbox-group>
+            <ew-checkbox-group disabled border>
+              <ew-checkbox label="禁用一" value="1"></ew-checkbox>
+              <ew-checkbox label="禁用二" value="2"></ew-checkbox>
+            </ew-checkbox-group>
+            <ew-checkbox-group size="small" border>
+              <ew-checkbox label="小尺寸" value="s"></ew-checkbox>
+              <ew-checkbox label="带边框" value="b"></ew-checkbox>
+            </ew-checkbox-group>
+            <span class="water-demo__label" id="demo-checkbox-limit-log">已选择：无</span>
+          `}
+          setup={(root) => {
+            const group = root.querySelector('#demo-checkbox-limit')!
+            const log = root.querySelector('#demo-checkbox-limit-log')!
+            const handler = (event: Event) => {
+              const values = (event as CustomEvent).detail as unknown[]
+              log.textContent = `已选择：${values.length ? values.join('、') : '无'}`
+            }
+            group.addEventListener('change', handler)
+            return () => group.removeEventListener('change', handler)
+          }}
+        />
+      ),
+      code: `<ew-checkbox-group max="2" min="1">
+  <ew-checkbox label="最多选 2 项" value="a"></ew-checkbox>
+  <ew-checkbox label="至少选 1 项" value="b"></ew-checkbox>
+  <ew-checkbox label="选项三" value="c"></ew-checkbox>
+</ew-checkbox-group>
+
+<ew-checkbox-group disabled border>……</ew-checkbox-group>
+<ew-checkbox-group size="small" border>……</ew-checkbox-group>`
+    },
+    {
+      title: { zh: '事件与方法' },
+      desc: {
+        zh: '单击复选框支持 change / input / focus / blur / click；可通过 setChecked、setIndeterminate、toggle、getChecked、getValue 控制与读取状态。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-checkbox id="demo-checkbox-method" label="可操作复选框" value="demo"></ew-checkbox>
+              <ew-button id="demo-checkbox-set" type="primary" plain size="small">setChecked(true)</ew-button>
+              <ew-button id="demo-checkbox-toggle" type="primary" plain size="small">toggle()</ew-button>
+              <ew-button id="demo-checkbox-indeterminate" type="primary" plain size="small">setIndeterminate(true)</ew-button>
+              <ew-button id="demo-checkbox-get" type="primary" plain size="small">getChecked() / getValue()</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-checkbox-method-log">事件：无</span>
+          `}
+          setup={(root) => {
+            const checkbox = root.querySelector('#demo-checkbox-method') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const log = root.querySelector('#demo-checkbox-method-log')!
+            const onChange = (event: Event) =>
+              (log.textContent = `change：${(event as CustomEvent).detail}`)
+            const onFocus = () => (log.textContent = '事件：focus')
+            const onBlur = () => (log.textContent = '事件：blur')
+            const onClick = () => (log.textContent = '事件：click')
+
+            checkbox.addEventListener('change', onChange)
+            checkbox.addEventListener('focus', onFocus)
+            checkbox.addEventListener('blur', onBlur)
+            checkbox.addEventListener('click', onClick)
+
+            const bind = (id: string, handler: () => void) => {
+              const button = root.querySelector(`#${id}`)!
+              button.addEventListener('click', handler)
+              return () => button.removeEventListener('click', handler)
+            }
+            const cleanups = [
+              bind('demo-checkbox-set', () => {
+                checkbox.setChecked(true)
+                log.textContent = '方法：setChecked(true)'
+              }),
+              bind('demo-checkbox-toggle', () => {
+                checkbox.toggle()
+                log.textContent = '方法：toggle()'
+              }),
+              bind('demo-checkbox-indeterminate', () => {
+                checkbox.setIndeterminate(true)
+                log.textContent = '方法：setIndeterminate(true)'
+              }),
+              bind('demo-checkbox-get', () => {
+                log.textContent = `getChecked() → ${checkbox.getChecked()}，getValue() → ${checkbox.getValue()}`
+              })
+            ]
+
+            return () => {
+              checkbox.removeEventListener('change', onChange)
+              checkbox.removeEventListener('focus', onFocus)
+              checkbox.removeEventListener('blur', onBlur)
+              checkbox.removeEventListener('click', onClick)
+              cleanups.forEach((dispose) => dispose())
+            }
+          }}
+        />
+      ),
+      code: `<ew-checkbox id="checkbox" label="可操作复选框" value="demo"></ew-checkbox>
+
+<script>
+  const checkbox = document.querySelector('#checkbox')
+  checkbox.addEventListener('change', (event) => console.log('change', event.detail))
+
+  checkbox.setChecked(true)
+  checkbox.toggle()
+  checkbox.setIndeterminate(true)
+  console.log(checkbox.getChecked(), checkbox.getValue())
+</script>`
     }
   ],
   props: [
@@ -326,7 +876,7 @@ const checkboxEntry: WaterDocEntry = {
     { name: 'model-value', type: 'boolean', default: 'false', desc: { zh: '是否选中（单个复选框）' } },
     { name: 'indeterminate', type: 'boolean', default: 'false', desc: { zh: '是否处于半选状态' } },
     { name: 'checked / default-checked', type: 'boolean', default: 'false', desc: { zh: '初始选中状态' } },
-    { name: 'true-label / false-label', type: 'string | number', default: "'true' / 'false'", desc: { zh: '选中 / 未选中时对应的值' } },
+    { name: 'true-label / false-label', type: 'string | number', desc: { zh: '未设置 value 时，选中 / 未选中对应的值' } },
     { name: 'border', type: 'boolean', default: 'false', desc: { zh: '是否显示边框' } },
     { name: 'button', type: 'boolean', default: 'false', desc: { zh: '是否渲染为按钮样式' } },
     { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用' } },
@@ -340,10 +890,11 @@ const checkboxEntry: WaterDocEntry = {
     { name: '[group] disabled / border / size / name', type: '同单复选框', desc: { zh: '透传至组内复选框的配置' } }
   ],
   events: [
-    { name: 'change', detail: 'boolean | (string | number | boolean)[]', desc: { zh: '选中状态变化时触发' } },
-    { name: 'input', detail: 'boolean | (string | number | boolean)[]', desc: { zh: '选中状态变化时触发' } },
+    { name: 'change', detail: 'boolean | (string | number | boolean)[]', desc: { zh: '选中状态变化时触发；单个复选框 detail 为布尔值，分组为选中值数组' } },
+    { name: 'input', detail: 'boolean | (string | number | boolean)[]', desc: { zh: '选中状态变化时触发，detail 同 change' } },
     { name: 'focus', detail: 'FocusEvent', desc: { zh: '获得焦点时触发' } },
-    { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } }
+    { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } },
+    { name: 'click', detail: 'MouseEvent', desc: { zh: '点击时触发，禁用时不触发' } }
   ],
   methods: [
     { name: 'setChecked(checked)', desc: { zh: '设置选中状态（单复选框）' } },
@@ -354,7 +905,8 @@ const checkboxEntry: WaterDocEntry = {
     { name: '[group] setValue(value)', desc: { zh: '设置分组选中值' } },
     { name: '[group] getValue()', desc: { zh: '获取分组选中值' } },
     { name: '[group] clearSelection()', desc: { zh: '清空所有选中项' } },
-    { name: '[group] selectAll()', desc: { zh: '全选所有选项' } }
+    { name: '[group] selectAll()', desc: { zh: '全选所有选项' } },
+    { name: '[group] addCheckbox(checkbox) / removeCheckbox(checkbox)', desc: { zh: '动态注册 / 注销子复选框' } }
   ]
 }
 
@@ -434,6 +986,163 @@ const radioEntry: WaterDocEntry = {
   <ew-radio-button label="中" value="medium"></ew-radio-button>
   <ew-radio-button label="大" value="large"></ew-radio-button>
 </ew-radio-group>`
+    },
+    {
+      title: { zh: '独立单选框' },
+      desc: {
+        zh: '不放入分组时可单独使用，支持 checked / default-checked 初始选中、border 边框、size 尺寸与 disabled 禁用。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-radio label="未选中" name="standalone"></ew-radio>
+              <ew-radio label="默认选中" name="standalone" checked></ew-radio>
+              <ew-radio label="禁用" name="standalone" disabled></ew-radio>
+              <ew-radio label="禁用选中" name="standalone" disabled checked></ew-radio>
+            </div>
+            <div class="water-demo-row">
+              <ew-radio label="带边框" border></ew-radio>
+              <ew-radio label="边框选中" border checked></ew-radio>
+              <ew-radio label="小号" size="small"></ew-radio>
+              <ew-radio label="大号" size="large" checked></ew-radio>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-radio label="未选中" name="standalone"></ew-radio>
+<ew-radio label="默认选中" name="standalone" checked></ew-radio>
+<ew-radio label="禁用" name="standalone" disabled></ew-radio>
+
+<ew-radio label="带边框" border></ew-radio>
+<ew-radio label="小号" size="small"></ew-radio>
+<ew-radio label="大号" size="large"></ew-radio>`
+    },
+    {
+      title: { zh: '纵向排列与尺寸' },
+      desc: { zh: '分组支持 vertical 纵向排列，size 与 name 会透传到组内单选框。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-radio-group vertical model-value="b" name="vertical-demo">
+              <ew-radio label="选项 A" value="a"></ew-radio>
+              <ew-radio label="选项 B" value="b"></ew-radio>
+            </ew-radio-group>
+            <div class="water-demo-row">
+              <ew-radio-group size="small" model-value="1">
+                <ew-radio label="小号一" value="1"></ew-radio>
+                <ew-radio label="小号二" value="2"></ew-radio>
+              </ew-radio-group>
+              <ew-radio-group size="large" model-value="2">
+                <ew-radio label="大号一" value="1"></ew-radio>
+                <ew-radio label="大号二" value="2"></ew-radio>
+              </ew-radio-group>
+              <ew-radio-group disabled model-value="x">
+                <ew-radio label="禁用一" value="x"></ew-radio>
+                <ew-radio label="禁用二" value="y"></ew-radio>
+              </ew-radio-group>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-radio-group vertical model-value="b" name="vertical-demo">
+  <ew-radio label="选项 A" value="a"></ew-radio>
+  <ew-radio label="选项 B" value="b"></ew-radio>
+</ew-radio-group>
+
+<ew-radio-group size="small">……</ew-radio-group>
+<ew-radio-group size="large">……</ew-radio-group>
+<ew-radio-group disabled>……</ew-radio-group>`
+    },
+    {
+      title: { zh: '事件与方法' },
+      desc: {
+        zh: '支持 change / input / focus / blur / click 事件；可通过 setChecked / getChecked / getValue 控制与读取单选框，通过 setValue / getValue 操作分组。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-radio id="demo-radio-single" label="可操作单选框" value="demo"></ew-radio>
+              <ew-button id="demo-radio-set" type="primary" plain size="small">setChecked(true)</ew-button>
+              <ew-button id="demo-radio-get" type="primary" plain size="small">getChecked() / getValue()</ew-button>
+              <ew-button id="demo-radio-group-set" type="primary" plain size="small">group.setValue('2')</ew-button>
+              <ew-button id="demo-radio-group-get" type="primary" plain size="small">group.getValue()</ew-button>
+            </div>
+            <ew-radio-group id="demo-radio-method-group" model-value="1">
+              <ew-radio label="分组一" value="1"></ew-radio>
+              <ew-radio label="分组二" value="2"></ew-radio>
+            </ew-radio-group>
+            <span class="water-demo__label" id="demo-radio-method-log">事件：无</span>
+          `}
+          setup={(root) => {
+            const radio = root.querySelector('#demo-radio-single') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const group = root.querySelector('#demo-radio-method-group') as HTMLElement & Record<string, (value?: unknown) => unknown>
+            const log = root.querySelector('#demo-radio-method-log')!
+
+            const onChange = (event: Event) =>
+              (log.textContent = `change：${(event as CustomEvent).detail}`)
+            const onFocus = () => (log.textContent = '事件：focus')
+            const onBlur = () => (log.textContent = '事件：blur')
+            const onClick = () => (log.textContent = '事件：click')
+
+            radio.addEventListener('change', onChange)
+            radio.addEventListener('focus', onFocus)
+            radio.addEventListener('blur', onBlur)
+            radio.addEventListener('click', onClick)
+
+            const bind = (id: string, handler: () => void) => {
+              const button = root.querySelector(`#${id}`)!
+              button.addEventListener('click', handler)
+              return () => button.removeEventListener('click', handler)
+            }
+            const cleanups = [
+              bind('demo-radio-set', () => {
+                radio.setChecked(true)
+                log.textContent = '方法：setChecked(true)'
+              }),
+              bind('demo-radio-get', () => {
+                log.textContent = `getChecked() → ${radio.getChecked()}，getValue() → ${radio.getValue()}`
+              }),
+              bind('demo-radio-group-set', () => {
+                group.setValue('2')
+                log.textContent = '方法：group.setValue("2")'
+              }),
+              bind('demo-radio-group-get', () => {
+                log.textContent = `group.getValue() → ${group.getValue()}`
+              })
+            ]
+
+            return () => {
+              radio.removeEventListener('change', onChange)
+              radio.removeEventListener('focus', onFocus)
+              radio.removeEventListener('blur', onBlur)
+              radio.removeEventListener('click', onClick)
+              cleanups.forEach((dispose) => dispose())
+            }
+          }}
+        />
+      ),
+      code: `<ew-radio id="radio" label="可操作单选框" value="demo"></ew-radio>
+<ew-radio-group id="group" model-value="1">
+  <ew-radio label="分组一" value="1"></ew-radio>
+  <ew-radio label="分组二" value="2"></ew-radio>
+</ew-radio-group>
+
+<script>
+  const radio = document.querySelector('#radio')
+  const group = document.querySelector('#group')
+
+  radio.addEventListener('change', (event) => console.log('change', event.detail))
+  radio.setChecked(true)
+  console.log(radio.getChecked(), radio.getValue())
+
+  group.setValue('2')
+  console.log(group.getValue())
+</script>`
     }
   ],
   props: [
@@ -452,17 +1161,19 @@ const radioEntry: WaterDocEntry = {
     { name: '[group] disabled / border / size / name', type: '同单选框', desc: { zh: '透传至组内单选框的配置' } }
   ],
   events: [
-    { name: 'change', detail: 'string | number | boolean', desc: { zh: '选中值变化时触发' } },
-    { name: 'input', detail: 'string | number | boolean', desc: { zh: '选中值变化时触发' } },
+    { name: 'change', detail: 'string | number | boolean', desc: { zh: '选中值变化时触发；分组内仅分组派发一次' } },
+    { name: 'input', detail: 'string | number | boolean', desc: { zh: '选中值变化时触发，detail 同 change' } },
     { name: 'focus', detail: 'FocusEvent', desc: { zh: '获得焦点时触发' } },
-    { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } }
+    { name: 'blur', detail: 'FocusEvent', desc: { zh: '失去焦点时触发' } },
+    { name: 'click', detail: 'MouseEvent', desc: { zh: '点击单选框 / 按钮式单选框时触发，禁用时不触发' } }
   ],
   methods: [
     { name: 'setChecked(checked)', desc: { zh: '设置选中状态（单选框）' } },
     { name: 'getChecked()', desc: { zh: '获取选中状态' } },
     { name: 'getValue()', desc: { zh: '获取单选框对应的值' } },
     { name: '[group] setValue(value)', desc: { zh: '设置分组选中值' } },
-    { name: '[group] getValue()', desc: { zh: '获取分组选中值' } }
+    { name: '[group] getValue()', desc: { zh: '获取分组选中值' } },
+    { name: '[group] addRadio(radio) / removeRadio(radio)', desc: { zh: '动态注册 / 注销子单选框' } }
   ]
 }
 

@@ -24,8 +24,13 @@ export class EwRadio extends BaseComponent {
       size: (this.getAttribute('size') as 'small' | 'medium' | 'large') || 'medium'
     };
 
-    // 初始化状态
-    this.isChecked = this.radioProps.checked || this.radioProps.defaultChecked || false;
+    // 初始化状态：checked / default-checked 或 model-value 与 value 匹配时选中
+    this.isChecked =
+      this.radioProps.checked ||
+      this.radioProps.defaultChecked ||
+      (this.radioProps.modelValue !== '' &&
+        this.radioProps.modelValue?.toString() === this.radioProps.value?.toString()) ||
+      false;
   }
 
   protected render(): void {
@@ -117,9 +122,10 @@ export class EwRadio extends BaseComponent {
     // 更新modelValue
     this.radioProps.modelValue = this.radioProps.value;
     
-    // 触发事件
-    this.dispatchCustomEvent('change', this.radioProps.value);
-    this.dispatchCustomEvent('input', this.radioProps.value);
+    // 触发事件；在分组内时不冒泡，避免与分组的 change / input 重复
+    const inGroup = Boolean(this.closest('ew-radio-group'));
+    this.dispatchCustomEvent('change', this.radioProps.value, { bubbles: !inGroup });
+    this.dispatchCustomEvent('input', this.radioProps.value, { bubbles: !inGroup });
     
     // 更新DOM属性
     this.setAttribute('model-value', this.radioProps.value?.toString() || '');
@@ -159,13 +165,15 @@ export class EwRadio extends BaseComponent {
   // 公共方法
   public setChecked(checked: boolean): void {
     this.isChecked = checked;
-    
+
     if (this.inputElement) {
       this.inputElement.checked = checked;
     }
-    
+
     if (checked) {
       this.setAttribute('model-value', this.radioProps.value?.toString() || '');
+    } else {
+      this.removeAttribute('model-value');
     }
   }
 
