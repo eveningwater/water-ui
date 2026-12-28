@@ -10,9 +10,9 @@ export const buttonStyles = `
     font-size: var(--ew-button-font-size, 14px);
     font-weight: 500;
     line-height: 1.5;
-    color: var(--ew-text-color, #334155);
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-    border: 2px solid var(--ew-border-color, #e2e8f0);
+    color: var(--ew-button-color, var(--ew-text-color, #334155));
+    background: var(--ew-button-bg, linear-gradient(135deg, #ffffff 0%, #f8fafc 100%));
+    border: 2px solid var(--ew-button-border-color, var(--ew-border-color, #e2e8f0));
     border-radius: var(--ew-button-border-radius, 8px);
     cursor: pointer;
     transition: all var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
@@ -20,7 +20,7 @@ export const buttonStyles = `
     text-decoration: none;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--ew-button-shadow, 0 2px 4px rgba(0, 0, 0, 0.05));
   }
 
   .ew-button::before {
@@ -44,8 +44,8 @@ export const buttonStyles = `
 
   .ew-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(14, 165, 233, 0.15), 0 4px 8px rgba(14, 165, 233, 0.1);
-    border-color: var(--ew-color-primary-light, #38bdf8);
+    box-shadow: var(--ew-button-hover-shadow, 0 8px 16px rgba(14, 165, 233, 0.15), 0 4px 8px rgba(14, 165, 233, 0.1));
+    border-color: var(--ew-button-hover-border-color, var(--ew-color-primary-light, #38bdf8));
   }
 
   .ew-button:active {
@@ -185,16 +185,43 @@ export const buttonStyles = `
 
   /* 链接按钮样式 */
   .ew-button--link {
+    padding: 0;
+    min-height: auto;
+    height: auto;
     background: transparent;
-    border-color: transparent;
+    border: none;
+    border-radius: 0;
     color: var(--ew-color-primary, #0ea5e9);
+    font-weight: 500;
     text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
     box-shadow: none;
+    overflow: visible;
+  }
+
+  .ew-button--link::before {
+    display: none;
   }
 
   .ew-button--link:hover {
-    color: var(--ew-color-primary-light, #38bdf8);
-    text-decoration: none;
+    background: transparent;
+    border-color: transparent;
+    color: var(--ew-color-primary-dark, #0284c7);
+    text-decoration: underline;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .ew-button--link:active {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .ew-button--link:focus-visible {
+    outline: 2px solid var(--ew-color-primary, #0ea5e9);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
   /* 禁用状态 */
@@ -265,9 +292,19 @@ export const buttonStyles = `
 
   /* 图标样式 */
   .ew-button__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: 16px;
     height: 16px;
     transition: transform var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
+  }
+
+  .ew-button__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .ew-button:hover .ew-button__icon {
@@ -275,37 +312,37 @@ export const buttonStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-button,
-  .dark .ew-button {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-    border-color: #475569;
-    color: #e2e8f0;
-  }
-
-  [data-theme="dark"] .ew-button:hover,
-  .dark .ew-button:hover {
-    border-color: #64748b;
-    box-shadow: 0 8px 16px rgba(56, 189, 248, 0.2), 0 4px 8px rgba(56, 189, 248, 0.1);
-  }
-
-  [data-theme="dark"] .ew-button--primary,
-  .dark .ew-button--primary {
-    background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
-    border-color: var(--ew-color-primary, #38bdf8);
+  :host([data-ew-theme="dark"]) .ew-button--primary:not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--success:not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--warning:not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--danger:not(.ew-button--text):not(.ew-button--link),
+  :host([data-ew-theme="dark"]) .ew-button--info:not(.ew-button--text):not(.ew-button--link) {
     color: #0f172a;
   }
 
-  [data-theme="dark"] .ew-button--plain,
-  .dark .ew-button--plain {
+  :host([data-ew-theme="dark"]) .ew-button--plain {
     background: transparent;
     border-color: var(--ew-color-primary, #38bdf8);
     color: var(--ew-color-primary, #38bdf8);
   }
 
-  [data-theme="dark"] .ew-button--text,
-  .dark .ew-button--text {
+  :host([data-ew-theme="dark"]) .ew-button--text {
     background: transparent;
     border-color: transparent;
     color: var(--ew-color-primary, #38bdf8);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-button--text:hover {
+    color: var(--ew-color-primary-light, #7dd3fc);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-button--link {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ew-color-primary, #38bdf8);
+  }
+
+  :host([data-ew-theme="dark"]) .ew-button--link:hover {
+    color: var(--ew-color-primary-light, #7dd3fc);
   }
 `; 

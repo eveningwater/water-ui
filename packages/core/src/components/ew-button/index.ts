@@ -42,7 +42,7 @@ export class EwButton extends BaseComponent {
       type: nativeType || 'button',
       class: this.getButtonClasses(),
       ...(disabled || loading ? { disabled: '' } : {}),
-      autofocus: this.buttonProps.autofocus ? '' : ''
+      ...(this.buttonProps.autofocus ? { autofocus: '' } : {})
     }) as HTMLButtonElement;
 
     // 清理之前的事件监听器
@@ -75,6 +75,25 @@ export class EwButton extends BaseComponent {
       }
     }
 
+    // 原生表单类型：Shadow DOM 内的按钮无法直接关联外部 form，这里转发到宿主所在表单
+    if (nativeType === 'submit' || nativeType === 'reset') {
+      button.addEventListener('click', (event) => {
+        if (disabled || loading) return;
+        const form = this.closest('form');
+        if (!form) return;
+        event.preventDefault();
+        if (nativeType === 'submit') {
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            form.submit();
+          }
+        } else {
+          form.reset();
+        }
+      });
+    }
+
     // 添加图标
     if (icon) {
       const iconElement = this.createElement('span', { class: 'ew-button__icon' });
@@ -102,6 +121,14 @@ export class EwButton extends BaseComponent {
     // 添加按钮元素
     this.shadow.appendChild(button);
     this.buttonElement = button;
+
+    if (this.buttonProps.autofocus) {
+      setTimeout(() => {
+        if (this.isConnected) {
+          this.buttonElement?.focus();
+        }
+      }, 0);
+    }
   }
 
   private cleanupEventListeners(): void {

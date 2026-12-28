@@ -127,11 +127,11 @@ export const scrollbarStyles = `
   }
 
   /* 暗色主题 */
-  :host([data-theme="dark"]) .ew-scrollbar__thumb {
+  :host([data-ew-theme="dark"]) .ew-scrollbar__thumb {
     background-color: var(--ew-scrollbar-color-dark, rgba(255, 255, 255, 0.2));
   }
 
-  :host([data-theme="dark"]) .ew-scrollbar__thumb:hover {
+  :host([data-ew-theme="dark"]) .ew-scrollbar__thumb:hover {
     background-color: var(--ew-scrollbar-color-dark-hover, rgba(255, 255, 255, 0.3));
   }
 `; 

@@ -24,6 +24,7 @@ export class EwSelect extends BaseComponent {
   private inputElement: HTMLInputElement | null = null;
   private clearButton: HTMLElement | null = null;
   private suffixElement: HTMLElement | null = null;
+  public remoteMethod?: (query: string) => void;
 
   protected initProps(): void {
     super.initProps();
@@ -50,7 +51,7 @@ export class EwSelect extends BaseComponent {
         : 1,
       allowCreate: this.hasAttribute("allow-create"),
       remote: this.hasAttribute("remote"),
-      reserveKeyword: this.hasAttribute("reserve-keyword"),
+      reserveKeyword: this.getAttribute("reserve-keyword") !== "false",
       defaultFirstOption: this.hasAttribute("default-first-option"),
       teleported: this.hasAttribute("teleported"),
       persistentPlaceholder: this.hasAttribute("persistent-placeholder"),
@@ -365,25 +366,58 @@ export class EwSelect extends BaseComponent {
       loadingItem.textContent = this.selectProps.loadingText || "加载中...";
       list.appendChild(loadingItem);
     } else {
-      // 检查是否有子元素（选项）
       const hasChildren = this.children.length > 0;
 
-      if (!hasChildren && this.filteredOptions.length === 0) {
-        const emptyItem = this.createElement("div", {
-          class: "ew-select__empty",
-        });
-        emptyItem.textContent = this.searchQuery
-          ? this.selectProps.noMatchText || "无匹配数据"
-          : this.selectProps.noDataText || "暂无数据";
-        list.appendChild(emptyItem);
-      } else {
+      // 可创建选项：搜索关键字没有完全匹配项时展示创建项
+      const query = this.searchQuery.trim();
+      const canCreate =
+        this.selectProps.allowCreate &&
+        this.selectProps.filterable &&
+        query.length > 0 &&
+        !this.options.some((option) => option.label === query);
+
+      if (this.filteredOptions.length === 0) {
+        if (!canCreate) {
+          const emptyItem = this.createElement("div", {
+            class: "ew-select__empty",
+          });
+          emptyItem.textContent = this.searchQuery
+            ? this.selectProps.noMatchText || "无匹配数据"
+            : this.selectProps.noDataText || "暂无数据";
+          list.appendChild(emptyItem);
+        }
+      } else if (hasChildren) {
         // 渲染分组选项
         this.renderGroupedOptions(list);
+        // 追加通过 allow-create 创建但不在子元素中的选项
+        this.options
+          .filter(
+            (option) => option.created && this.isOptionVisible(option)
+          )
+          .forEach((option) => {
+            list.appendChild(this.createOptionElement(option));
+          });
+      } else {
+        // 通过 setOptions / 远程搜索设置的选项直接渲染
+        this.filteredOptions.forEach((option) => {
+          list.appendChild(this.createOptionElement(option));
+        });
+      }
+
+      if (canCreate) {
+        list.appendChild(this.createCreateOptionElement(query));
       }
     }
 
     body.appendChild(list);
     this.dropdownElement.appendChild(body);
+
+    if (this.selectProps.defaultFirstOption) {
+      const firstOption = list.querySelector<HTMLElement>(
+        ".ew-select__option:not(.ew-select__option--disabled)"
+      );
+      firstOption?.classList.add("ew-select__option--highlighted");
+    }
 
     // 添加下拉菜单底部（如果有）
     if (this.selectProps.multiple && this.selectedValues.length > 0) {
@@ -465,10 +499,15 @@ export class EwSelect extends BaseComponent {
             }
           });
 
+          const visibleGroupOptions = groupOptions.filter((option) =>
+            this.isOptionVisible(option)
+          );
+          if (visibleGroupOptions.length === 0) return;
+
           const groupData = {
             label: label,
             disabled: disabled,
-            options: groupOptions,
+            options: visibleGroupOptions,
           };
 
           const groupEl = this.createGroupElement(groupData);
@@ -525,25 +564,38 @@ export class EwSelect extends BaseComponent {
     option: SelectOption & { slotContent?: string }
   ): HTMLElement {
     const li = this.createElement("li", { class: "ew-select__option" });
+    li.dataset.value = String(option.value);
 
     if (option.disabled) {
       li.classList.add("ew-select__option--disabled");
     }
 
-    if (this.selectedValues.includes(option.value)) {
+    const isSelected = this.selectedValues.includes(option.value);
+    if (isSelected) {
       li.classList.add("ew-select__option--selected");
     }
 
     // 多选模式使用 checkbox
     if (this.selectProps.multiple) {
       const checkbox = document.createElement("ew-checkbox");
+      checkbox.setAttribute("model-value", isSelected ? "true" : "false");
       if (option.disabled) {
         checkbox.setAttribute("disabled", "true");
       }
       checkbox.addEventListener("change", (event) => {
         // 阻止事件冒泡，避免触发全局点击事件关闭下拉菜单
         event.stopPropagation();
-        this.updateDisplay();
+        if (option.disabled) return;
+        const checked = Boolean((event as CustomEvent).detail);
+        const selected = this.selectedValues.includes(option.value);
+        if (checked !== selected) {
+          this.toggleValue(option.value);
+        }
+        // 同步当前选项的选中态与复选框状态（包括达到 multiple-limit 时的回退）
+        this.syncDropdownSelections();
+        if (this.selectProps.filterable && this.selectProps.multiple) {
+          this.inputElement?.focus();
+        }
       });
       li.appendChild(checkbox);
     } else {
@@ -583,25 +635,43 @@ export class EwSelect extends BaseComponent {
     return li;
   }
 
+  private createCreateOptionElement(label: string): HTMLElement {
+    const li = this.createElement("li", {
+      class: "ew-select__option ew-select__option--create",
+    });
+    const labelEl = this.createElement("span", {
+      class: "ew-select__option-label",
+    });
+    labelEl.textContent = `新建 “${label}”`;
+    li.appendChild(labelEl);
+    li.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.createNewOption(label);
+    });
+    return li;
+  }
+
   private handleWrapperClick(event: Event): void {
     if (this.selectProps.disabled) return;
 
     event.stopPropagation();
+    if (this.selectProps.filterable && event.target === this.inputElement) {
+      if (!this.isOpen) {
+        this.openDropdown();
+      }
+      return;
+    }
     this.toggleDropdown();
   }
 
-  private handleOptionClick(option: SelectOption, event: Event): void {
+  private handleOptionClick(option: SelectOption, _event: Event): void {
     if (option.disabled) return;
 
     if (this.selectProps.multiple) {
       this.toggleValue(option.value);
-      const isSelected = this.selectedValues.includes(option.value);
-      const checkbox = (event.target as HTMLElement)
-        ?.previousElementSibling as HTMLElement;
-      if (checkbox) {
-        checkbox.setAttribute("model-value", isSelected ? "true" : "false");
+      if (this.selectProps.filterable) {
+        this.inputElement?.focus();
       }
-      this.updateDisplay();
     } else {
       this.setValue(option.value);
       this.closeDropdown();
@@ -611,50 +681,92 @@ export class EwSelect extends BaseComponent {
   private handleSearchInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.searchQuery = target.value;
+    const remoteMethod = this.selectProps.remoteMethod || this.remoteMethod;
 
-    if (this.selectProps.remote && this.selectProps.remoteMethod) {
+    if (this.selectProps.remote && remoteMethod) {
       // 远程搜索模式
       this.loading = true;
-      this.renderDropdown();
-
-      // 调用远程搜索方法
-      if (this.selectProps.remoteMethod) {
-        this.selectProps.remoteMethod(this.searchQuery);
+      if (!this.isOpen) {
+        this.openDropdown();
+      } else {
+        this.renderDropdown();
       }
+      remoteMethod(this.searchQuery);
     } else {
       // 本地过滤模式
       this.filterOptions();
+      if (!this.isOpen) {
+        this.openDropdown();
+      } else {
+        this.renderDropdown();
+      }
     }
-
-    this.openDropdown();
-    this.renderDropdown();
   }
 
   private handleKeydown(event: KeyboardEvent): void {
     switch (event.key) {
-      case "Enter":
+      case "Enter": {
         event.preventDefault();
-        if (this.filteredOptions.length > 0) {
-          const firstOption = this.filteredOptions[0];
-          if (!firstOption.disabled) {
-            this.handleOptionClick(firstOption, event);
+        const highlighted =
+          this.dropdownElement?.querySelector<HTMLElement>(
+            ".ew-select__option--highlighted"
+          );
+        if (highlighted?.classList.contains("ew-select__option--create")) {
+          if (this.searchQuery.trim()) {
+            this.createNewOption(this.searchQuery.trim());
           }
+          break;
+        }
+        if (highlighted?.dataset.value !== undefined) {
+          const option = this.options.find(
+            (opt) => String(opt.value) === highlighted.dataset.value
+          );
+          if (option && !option.disabled) {
+            this.handleOptionClick(option, event);
+          }
+          break;
+        }
+        const firstOption = this.filteredOptions.find(
+          (option) => !option.disabled
+        );
+        if (firstOption) {
+          this.handleOptionClick(firstOption, event);
         } else if (this.selectProps.allowCreate && this.searchQuery.trim()) {
           // 允许创建新选项
           this.createNewOption(this.searchQuery.trim());
         }
         break;
+      }
       case "Escape":
         event.preventDefault();
         this.closeDropdown();
         break;
       case "ArrowDown":
         event.preventDefault();
+        if (!this.isOpen) {
+          this.openDropdown();
+        }
         this.navigateOptions(1);
         break;
       case "ArrowUp":
         event.preventDefault();
+        if (!this.isOpen) {
+          this.openDropdown();
+        }
         this.navigateOptions(-1);
+        break;
+      case "Backspace":
+        if (
+          this.selectProps.multiple &&
+          this.selectProps.filterable &&
+          this.searchQuery === "" &&
+          this.selectedValues.length > 0
+        ) {
+          event.preventDefault();
+          this.removeValue(
+            this.selectedValues[this.selectedValues.length - 1]
+          );
+        }
         break;
       case "Tab":
         event.preventDefault();
@@ -664,18 +776,41 @@ export class EwSelect extends BaseComponent {
   }
 
   private createNewOption(label: string): void {
-    const newOption: SelectOption = {
+    const existing = this.options.find((option) => option.label === label);
+    const newOption: SelectOption = existing || {
       value: label,
       label: label,
       created: true,
     };
 
-    this.options.push(newOption);
-    this.setValue(newOption.value);
-    this.closeDropdown();
+    if (!existing) {
+      this.options.push(newOption);
+    }
 
-    // 触发创建事件
-    this.dispatchCustomEvent("create", newOption);
+    if (this.selectProps.multiple) {
+      this.toggleValue(newOption.value);
+    } else {
+      this.setValue(newOption.value);
+      this.closeDropdown();
+    }
+
+    this.searchQuery = "";
+    if (this.inputElement) {
+      this.inputElement.value = "";
+    }
+    this.filterOptions();
+
+    if (!existing) {
+      // 触发创建事件
+      this.dispatchCustomEvent("create", newOption);
+    }
+
+    if (this.isOpen) {
+      this.renderDropdown();
+    }
+    if (this.selectProps.multiple && this.selectProps.filterable) {
+      this.inputElement?.focus();
+    }
   }
 
   private navigateOptions(direction: number): void {
@@ -711,7 +846,7 @@ export class EwSelect extends BaseComponent {
       optionElements[nextIndex].classList.add("ew-select__option--highlighted");
 
       // 滚动到可见区域
-      optionElements[nextIndex].scrollIntoView({
+      optionElements[nextIndex].scrollIntoView?.({
         block: "nearest",
         behavior: "smooth",
       });
@@ -720,10 +855,30 @@ export class EwSelect extends BaseComponent {
 
   private handleFocus(event: Event): void {
     this.dispatchCustomEvent("focus", event);
+    if (this.selectProps.filterable && !this.selectProps.disabled) {
+      if (!this.isOpen) {
+        this.openDropdown();
+      }
+      if (!this.selectProps.multiple && this.inputElement) {
+        const input = this.inputElement;
+        setTimeout(() => {
+          if (this.inputElement === input) {
+            input.select();
+          }
+        }, 0);
+      }
+    }
   }
 
   private handleBlur(event: Event): void {
     this.dispatchCustomEvent("blur", event);
+    if (this.selectProps.filterable && !this.selectProps.multiple) {
+      setTimeout(() => {
+        if (!this.isOpen) {
+          this.resetSingleSearch();
+        }
+      }, 0);
+    }
   }
 
   private handleClear(event: Event): void {
@@ -757,6 +912,10 @@ export class EwSelect extends BaseComponent {
       });
     }
 
+    if (this.selectProps.filterable && this.inputElement) {
+      this.inputElement.focus();
+    }
+
     this.dispatchCustomEvent("visible-change", true);
   }
 
@@ -773,6 +932,18 @@ export class EwSelect extends BaseComponent {
         size: "16px",
         direction: "down",
       });
+    }
+    this.resetSingleSearch();
+    if (
+      this.selectProps.multiple &&
+      this.selectProps.filterable &&
+      this.searchQuery
+    ) {
+      this.searchQuery = "";
+      if (this.inputElement) {
+        this.inputElement.value = "";
+      }
+      this.filterOptions();
     }
 
     this.dispatchCustomEvent("visible-change", false);
@@ -795,6 +966,21 @@ export class EwSelect extends BaseComponent {
     }
     this.updateModelValue();
     this.updateDisplay();
+
+    if (
+      this.selectProps.multiple &&
+      this.selectProps.filterable &&
+      !this.selectProps.reserveKeyword
+    ) {
+      this.searchQuery = "";
+      if (this.inputElement) {
+        this.inputElement.value = "";
+      }
+      this.filterOptions();
+      if (this.isOpen) {
+        this.renderDropdown();
+      }
+    }
   }
 
   private removeValue(value: string | number): void {
@@ -833,10 +1019,33 @@ export class EwSelect extends BaseComponent {
   }
 
   private updateDisplay(): void {
-    // 只更新标签显示，不重新渲染整个组件
+    // 只更新标签与下拉选项选中态，不重新渲染整个组件
     if (this.selectProps.multiple) {
       this.updateTags();
+      this.syncDropdownSelections();
     }
+  }
+
+  private syncDropdownSelections(): void {
+    const optionElements =
+      this.dropdownElement?.querySelectorAll<HTMLElement>(".ew-select__option");
+    if (!optionElements) {
+      return;
+    }
+
+    optionElements.forEach((optionElement) => {
+      const value = optionElement.dataset.value;
+      if (value === undefined) return;
+      const option = this.options.find((opt) => String(opt.value) === value);
+      const selected = option
+        ? this.selectedValues.includes(option.value)
+        : false;
+      optionElement.classList.toggle("ew-select__option--selected", selected);
+      const checkbox = optionElement.querySelector("ew-checkbox");
+      if (checkbox) {
+        checkbox.setAttribute("model-value", selected ? "true" : "false");
+      }
+    });
   }
 
   private updateTags(): void {
@@ -849,65 +1058,92 @@ export class EwSelect extends BaseComponent {
       return;
     }
 
-    // 清除现有标签
-    const existingTags = tagsContainer.querySelectorAll(
-      ".ew-select__tag:not(.ew-select__tag--collapse)"
-    );
-    existingTags.forEach((tag) => tag.remove());
+    const inputElement = tagsContainer.querySelector(
+      ".ew-select__input"
+    ) as HTMLInputElement | null;
+    const appendTag = (tag: HTMLElement) => {
+      if (inputElement) {
+        tagsContainer.insertBefore(tag, inputElement);
+      } else {
+        tagsContainer.appendChild(tag);
+      }
+    };
 
-    // 重新创建标签
+    // 清除现有标签（包含折叠标签），再按当前选中值重建
+    tagsContainer.querySelectorAll(".ew-select__tag").forEach((tag) => {
+      tag.remove();
+    });
+
+    const maxCollapseTags = this.selectProps.maxCollapseTags || 1;
     if (
       this.selectProps.collapseTags &&
-      this.selectedValues.length > (this.selectProps.maxCollapseTags || 1)
+      this.selectedValues.length > maxCollapseTags
     ) {
-      // 显示前几个标签
-      for (let i = 0; i < (this.selectProps.maxCollapseTags || 1); i++) {
+      for (let i = 0; i < maxCollapseTags; i++) {
         const value = this.selectedValues[i];
         const option = this.options.find((opt) => opt.value === value);
         if (option) {
-          const tag = this.createTag(option, i);
-          tagsContainer.insertBefore(tag, tagsContainer.firstChild);
+          appendTag(this.createTag(option, i));
         }
       }
 
-      // 更新折叠提示
-      const collapseTag = tagsContainer.querySelector(
-        ".ew-select__tag--collapse"
-      );
-      if (collapseTag) {
-        const collapseLabel = collapseTag.querySelector(
-          ".ew-select__tag-label"
-        );
-        if (collapseLabel) {
-          collapseLabel.textContent = `+${
-            this.selectedValues.length - (this.selectProps.maxCollapseTags || 1)
-          }`;
-        }
+      const collapseTag = this.createElement("span", {
+        class: "ew-select__tag ew-select__tag--collapse",
+      });
+      const collapseLabel = this.createElement("span", {
+        class: "ew-select__tag-label",
+      });
+      collapseLabel.textContent = `+${this.selectedValues.length - maxCollapseTags}`;
+      collapseTag.appendChild(collapseLabel);
+
+      if (this.selectProps.collapseTagsTooltip) {
+        const hiddenLabels = this.selectedValues
+          .slice(maxCollapseTags)
+          .map(
+            (value) => this.options.find((opt) => opt.value === value)?.label
+          )
+          .filter(Boolean)
+          .join(", ");
+        collapseTag.title = hiddenLabels;
       }
+
+      appendTag(collapseTag);
     } else {
-      // 显示所有标签
       this.selectedValues.forEach((value, index) => {
         const option = this.options.find((opt) => opt.value === value);
         if (option) {
-          const tag = this.createTag(option, index);
-          if (tagsContainer.firstChild) {
-            tagsContainer.insertBefore(tag, tagsContainer.firstChild);
-          } else {
-            tagsContainer.appendChild(tag);
-          }
+          appendTag(this.createTag(option, index));
         }
       });
+    }
+
+    if (inputElement) {
+      inputElement.placeholder =
+        this.selectedValues.length === 0
+          ? this.selectProps.placeholder || ""
+          : "";
+    }
+  }
+
+  private resetSingleSearch(): void {
+    if (this.selectProps.filterable && !this.selectProps.multiple) {
+      this.searchQuery = "";
+      this.filterOptions();
+      if (this.inputElement) {
+        this.inputElement.value = this.getDisplayValue();
+      }
     }
   }
 
   private filterOptions(): void {
-    if (!this.searchQuery) {
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) {
       this.filteredOptions = [...this.options];
       return;
     }
 
     this.filteredOptions = this.options.filter((option) =>
-      option.label.toLowerCase().includes(this.searchQuery.toLowerCase())
+      option.label.toLowerCase().includes(query)
     );
   }
 
@@ -1070,9 +1306,16 @@ export class EwSelect extends BaseComponent {
         this.selectedValues = value ? [value as string | number] : [];
       }
     }
+    if (!this.selectProps.multiple) {
+      this.searchQuery = "";
+      this.filterOptions();
+    }
     this.updateModelValue();
     if (this.selectProps.multiple) {
       this.updateDisplay();
+      if (this.isOpen) {
+        this.renderDropdown();
+      }
     } else {
       this.render();
     }

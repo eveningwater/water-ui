@@ -296,56 +296,56 @@ export const inputNumberStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-input-number__wrapper,
-  .dark .ew-input-number__wrapper {
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper,
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border-color: #475569;
   }
 
-  [data-theme="dark"] .ew-input-number__wrapper:hover,
-  .dark .ew-input-number__wrapper:hover {
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper:hover,
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper:hover {
     border-color: #64748b;
     box-shadow: 0 4px 8px rgba(56, 189, 248, 0.1);
   }
 
-  [data-theme="dark"] .ew-input-number__wrapper:focus-within,
-  .dark .ew-input-number__wrapper:focus-within {
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper:focus-within,
+  :host([data-ew-theme="dark"]) .ew-input-number__wrapper:focus-within {
     border-color: var(--ew-color-primary, #38bdf8);
     box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1), 0 4px 12px rgba(56, 189, 248, 0.15);
   }
 
-  [data-theme="dark"] .ew-input-number__inner,
-  .dark .ew-input-number__inner {
+  :host([data-ew-theme="dark"]) .ew-input-number__inner,
+  :host([data-ew-theme="dark"]) .ew-input-number__inner {
     color: #e2e8f0;
   }
 
-  [data-theme="dark"] .ew-input-number__inner::placeholder,
-  .dark .ew-input-number__inner::placeholder {
+  :host([data-ew-theme="dark"]) .ew-input-number__inner::placeholder,
+  :host([data-ew-theme="dark"]) .ew-input-number__inner::placeholder {
     color: #64748b;
   }
 
-  [data-theme="dark"] .ew-input-number__decrease,
-  [data-theme="dark"] .ew-input-number__increase,
-  .dark .ew-input-number__decrease,
-  .dark .ew-input-number__increase {
+  :host([data-ew-theme="dark"]) .ew-input-number__decrease,
+  :host([data-ew-theme="dark"]) .ew-input-number__increase,
+  :host([data-ew-theme="dark"]) .ew-input-number__decrease,
+  :host([data-ew-theme="dark"]) .ew-input-number__increase {
     color: #94a3b8;
     border-left-color: #475569;
   }
 
-  [data-theme="dark"] .ew-input-number__decrease:hover,
-  [data-theme="dark"] .ew-input-number__increase:hover,
-  .dark .ew-input-number__decrease:hover,
-  .dark .ew-input-number__increase:hover {
+  :host([data-ew-theme="dark"]) .ew-input-number__decrease:hover,
+  :host([data-ew-theme="dark"]) .ew-input-number__increase:hover,
+  :host([data-ew-theme="dark"]) .ew-input-number__decrease:hover,
+  :host([data-ew-theme="dark"]) .ew-input-number__increase:hover {
     color: var(--ew-color-primary, #38bdf8);
   }
 
-  [data-theme="dark"] .ew-input-number__clear,
-  .dark .ew-input-number__clear {
+  :host([data-ew-theme="dark"]) .ew-input-number__clear,
+  :host([data-ew-theme="dark"]) .ew-input-number__clear {
     color: #94a3b8;
   }
 
-  [data-theme="dark"] .ew-input-number__clear:hover,
-  .dark .ew-input-number__clear:hover {
+  :host([data-ew-theme="dark"]) .ew-input-number__clear:hover,
+  :host([data-ew-theme="dark"]) .ew-input-number__clear:hover {
     color: var(--ew-color-primary, #38bdf8);
   }
 `; 

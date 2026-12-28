@@ -60,31 +60,6 @@ export const containerStyles = `
     color: var(--ew-text-color, #303133);
   }
 
-  /* 暗色主题支持 */
-  @media (prefers-color-scheme: dark) {
-    .ew-header {
-      background-color: var(--ew-header-bg-color-dark, #1f2937);
-      border-bottom-color: var(--ew-border-color-dark, #374151);
-      color: var(--ew-text-color-dark, #f9fafb);
-    }
-
-    .ew-aside {
-      background-color: var(--ew-aside-bg-color-dark, #1f2937);
-      border-right-color: var(--ew-border-color-dark, #374151);
-    }
-
-    .ew-main {
-      background-color: var(--ew-main-bg-color-dark, #1f2937);
-      color: var(--ew-text-color-dark, #f9fafb);
-    }
-
-    .ew-footer {
-      background-color: var(--ew-footer-bg-color-dark, #1f2937);
-      border-top-color: var(--ew-border-color-dark, #374151);
-      color: var(--ew-text-color-dark, #f9fafb);
-    }
-  }
-
   /* 响应式设计 */
   @media (max-width: 768px) {
     .ew-container {

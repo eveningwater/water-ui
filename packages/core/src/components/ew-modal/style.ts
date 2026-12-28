@@ -389,84 +389,84 @@ export const modalStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-modal__overlay,
-  .dark .ew-modal__overlay {
+  :host([data-ew-theme="dark"]) .ew-modal__overlay,
+  :host([data-ew-theme="dark"]) .ew-modal__overlay {
     background: var(--ew-bg-color-overlay-dark, rgba(2, 6, 23, 0.8));
   }
 
-  [data-theme="dark"] .ew-modal__content,
-  .dark .ew-modal__content {
+  :host([data-ew-theme="dark"]) .ew-modal__content,
+  :host([data-ew-theme="dark"]) .ew-modal__content {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     box-shadow: 0 25px 50px -12px rgba(56, 189, 248, 0.25), 0 10px 20px -5px rgba(56, 189, 248, 0.1);
   }
 
-  [data-theme="dark"] .ew-modal__content::before,
-  .dark .ew-modal__content::before {
+  :host([data-ew-theme="dark"]) .ew-modal__content::before,
+  :host([data-ew-theme="dark"]) .ew-modal__content::before {
     background: linear-gradient(90deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
   }
 
-  [data-theme="dark"] .ew-modal__header,
-  .dark .ew-modal__header {
+  :host([data-ew-theme="dark"]) .ew-modal__header,
+  :host([data-ew-theme="dark"]) .ew-modal__header {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     border-bottom-color: #334155;
   }
 
-  [data-theme="dark"] .ew-modal__header::after,
-  .dark .ew-modal__header::after {
+  :host([data-ew-theme="dark"]) .ew-modal__header::after,
+  :host([data-ew-theme="dark"]) .ew-modal__header::after {
     background: linear-gradient(90deg, transparent, #334155, transparent);
   }
 
-  [data-theme="dark"] .ew-modal__title,
-  .dark .ew-modal__title {
+  :host([data-ew-theme="dark"]) .ew-modal__title,
+  :host([data-ew-theme="dark"]) .ew-modal__title {
     color: var(--ew-text-color-primary-dark, #f8fafc);
   }
 
-  [data-theme="dark"] .ew-modal__close,
-  .dark .ew-modal__close {
+  :host([data-ew-theme="dark"]) .ew-modal__close,
+  :host([data-ew-theme="dark"]) .ew-modal__close {
     color: #94a3b8;
   }
 
-  [data-theme="dark"] .ew-modal__close:hover,
-  .dark .ew-modal__close:hover {
+  :host([data-ew-theme="dark"]) .ew-modal__close:hover,
+  :host([data-ew-theme="dark"]) .ew-modal__close:hover {
     background: rgba(56, 189, 248, 0.1);
     color: var(--ew-color-primary, #38bdf8);
   }
 
-  [data-theme="dark"] .ew-modal__body,
-  .dark .ew-modal__body {
+  :host([data-ew-theme="dark"]) .ew-modal__body,
+  :host([data-ew-theme="dark"]) .ew-modal__body {
     color: var(--ew-text-color-dark, #e2e8f0);
   }
 
-  [data-theme="dark"] .ew-modal__body::-webkit-scrollbar-track,
-  .dark .ew-modal__body::-webkit-scrollbar-track {
+  :host([data-ew-theme="dark"]) .ew-modal__body::-webkit-scrollbar-track,
+  :host([data-ew-theme="dark"]) .ew-modal__body::-webkit-scrollbar-track {
     background: #334155;
   }
 
-  [data-theme="dark"] .ew-modal__body::-webkit-scrollbar-thumb,
-  .dark .ew-modal__body::-webkit-scrollbar-thumb {
+  :host([data-ew-theme="dark"]) .ew-modal__body::-webkit-scrollbar-thumb,
+  :host([data-ew-theme="dark"]) .ew-modal__body::-webkit-scrollbar-thumb {
     background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
   }
 
-  [data-theme="dark"] .ew-modal__footer,
-  .dark .ew-modal__footer {
+  :host([data-ew-theme="dark"]) .ew-modal__footer,
+  :host([data-ew-theme="dark"]) .ew-modal__footer {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     border-top-color: #334155;
   }
 
-  [data-theme="dark"] .ew-modal__footer::before,
-  .dark .ew-modal__footer::before {
+  :host([data-ew-theme="dark"]) .ew-modal__footer::before,
+  :host([data-ew-theme="dark"]) .ew-modal__footer::before {
     background: linear-gradient(90deg, transparent, #334155, transparent);
   }
 
-  [data-theme="dark"] .ew-modal__btn,
-  .dark .ew-modal__btn {
+  :host([data-ew-theme="dark"]) .ew-modal__btn,
+  :host([data-ew-theme="dark"]) .ew-modal__btn {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     border-color: #475569;
     color: #e2e8f0;
   }
 
-  [data-theme="dark"] .ew-modal__btn:hover,
-  .dark .ew-modal__btn:hover {
+  :host([data-ew-theme="dark"]) .ew-modal__btn:hover,
+  :host([data-ew-theme="dark"]) .ew-modal__btn:hover {
     border-color: #64748b;
     box-shadow: 0 4px 8px rgba(56, 189, 248, 0.1);
   }

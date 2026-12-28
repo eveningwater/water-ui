@@ -48,6 +48,7 @@
   --ew-bg-color-disabled: #f1f5f9;
   --ew-bg-color-hover: #f8fafc;
   --ew-bg-color-active: #e2e8f0;
+  --ew-fill-color-light: #f5f7fa;
   
   /* 文字色彩 - 清澈易读 */
   --ew-text-color: #334155;
@@ -143,6 +144,12 @@
   --ew-button-min-height: 36px;
   --ew-button-font-size: 14px;
   --ew-button-border-radius: 8px;
+  --ew-button-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  --ew-button-color: var(--ew-text-color);
+  --ew-button-border-color: var(--ew-border-color);
+  --ew-button-hover-border-color: var(--ew-color-primary-light);
+  --ew-button-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --ew-button-hover-shadow: 0 8px 16px rgba(14, 165, 233, 0.15), 0 4px 8px rgba(14, 165, 233, 0.1);
   
   --ew-input-padding-x: 12px;
   --ew-input-padding-y: 8px;

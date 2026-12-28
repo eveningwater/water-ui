@@ -263,43 +263,43 @@ export const radioStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-radio,
-  .dark .ew-radio {
+  :host([data-ew-theme="dark"]) .ew-radio,
+  :host([data-ew-theme="dark"]) .ew-radio {
     color: var(--ew-text-color-dark, #e2e8f0);
   }
 
-  [data-theme="dark"] .ew-radio__inner,
-  .dark .ew-radio__inner {
+  :host([data-ew-theme="dark"]) .ew-radio__inner,
+  :host([data-ew-theme="dark"]) .ew-radio__inner {
     border-color: var(--ew-border-color-dark, #334155);
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   }
 
-  [data-theme="dark"] .ew-radio__input:checked + .ew-radio__inner,
-  .dark .ew-radio__input:checked + .ew-radio__inner {
+  :host([data-ew-theme="dark"]) .ew-radio__input:checked + .ew-radio__inner,
+  :host([data-ew-theme="dark"]) .ew-radio__input:checked + .ew-radio__inner {
     border-color: var(--ew-color-primary, #38bdf8);
     background: linear-gradient(135deg, #1e293b 0%, #0c4a6e 100%);
   }
 
-  [data-theme="dark"] .ew-radio__input:checked + .ew-radio__inner::before,
-  .dark .ew-radio__input:checked + .ew-radio__inner::before {
+  :host([data-ew-theme="dark"]) .ew-radio__input:checked + .ew-radio__inner::before,
+  :host([data-ew-theme="dark"]) .ew-radio__input:checked + .ew-radio__inner::before {
     background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
   }
 
-  [data-theme="dark"] .ew-radio--button .ew-radio__label,
-  .dark .ew-radio--button .ew-radio__label {
+  :host([data-ew-theme="dark"]) .ew-radio--button .ew-radio__label,
+  :host([data-ew-theme="dark"]) .ew-radio--button .ew-radio__label {
     border-color: var(--ew-border-color-dark, #334155);
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     color: var(--ew-text-color-dark, #e2e8f0);
   }
 
-  [data-theme="dark"] .ew-radio--border,
-  .dark .ew-radio--border {
+  :host([data-ew-theme="dark"]) .ew-radio--border,
+  :host([data-ew-theme="dark"]) .ew-radio--border {
     border-color: var(--ew-border-color-dark, #334155);
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   }
 
-  [data-theme="dark"] .ew-radio--border:hover,
-  .dark .ew-radio--border:hover {
+  :host([data-ew-theme="dark"]) .ew-radio--border:hover,
+  :host([data-ew-theme="dark"]) .ew-radio--border:hover {
     border-color: var(--ew-color-primary, #38bdf8);
   }
 `; 

@@ -27,6 +27,15 @@ export default defineDocsConfig({
     versionBadge: false
   },
   vite: {
+    optimizeDeps: {
+      // press 运行时以源码形式发布且包含虚拟模块，预构建时 esbuild 无法解析这些虚拟模块
+      exclude: [
+        'ew-solid-press',
+        'ew-solid-press/runtime',
+        'ew-solid-press/runtime/search',
+        'ew-solid-press-theme-ew-solid-ui'
+      ]
+    },
     resolve: {
       alias: {
         '@water-ui/core': path.resolve(repoRoot, 'packages/core/src/index.ts'),
@@ -41,13 +50,12 @@ export default defineDocsConfig({
     }
   },
   themeConfig: {
-    darkTheme: 'dark',
+    darkTheme: 'ink',
     logo: '/logo.svg',
     nav: [
       { text: '首页', link: '/' },
       { text: '指南', link: '/guide/' },
-      { text: '组件', link: '/components/button' },
-      { text: 'GitHub', link: 'https://github.com/eveningwater/water-ui', target: '_blank' }
+      { text: '组件', link: '/components/button' }
     ],
     sidebar: {
       '/guide/': [

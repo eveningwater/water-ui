@@ -29,6 +29,22 @@
   color: var(--ew-text-color-regular, #606266);
 }
 
+.water-demo-input {
+  height: 36px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ew-text-color, #334155);
+  background: var(--ew-bg-color, #ffffff);
+  border: 2px solid var(--ew-border-color, #e2e8f0);
+  border-radius: 8px;
+  outline: none;
+}
+
+.water-demo-input:focus {
+  border-color: var(--ew-color-primary, #0ea5e9);
+}
+
 /* 布局示例辅助样式 */
 .water-demo-box {
   display: flex;
@@ -37,7 +53,7 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: 6px;
-  background: var(--ew-color-primary-light-9, #ecf5ff);
+  background: color-mix(in srgb, var(--ew-color-primary, #409eff) 12%, transparent);
   color: var(--ew-color-primary, #409eff);
   font-size: 13px;
 }
@@ -51,7 +67,7 @@
   min-height: 48px;
   box-sizing: border-box;
   padding: 12px;
-  background: var(--ew-fill-color-light, #f5f7fa);
+  background: var(--ew-bg-color-hover, #f5f7fa);
   color: var(--ew-text-color-regular, #606266);
   font-size: 13px;
   text-align: center;
@@ -73,7 +89,7 @@
   justify-content: center;
   height: 100%;
   min-height: 48px;
-  background: var(--ew-color-primary-light-9, #ecf5ff);
+  background: color-mix(in srgb, var(--ew-color-primary, #409eff) 12%, transparent);
   color: var(--ew-color-primary, #409eff);
   font-size: 13px;
 }
@@ -87,13 +103,13 @@
 
 .water-demo-container ew-aside .water-demo-header {
   min-height: 100%;
-  background: var(--ew-color-success-light-9, #f0f9eb);
+  background: color-mix(in srgb, var(--ew-color-success, #67c23a) 12%, transparent);
   color: var(--ew-color-success, #67c23a);
 }
 
 .water-demo-container ew-main .water-demo-header {
   min-height: 120px;
-  background: var(--ew-fill-color-light, #f5f7fa);
+  background: var(--ew-bg-color-hover, #f5f7fa);
   color: var(--ew-text-color-regular, #606266);
 }
 

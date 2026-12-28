@@ -51,6 +51,7 @@ export class EwCheckbox extends BaseComponent {
     });
 
     this.inputElement = input as HTMLInputElement;
+    this.inputElement.indeterminate = this.isIndeterminate;
 
     // 创建checkbox内部元素
     const checkboxInner = this.createElement('span', { class: 'ew-checkbox__inner' });

@@ -1,5 +1,5 @@
 /* Water UI - 暗色主题 */
-[data-theme="dark"], .dark {
+[data-theme="dark"], [data-theme="ink"], .dark {
   /* 流水暗色主题色彩系统 */
   --ew-color-primary: #38bdf8; /* 暗色下的清澈蓝色 */
   --ew-color-primary-light: #7dd3fc;
@@ -43,6 +43,7 @@
   --ew-bg-color-disabled: #1e293b;
   --ew-bg-color-hover: #1e293b;
   --ew-bg-color-active: #334155;
+  --ew-fill-color-light: #1e293b;
   
   /* 暗色文字 - 清澈对比 */
   --ew-text-color: #e2e8f0;
@@ -73,8 +74,25 @@
   --ew-ripple-color: rgba(56, 189, 248, 0.3);
   
   /* 组件特定变量 - 暗色适配 */
+  --ew-button-bg: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  --ew-button-color: #e2e8f0;
+  --ew-button-border-color: #475569;
+  --ew-button-hover-border-color: #64748b;
+  --ew-button-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  --ew-button-hover-shadow: 0 8px 16px rgba(56, 189, 248, 0.2), 0 4px 8px rgba(56, 189, 248, 0.1);
+
   --ew-table-header-bg: #1e293b;
   --ew-table-row-hover-bg: #334155;
+
+  --ew-container-bg-color: #0f172a;
+  --ew-container-border-color: #334155;
+  --ew-header-bg-color: #111c33;
+  --ew-header-border-color: #334155;
+  --ew-aside-bg-color: #111c33;
+  --ew-aside-border-color: #334155;
+  --ew-main-bg-color: #0f172a;
+  --ew-footer-bg-color: #111c33;
+  --ew-footer-border-color: #334155;
 }
 
 /* 暗色主题下的特殊样式调整 */

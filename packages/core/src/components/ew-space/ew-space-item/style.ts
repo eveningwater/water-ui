@@ -55,7 +55,7 @@ export const spaceItemStyles = `
   }
 
   /* 暗色主题 */
-  :host([data-theme="dark"]) .ew-space-item {
+  :host([data-ew-theme="dark"]) .ew-space-item {
     color: var(--ew-color-text-primary-dark, #e5e7eb);
   }
 `; 

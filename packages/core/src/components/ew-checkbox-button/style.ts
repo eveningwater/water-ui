@@ -186,22 +186,22 @@ export const checkboxButtonStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-checkbox-button__inner,
-  .dark .ew-checkbox-button__inner {
+  :host([data-ew-theme="dark"]) .ew-checkbox-button__inner,
+  :host([data-ew-theme="dark"]) .ew-checkbox-button__inner {
     border-color: var(--ew-border-color-dark, #334155);
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
     color: var(--ew-text-color-dark, #e2e8f0);
   }
 
-  [data-theme="dark"] .ew-checkbox-button__input:checked + .ew-checkbox-button__inner,
-  .dark .ew-checkbox-button__input:checked + .ew-checkbox-button__inner {
+  :host([data-ew-theme="dark"]) .ew-checkbox-button__input:checked + .ew-checkbox-button__inner,
+  :host([data-ew-theme="dark"]) .ew-checkbox-button__input:checked + .ew-checkbox-button__inner {
     background: linear-gradient(135deg, var(--ew-color-primary, #38bdf8) 0%, var(--ew-color-primary-light, #7dd3fc) 100%);
     border-color: var(--ew-color-primary, #38bdf8);
     color: var(--ew-color-white, #ffffff);
   }
 
-  [data-theme="dark"] .ew-checkbox-button--disabled .ew-checkbox-button__inner,
-  .dark .ew-checkbox-button--disabled .ew-checkbox-button__inner {
+  :host([data-ew-theme="dark"]) .ew-checkbox-button--disabled .ew-checkbox-button__inner,
+  :host([data-ew-theme="dark"]) .ew-checkbox-button--disabled .ew-checkbox-button__inner {
     background: var(--ew-bg-color-disabled-dark, #1f2937);
     border-color: var(--ew-border-color-disabled-dark, #374151);
     color: var(--ew-text-color-disabled-dark, #6b7280);

@@ -1,3 +1,48 @@
+const DARK_THEME_VALUES = ['dark', 'ink'];
+
+const themeElements = new Set<HTMLElement>();
+let themeObserver: MutationObserver | null = null;
+
+function isDarkTheme(): boolean {
+  if (typeof document === 'undefined' || !document.documentElement) return false;
+  const root = document.documentElement;
+  const theme = root.getAttribute('data-theme');
+  return (theme !== null && DARK_THEME_VALUES.includes(theme)) || root.classList.contains('dark');
+}
+
+function syncThemeAttribute(element: HTMLElement): void {
+  if (isDarkTheme()) {
+    if (element.getAttribute('data-ew-theme') !== 'dark') {
+      element.setAttribute('data-ew-theme', 'dark');
+    }
+  } else if (element.hasAttribute('data-ew-theme')) {
+    element.removeAttribute('data-ew-theme');
+  }
+}
+
+function ensureThemeObserver(): void {
+  if (themeObserver || typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+  themeObserver = new MutationObserver(() => {
+    themeElements.forEach((element) => {
+      if (!element.isConnected) {
+        themeElements.delete(element);
+        return;
+      }
+      syncThemeAttribute(element);
+    });
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'class']
+  });
+}
+
+function registerThemeElement(element: HTMLElement): void {
+  themeElements.add(element);
+  syncThemeAttribute(element);
+  ensureThemeObserver();
+}
+
 export abstract class BaseComponent extends HTMLElement {
   protected shadow: ShadowRoot;
 
@@ -45,6 +90,7 @@ export abstract class BaseComponent extends HTMLElement {
   protected abstract render(): void;
 
   connectedCallback(): void {
+    registerThemeElement(this);
     this.initProps();
     this.render();
   }

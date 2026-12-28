@@ -1,12 +1,14 @@
 import { WaterDemo } from '../src/WaterDemo'
 import { defineEntries, type WaterDocEntry } from '../src/doc'
 
+const buttonStarIcon = `<svg viewBox='0 0 24 24' fill='currentColor'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>`
+
 const buttonEntry: WaterDocEntry = {
   id: 'button',
   group: 'basic',
   name: { zh: 'Button 按钮' },
   desc: {
-    zh: '常用的操作按钮，支持多种主题色、朴素模式、圆角、圆形、禁用与加载状态。'
+    zh: '常用的操作按钮，支持多种主题色、朴素模式、圆角、圆形、图标、禁用、加载状态与原生表单类型。'
   },
   demos: [
     {
@@ -44,9 +46,45 @@ const buttonEntry: WaterDocEntry = {
 <ew-button type="primary" size="large">大按钮</ew-button>`
     },
     {
+      title: { zh: '朴素按钮' },
+      desc: { zh: '设置 plain 属性为按钮应用朴素样式，可搭配不同 type 使用。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-button type="primary" plain>主要按钮</ew-button>
+            <ew-button type="success" plain>成功按钮</ew-button>
+            <ew-button type="warning" plain>警告按钮</ew-button>
+            <ew-button type="danger" plain>危险按钮</ew-button>
+            <ew-button type="info" plain>信息按钮</ew-button>
+          `}
+        />
+      ),
+      code: `<ew-button type="primary" plain>主要按钮</ew-button>
+<ew-button type="success" plain>成功按钮</ew-button>
+<ew-button type="warning" plain>警告按钮</ew-button>
+<ew-button type="danger" plain>危险按钮</ew-button>
+<ew-button type="info" plain>信息按钮</ew-button>`
+    },
+    {
+      title: { zh: '图标按钮' },
+      desc: { zh: '通过 icon 属性传入 SVG 字符串，可搭配普通、朴素与圆形按钮使用。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-button type="primary" icon="${buttonStarIcon}">收藏</ew-button>
+            <ew-button type="primary" plain icon="${buttonStarIcon}">收藏</ew-button>
+            <ew-button type="success" circle icon="${buttonStarIcon}"></ew-button>
+          `}
+        />
+      ),
+      code: `<ew-button type="primary" icon="${buttonStarIcon}">收藏</ew-button>
+<ew-button type="primary" plain icon="${buttonStarIcon}">收藏</ew-button>
+<ew-button type="success" circle icon="${buttonStarIcon}"></ew-button>`
+    },
+    {
       title: { zh: '内联事件与文本按钮' },
       desc: {
-        zh: 'ew-button 支持 onclick、onmouseenter 等内联事件属性，事件代码在 window 上下文中执行。'
+        zh: 'ew-button 支持 onclick、onmouseenter、onmouseleave、onfocus、onblur 等内联事件属性，事件代码在 window 上下文中执行。'
       },
       demo: () => (
         <WaterDemo
@@ -59,6 +97,13 @@ const buttonEntry: WaterDocEntry = {
             <ew-button type="primary" text>文本按钮</ew-button>
             <ew-button type="primary" link>链接按钮</ew-button>
             <ew-button type="primary" circle>+</ew-button>
+            <ew-button
+              onmouseenter="document.getElementById('demo-button-event-log').textContent = '事件：mouseenter'"
+              onmouseleave="document.getElementById('demo-button-event-log').textContent = '事件：mouseleave'"
+              onfocus="document.getElementById('demo-button-event-log').textContent = '事件：focus'"
+              onblur="document.getElementById('demo-button-event-log').textContent = '事件：blur'"
+            >悬停或聚焦试试</ew-button>
+            <span class="water-demo__label" id="demo-button-event-log">事件：无</span>
           `}
         />
       ),
@@ -69,7 +114,77 @@ const buttonEntry: WaterDocEntry = {
 >点我试试</ew-button>
 <ew-button type="primary" text>文本按钮</ew-button>
 <ew-button type="primary" link>链接按钮</ew-button>
-<ew-button type="primary" circle>+</ew-button>`
+<ew-button type="primary" circle>+</ew-button>
+<ew-button
+  onmouseenter="log.textContent = 'mouseenter'"
+  onmouseleave="log.textContent = 'mouseleave'"
+  onfocus="log.textContent = 'focus'"
+  onblur="log.textContent = 'blur'"
+>悬停或聚焦试试</ew-button>`
+    },
+    {
+      title: { zh: '原生类型与自动聚焦' },
+      desc: {
+        zh: 'native-type 可设置原生按钮类型（button / submit / reset），autofocus 使按钮在插入文档后自动获得焦点。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <form id="demo-button-form" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <input class="water-demo-input" id="demo-button-input" placeholder="输入内容后提交" />
+              <ew-button type="primary" native-type="submit">提交</ew-button>
+              <ew-button native-type="reset">重置</ew-button>
+              <span class="water-demo__label" id="demo-button-form-log">状态：待提交</span>
+            </form>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <ew-button id="demo-button-autofocus-create" type="primary" plain>创建自动聚焦按钮</ew-button>
+              <div id="demo-button-autofocus-area" style="display: flex; gap: 12px; align-items: center;"></div>
+            </div>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-button-form') as HTMLFormElement
+            const log = root.querySelector('#demo-button-form-log')!
+            const createButton = root.querySelector('#demo-button-autofocus-create')!
+            const area = root.querySelector('#demo-button-autofocus-area')!
+            let focusTimer: number | undefined
+            const onSubmit = (event: Event) => {
+              event.preventDefault()
+              log.textContent = '状态：已提交'
+            }
+            const onReset = () => {
+              log.textContent = '状态：已重置'
+            }
+            const createAutofocus = () => {
+              area.innerHTML = `<ew-button autofocus>自动聚焦按钮</ew-button>`
+              const created = area.querySelector('ew-button')
+              window.clearTimeout(focusTimer)
+              focusTimer = window.setTimeout(() => {
+                log.textContent =
+                  created && document.activeElement === created
+                    ? '状态：自动聚焦成功'
+                    : '状态：已创建自动聚焦按钮'
+              }, 0)
+            }
+            form.addEventListener('submit', onSubmit)
+            form.addEventListener('reset', onReset)
+            createButton.addEventListener('click', createAutofocus)
+            return () => {
+              window.clearTimeout(focusTimer)
+              form.removeEventListener('submit', onSubmit)
+              form.removeEventListener('reset', onReset)
+              createButton.removeEventListener('click', createAutofocus)
+            }
+          }}
+        />
+      ),
+      code: `<form onsubmit="event.preventDefault(); log.textContent = '已提交'">
+  <input class="water-demo-input" placeholder="输入内容" />
+  <ew-button type="primary" native-type="submit">提交</ew-button>
+  <ew-button native-type="reset">重置</ew-button>
+</form>
+
+<ew-button autofocus>自动聚焦按钮</ew-button>`
     }
   ],
   props: [
@@ -92,7 +207,8 @@ const buttonEntry: WaterDocEntry = {
     { name: 'icon', type: 'string', desc: { zh: '按钮图标，传入 SVG 字符串' } },
     { name: 'onclick', type: 'string', desc: { zh: '内联点击事件代码（禁用或加载中时不执行）' } },
     { name: 'onmouseenter / onmouseleave / onfocus / onblur', type: 'string', desc: { zh: '其他内联事件代码' } }
-  ]
+  ],
+  slots: [{ name: 'default', desc: { zh: '按钮文本或图标内容' } }]
 }
 
 const iconEntry: WaterDocEntry = {

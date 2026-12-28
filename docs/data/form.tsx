@@ -564,6 +564,113 @@ const selectEntry: WaterDocEntry = {
 </ew-select>`
     },
     {
+      title: { zh: '搜索与远程搜索' },
+      desc: { zh: '设置 filterable 开启本地搜索；设置 remote 并通过 remoteMethod 实现远程搜索。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <ew-select
+                id="demo-select-filter"
+                placeholder="本地搜索城市"
+                filterable
+                clearable
+                style="width: 220px;"
+              >
+                <ew-select-option value="beijing" label="北京"></ew-select-option>
+                <ew-select-option value="shanghai" label="上海"></ew-select-option>
+                <ew-select-option value="guangzhou" label="广州"></ew-select-option>
+                <ew-select-option value="shenzhen" label="深圳"></ew-select-option>
+                <ew-select-option value="hangzhou" label="杭州"></ew-select-option>
+                <ew-select-option value="chengdu" label="成都"></ew-select-option>
+              </ew-select>
+              <ew-select
+                id="demo-select-remote"
+                placeholder="远程搜索城市"
+                filterable
+                remote
+                clearable
+                style="width: 220px;"
+              ></ew-select>
+            </div>
+            <span class="water-demo__label" id="demo-select-search-log">当前值：空</span>
+          `}
+          setup={(root) => {
+            const filterSelect = root.querySelector('#demo-select-filter')!
+            const remoteSelect = root.querySelector('#demo-select-remote') as HTMLElement & {
+              remoteMethod?: (query: string) => void
+              setRemoteLoading?: (loading: boolean) => void
+              setRemoteOptions?: (options: { value: string; label: string }[]) => void
+            }
+            const log = root.querySelector('#demo-select-search-log')!
+            const cities = [
+              { value: 'beijing', label: '北京' },
+              { value: 'shanghai', label: '上海' },
+              { value: 'guangzhou', label: '广州' },
+              { value: 'shenzhen', label: '深圳' },
+              { value: 'hangzhou', label: '杭州' },
+              { value: 'chengdu', label: '成都' }
+            ]
+            let timer: number | undefined
+            const updateLog = (event: Event) => {
+              const value = (event as CustomEvent).detail
+              log.textContent = `当前值：${Array.isArray(value) ? value.join('、') : value || '空'}`
+            }
+            filterSelect.addEventListener('change', updateLog)
+            remoteSelect.addEventListener('change', updateLog)
+            remoteSelect.remoteMethod = (query: string) => {
+              window.clearTimeout(timer)
+              remoteSelect.setRemoteLoading?.(true)
+              timer = window.setTimeout(() => {
+                const keyword = query.trim().toLowerCase()
+                remoteSelect.setRemoteOptions?.(
+                  keyword
+                    ? cities.filter(
+                        (city) =>
+                          city.label.toLowerCase().includes(keyword) ||
+                          city.value.includes(keyword)
+                      )
+                    : cities
+                )
+              }, 300)
+            }
+            return () => {
+              window.clearTimeout(timer)
+              filterSelect.removeEventListener('change', updateLog)
+              remoteSelect.removeEventListener('change', updateLog)
+            }
+          }}
+        />
+      ),
+      code: `<ew-select placeholder="本地搜索城市" filterable clearable>
+  <ew-select-option value="beijing" label="北京"></ew-select-option>
+  <ew-select-option value="shanghai" label="上海"></ew-select-option>
+  <ew-select-option value="guangzhou" label="广州"></ew-select-option>
+</ew-select>
+
+<ew-select placeholder="远程搜索城市" filterable remote clearable></ew-select>
+
+<script>
+  const remoteSelect = document.querySelectorAll('ew-select')[1]
+  const cities = [
+    { value: 'beijing', label: '北京' },
+    { value: 'shanghai', label: '上海' },
+    { value: 'guangzhou', label: '广州' }
+  ]
+  remoteSelect.remoteMethod = (query) => {
+    remoteSelect.setRemoteLoading(true)
+    setTimeout(() => {
+      const keyword = query.trim().toLowerCase()
+      remoteSelect.setRemoteOptions(
+        keyword
+          ? cities.filter((city) => city.label.includes(keyword) || city.value.includes(keyword))
+          : cities
+      )
+    }, 300)
+  }
+</script>`
+    },
+    {
       title: { zh: '分组选项' },
       desc: { zh: '使用 ew-select-option-group 对选项进行分组展示。' },
       demo: () => (
@@ -612,6 +719,8 @@ const selectEntry: WaterDocEntry = {
     { name: 'max-collapse-tags', type: 'number', default: '1', desc: { zh: '折叠标签时最多展示的标签数' } },
     { name: 'allow-create', type: 'boolean', default: 'false', desc: { zh: '是否允许创建新选项' } },
     { name: 'remote', type: 'boolean', default: 'false', desc: { zh: '是否为远程搜索模式' } },
+    { name: 'remote-method', type: '(query: string) => void', desc: { zh: '远程搜索方法，通过 JS 属性 remoteMethod 设置，配合 remote 使用' } },
+    { name: 'reserve-keyword', type: 'boolean', default: 'true', desc: { zh: '多选且可搜索时，选择选项后是否保留当前关键字' } },
     { name: 'default-first-option', type: 'boolean', default: 'false', desc: { zh: '是否默认选中第一个匹配项' } },
     { name: 'teleported', type: 'boolean', default: 'false', desc: { zh: '下拉面板是否挂载到 body' } },
     { name: 'placement', type: "'top' | 'bottom'", default: "'bottom'", desc: { zh: '下拉面板弹出位置' } },

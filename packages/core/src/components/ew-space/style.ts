@@ -84,7 +84,7 @@ export const spaceStyles = `
   }
 
   /* 暗色主题 */
-  :host([data-theme="dark"]) .ew-space {
+  :host([data-ew-theme="dark"]) .ew-space {
     color: var(--ew-color-text-primary-dark, #e5e7eb);
   }
 `; 

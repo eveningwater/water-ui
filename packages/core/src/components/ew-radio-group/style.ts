@@ -118,19 +118,19 @@ export const radioGroupStyles = `
   }
 
   /* 暗色主题 */
-  [data-theme="dark"] .ew-radio-group,
-  .dark .ew-radio-group {
+  :host([data-ew-theme="dark"]) .ew-radio-group,
+  :host([data-ew-theme="dark"]) .ew-radio-group {
     color: var(--ew-text-color-dark, #e2e8f0);
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(125, 211, 252, 0.05) 100%);
   }
 
-  [data-theme="dark"] .ew-radio-group::before,
-  .dark .ew-radio-group::before {
+  :host([data-ew-theme="dark"]) .ew-radio-group::before,
+  :host([data-ew-theme="dark"]) .ew-radio-group::before {
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(125, 211, 252, 0.1) 100%);
   }
 
-  [data-theme="dark"] .ew-radio-group::after,
-  .dark .ew-radio-group::after {
+  :host([data-ew-theme="dark"]) .ew-radio-group::after,
+  :host([data-ew-theme="dark"]) .ew-radio-group::after {
     background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
   }
 `; 
