@@ -347,4 +347,272 @@ const modalEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '弹窗内容' } }]
 }
 
-export default defineEntries([modalEntry])
+const tooltipEntry: WaterDocEntry = {
+  id: 'tooltip',
+  group: 'feedback',
+  name: { zh: 'Tooltip 文字提示' },
+  desc: {
+    zh: '用于在鼠标悬停、点击或聚焦时展示简短的提示信息，支持 12 个方向、暗色/浅色效果与自定义内容。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: '通过 content 设置提示文字，默认插槽为触发元素；也可以使用 content 插槽自定义提示内容，并监听 show / hide 事件。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tooltip id="demo-tooltip-basic" content="这是一段提示文字">
+              <ew-button>悬停查看提示</ew-button>
+            </ew-tooltip>
+            <ew-tooltip content="支持 content 插槽自定义内容">
+              <ew-button plain>自定义内容</ew-button>
+              <span slot="content">支持 <strong>富文本</strong> 内容</span>
+            </ew-tooltip>
+            <span class="water-demo__label" id="demo-tooltip-log">等待显示...</span>
+          `}
+          setup={(root) => {
+            const tooltip = root.querySelector('#demo-tooltip-basic')!
+            const log = root.querySelector('#demo-tooltip-log')!
+            const onShow = (event: Event) => {
+              const detail = (event as CustomEvent).detail
+              log.textContent = `显示：placement = ${detail.placement}`
+            }
+            const onHide = () => {
+              log.textContent = '隐藏'
+            }
+            tooltip.addEventListener('show', onShow)
+            tooltip.addEventListener('hide', onHide)
+            return () => {
+              tooltip.removeEventListener('show', onShow)
+              tooltip.removeEventListener('hide', onHide)
+            }
+          }}
+        />
+      ),
+      code: `<ew-tooltip content="这是一段提示文字">
+  <ew-button>悬停查看提示</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="默认内容">
+  <ew-button>自定义内容</ew-button>
+  <span slot="content">支持 <strong>富文本</strong> 内容</span>
+</ew-tooltip>
+
+<script>
+  const tooltip = document.querySelector('ew-tooltip')
+  tooltip.addEventListener('show', (event) => {
+    console.log('placement：', event.detail.placement)
+  })
+  tooltip.addEventListener('hide', () => console.log('隐藏'))
+</script>`
+    },
+    {
+      title: { zh: '不同位置' },
+      desc: {
+        zh: 'placement 支持 top / bottom / left / right 及其 -start / -end 变体，空间不足时会自动翻转到另一侧。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--block"
+          html={`
+            <div class="water-demo-row" style="flex-wrap: wrap; gap: 8px;">
+              ${[
+                'top-start',
+                'top',
+                'top-end',
+                'left-start',
+                'left',
+                'left-end',
+                'right-start',
+                'right',
+                'right-end',
+                'bottom-start',
+                'bottom',
+                'bottom-end'
+              ]
+                .map(
+                  (placement) => `
+                <ew-tooltip content="${placement}" placement="${placement}">
+                  <ew-button size="small" plain>${placement}</ew-button>
+                </ew-tooltip>`
+                )
+                .join('')}
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-tooltip content="顶部" placement="top">
+  <ew-button>top</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="右侧起点" placement="right-start">
+  <ew-button>right-start</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="底部终点" placement="bottom-end">
+  <ew-button>bottom-end</ew-button>
+</ew-tooltip>`
+    },
+    {
+      title: { zh: '暗色与浅色效果' },
+      desc: {
+        zh: 'effect 支持 dark 与 light，配合 max-width 控制长文本换行宽度。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tooltip content="暗色效果下的一段较长的提示文字，超出最大宽度会自动换行。" placement="top">
+              <ew-button>暗色效果</ew-button>
+            </ew-tooltip>
+            <ew-tooltip
+              effect="light"
+              max-width="220"
+              content="浅色效果下的一段较长的提示文字，超出最大宽度会自动换行。"
+              placement="bottom"
+            >
+              <ew-button plain>浅色效果</ew-button>
+            </ew-tooltip>
+          `}
+        />
+      ),
+      code: `<ew-tooltip content="暗色效果的提示文字" placement="top">
+  <ew-button>暗色效果</ew-button>
+</ew-tooltip>
+
+<ew-tooltip effect="light" max-width="220" content="浅色效果的提示文字">
+  <ew-button>浅色效果</ew-button>
+</ew-tooltip>`
+    },
+    {
+      title: { zh: '触发方式' },
+      desc: {
+        zh: 'trigger 支持 hover / click / focus / manual，manual 模式下通过 show() / hide() 方法控制。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row" style="flex-wrap: wrap;">
+              <ew-tooltip content="鼠标悬停触发" placement="top">
+                <ew-button>hover</ew-button>
+              </ew-tooltip>
+              <ew-tooltip content="点击触发，再次点击或点击外部关闭" trigger="click" placement="top">
+                <ew-button>click</ew-button>
+              </ew-tooltip>
+              <ew-tooltip content="聚焦触发" trigger="focus" placement="top">
+                <ew-input placeholder="聚焦查看提示" style="width: 160px;"></ew-input>
+              </ew-tooltip>
+              <ew-tooltip id="demo-tooltip-manual" content="由方法控制显示" trigger="manual" placement="top">
+                <ew-button>manual</ew-button>
+              </ew-tooltip>
+              <ew-button
+                size="small"
+                onclick="document.getElementById('demo-tooltip-manual').show()"
+              >show()</ew-button>
+              <ew-button
+                size="small"
+                onclick="document.getElementById('demo-tooltip-manual').hide()"
+              >hide()</ew-button>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-tooltip content="点击触发" trigger="click">
+  <ew-button>click</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="聚焦触发" trigger="focus">
+  <ew-input placeholder="聚焦查看提示"></ew-input>
+</ew-tooltip>
+
+<ew-tooltip id="manual-tooltip" content="由方法控制" trigger="manual">
+  <ew-button>manual</ew-button>
+</ew-tooltip>
+
+<script>
+  document.querySelector('#manual-tooltip').show()
+  document.querySelector('#manual-tooltip').hide()
+</script>`
+    },
+    {
+      title: { zh: '延迟、偏移与禁用' },
+      desc: {
+        zh: 'show-after / hide-after 控制显示与隐藏延迟，offset 调整与触发元素的距离，disabled 禁用提示。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tooltip
+              content="延迟 300ms 显示，500ms 后隐藏"
+              show-after="300"
+              hide-after="500"
+              placement="top"
+            >
+              <ew-button>延迟显示</ew-button>
+            </ew-tooltip>
+            <ew-tooltip content="与触发元素相距 16px" offset="16" placement="top">
+              <ew-button plain>offset 16</ew-button>
+            </ew-tooltip>
+            <ew-tooltip content="不会显示的提示" disabled>
+              <ew-button disabled>禁用提示</ew-button>
+            </ew-tooltip>
+          `}
+        />
+      ),
+      code: `<ew-tooltip content="延迟显示" show-after="300" hide-after="500">
+  <ew-button>延迟显示</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="与触发元素相距 16px" offset="16">
+  <ew-button>offset 16</ew-button>
+</ew-tooltip>
+
+<ew-tooltip content="不会显示" disabled>
+  <ew-button disabled>禁用提示</ew-button>
+</ew-tooltip>`
+    }
+  ],
+  props: [
+    { name: 'content', type: 'string', default: "''", desc: { zh: '提示内容，content 插槽优先' } },
+    {
+      name: 'placement',
+      type: 'top | top-start | top-end | bottom | bottom-start | bottom-end | left | left-start | left-end | right | right-start | right-end',
+      default: "'bottom'",
+      desc: { zh: '提示出现的位置，空间不足时自动翻转' }
+    },
+    { name: 'effect', type: "'dark' | 'light'", default: "'dark'", desc: { zh: '提示的明暗效果' } },
+    {
+      name: 'trigger',
+      type: "'hover' | 'click' | 'focus' | 'manual'",
+      default: "'hover'",
+      desc: { zh: '触发显示的方式' }
+    },
+    { name: 'offset', type: 'number', default: '8', desc: { zh: '提示与触发元素的间距（px）' } },
+    { name: 'show-after', type: 'number', default: '0', desc: { zh: '显示延迟（ms）' } },
+    { name: 'hide-after', type: 'number', default: '200', desc: { zh: '隐藏延迟（ms）' } },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用提示' } },
+    { name: 'max-width', type: 'string | number', default: '320px', desc: { zh: '提示内容最大宽度，数字按 px 处理' } },
+    { name: 'visible', type: 'boolean', default: 'false', desc: { zh: '是否显示提示，可配合 update:visible 双向绑定' } }
+  ],
+  events: [
+    { name: 'show', detail: '{ placement }', desc: { zh: '提示显示时触发' } },
+    { name: 'hide', detail: '{ placement }', desc: { zh: '提示隐藏时触发' } },
+    { name: 'update:visible', detail: 'boolean', desc: { zh: '显示状态变化时派发，用于双向绑定' } }
+  ],
+  methods: [
+    { name: 'show()', desc: { zh: '显示提示' } },
+    { name: 'hide()', desc: { zh: '隐藏提示' } },
+    { name: 'update()', desc: { zh: '重新计算提示位置' } }
+  ],
+  slots: [
+    { name: 'default', desc: { zh: '触发提示的元素' } },
+    { name: 'content', desc: { zh: '自定义提示内容，优先级高于 content 属性' } }
+  ]
+}
+
+export default defineEntries([modalEntry, tooltipEntry])

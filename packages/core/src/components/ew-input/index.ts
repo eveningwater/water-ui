@@ -123,6 +123,8 @@ export class EwInput extends BaseComponent {
   }
 
   private handleInput(event: Event): void {
+    // 阻止原生 input 事件穿透 Shadow DOM，避免覆盖携带 detail 的自定义事件
+    event.stopPropagation();
     const target = event.target as HTMLInputElement;
     this.inputProps.value = target.value;
     this.dispatchCustomEvent('input', target.value);
@@ -132,6 +134,7 @@ export class EwInput extends BaseComponent {
   }
 
   private handleNativeChange(event: Event): void {
+    event.stopPropagation();
     const target = event.target as HTMLInputElement;
     this.inputProps.value = target.value;
     this.dispatchCustomEvent('change', target.value);
@@ -144,14 +147,17 @@ export class EwInput extends BaseComponent {
   }
 
   private handleFocus(event: Event): void {
+    event.stopPropagation();
     this.dispatchCustomEvent('focus', event);
   }
 
   private handleBlur(event: Event): void {
+    event.stopPropagation();
     this.dispatchCustomEvent('blur', event);
   }
 
   private handleKeydown(event: KeyboardEvent): void {
+    event.stopPropagation();
     this.dispatchCustomEvent('keydown', event);
   }
 

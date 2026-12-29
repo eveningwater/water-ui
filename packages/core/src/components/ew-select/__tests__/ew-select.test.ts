@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { EwSelect } from '../index';
 
 describe('EwSelect', () => {
@@ -13,6 +13,7 @@ describe('EwSelect', () => {
     if (select && select.parentNode) {
       select.parentNode.removeChild(select);
     }
+    vi.restoreAllMocks();
   });
 
   it('应该正确渲染选择器', async () => {
@@ -243,5 +244,261 @@ describe('EwSelect', () => {
     const tags = select.shadowRoot?.querySelectorAll('.ew-select__tag');
     // 应该只显示一个标签，其他被折叠
     expect(tags?.length).toBeLessThanOrEqual(2); // 1个标签 + 1个折叠提示
+  });
+
+  describe('下拉面板定位', () => {
+    const tick = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const createRect = (rect: Partial<DOMRect>): DOMRect =>
+      ({
+        x: 0,
+        y: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        toJSON: () => ({}),
+        ...rect
+      }) as DOMRect;
+
+    const mount = async (attributes: Record<string, string> = {}) => {
+      if (select.parentNode) select.parentNode.removeChild(select);
+      select = document.createElement('ew-select') as EwSelect;
+      Object.entries(attributes).forEach(([name, value]) => select.setAttribute(name, value));
+      select.setOptions([
+        { value: 'a', label: '选项A' },
+        { value: 'b', label: '选项B' }
+      ]);
+      document.body.appendChild(select);
+      await tick();
+    };
+
+    /** 固定选择器与下拉面板的尺寸，便于断言定位结果 */
+    const setupGeometry = (
+      wrapperRect: Partial<DOMRect>,
+      popperRect: Partial<DOMRect> = { width: 200, height: 120 }
+    ) => {
+      const wrapper = select.shadowRoot?.querySelector('.ew-select__wrapper') as HTMLElement;
+      const dropdown = select.shadowRoot?.querySelector('.ew-select__dropdown') as HTMLElement;
+      const wrapperSpy = vi
+        .spyOn(wrapper, 'getBoundingClientRect')
+        .mockReturnValue(createRect(wrapperRect));
+      const dropdownSpy = vi
+        .spyOn(dropdown, 'getBoundingClientRect')
+        .mockReturnValue(createRect(popperRect));
+
+      return { wrapper, dropdown, wrapperSpy, dropdownSpy };
+    };
+
+    it('打开后应该贴合在选择器下方并与选择器同宽', async () => {
+      await mount();
+      const { wrapper, dropdown } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+
+      expect(dropdown.classList.contains('ew-select__dropdown--visible')).toBe(true);
+      expect(dropdown.getAttribute('data-placement')).toBe('bottom');
+      expect(dropdown.style.width).toBe('200px');
+      expect(dropdown.style.top).toBe('140px');
+      expect(dropdown.style.left).toBe('50px');
+    });
+
+    it('应该支持 placement 指定弹出方向', async () => {
+      await mount({ placement: 'top' });
+      const { wrapper, dropdown } = setupGeometry({
+        top: 400,
+        left: 50,
+        right: 250,
+        bottom: 436,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+
+      expect(dropdown.getAttribute('data-placement')).toBe('top');
+      expect(dropdown.style.top).toBe('276px');
+    });
+
+    it('下方空间不足时应该自动翻转到上方', async () => {
+      await mount();
+      const { wrapper, dropdown } = setupGeometry({
+        top: 700,
+        left: 50,
+        right: 250,
+        bottom: 736,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+
+      expect(dropdown.getAttribute('data-placement')).toBe('top');
+      expect(dropdown.style.top).toBe('576px');
+    });
+
+    it('内容高度变化后应该重新定位', async () => {
+      await mount({ placement: 'top' });
+      const { wrapper, dropdown, dropdownSpy } = setupGeometry({
+        top: 400,
+        left: 50,
+        right: 250,
+        bottom: 436,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+      expect(dropdown.style.top).toBe('276px');
+
+      dropdownSpy.mockReturnValue(createRect({ width: 200, height: 60 }));
+      select.setRemoteOptions([{ value: 'c', label: '选项C' }]);
+
+      expect(dropdown.style.top).toBe('336px');
+    });
+
+    it('窗口尺寸变化时应该重新定位', async () => {
+      await mount();
+      const { wrapper, dropdown, wrapperSpy } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+      expect(dropdown.style.top).toBe('140px');
+
+      wrapperSpy.mockReturnValue(
+        createRect({ top: 200, left: 50, right: 250, bottom: 236, width: 200, height: 36 })
+      );
+      window.dispatchEvent(new Event('resize'));
+
+      expect(dropdown.style.top).toBe('240px');
+    });
+
+    it('页面滚动时应该重新定位', async () => {
+      await mount();
+      const { wrapper, dropdown, wrapperSpy } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+
+      wrapperSpy.mockReturnValue(
+        createRect({ top: 60, left: 50, right: 250, bottom: 96, width: 200, height: 36 })
+      );
+      window.dispatchEvent(new Event('scroll'));
+
+      expect(dropdown.style.top).toBe('100px');
+    });
+
+    it('关闭后窗口变化不应该再更新位置', async () => {
+      await mount();
+      const { wrapper, dropdown, wrapperSpy } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+      wrapper.click();
+      await tick();
+
+      wrapperSpy.mockReturnValue(
+        createRect({ top: 200, left: 50, right: 250, bottom: 236, width: 200, height: 36 })
+      );
+      window.dispatchEvent(new Event('resize'));
+
+      expect(dropdown.style.top).toBe('140px');
+    });
+
+    it('重新渲染后应该保持展开状态', async () => {
+      await mount();
+      const { wrapper } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+
+      select.setOptions([
+        { value: 'c', label: '选项C' },
+        { value: 'd', label: '选项D' }
+      ]);
+      await tick();
+
+      const nextDropdown = select.shadowRoot?.querySelector('.ew-select__dropdown') as HTMLElement;
+      expect(nextDropdown.classList.contains('ew-select__dropdown--visible')).toBe(true);
+      expect(nextDropdown.getAttribute('data-placement')).toBeTruthy();
+    });
+
+    it('移除后窗口变化不应该报错', async () => {
+      await mount();
+      const { wrapper } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+      wrapper.click();
+      await tick();
+
+      select.remove();
+
+      expect(() => window.dispatchEvent(new Event('resize'))).not.toThrow();
+    });
+
+    it('全局事件监听不应该随渲染重复绑定', async () => {
+      await mount();
+      const { wrapper } = setupGeometry({
+        top: 100,
+        left: 50,
+        right: 250,
+        bottom: 136,
+        width: 200,
+        height: 36
+      });
+
+      const addSpy = vi.spyOn(document, 'addEventListener');
+      select.setOptions([{ value: 'c', label: '选项C' }]);
+      wrapper.click();
+      await tick();
+
+      expect(addSpy.mock.calls.filter(([type]) => type === 'click').length).toBe(0);
+    });
   });
 }); 

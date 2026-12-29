@@ -56,6 +56,116 @@ test.describe('Select 交互', () => {
 
     await expect(select.locator('.ew-select__dropdown')).not.toHaveClass(/ew-select__dropdown--visible/)
   })
+
+  test('下拉面板应该与选择器同宽并贴合在下方', async ({ page }) => {
+    await page.goto('/index.html?fixture=select&theme=light')
+    await waitForFixture(page)
+
+    const select = page.locator('#fixture-select-basic')
+    await select.locator('.ew-select__wrapper').click()
+
+    const dropdown = select.locator('.ew-select__dropdown')
+    await expect(dropdown).toHaveClass(/ew-select__dropdown--visible/)
+    await expect(dropdown).toHaveAttribute('data-placement', 'bottom')
+    // 等待滑入动画结束再测量
+    await page.waitForTimeout(260)
+
+    const triggerBox = (await select.locator('.ew-select__wrapper').boundingBox())!
+    const dropdownBox = (await dropdown.boundingBox())!
+
+    expect(Math.abs(dropdownBox.width - triggerBox.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(dropdownBox.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1)
+  })
+})
+
+test.describe('Input 交互', () => {
+  test('输入内容时宿主应该只收到携带 detail 的自定义 input 事件', async ({ page }) => {
+    await page.goto('/index.html?fixture=input&theme=light')
+    await waitForFixture(page)
+
+    const input = page.locator('#fixture-input-basic')
+    await input.evaluate((element) => {
+      const details: unknown[] = []
+      ;(element as any).__details = details
+      element.addEventListener('input', (event) => details.push((event as CustomEvent).detail))
+    })
+
+    await input.locator('.ew-input__inner').fill('111111')
+
+    const details = await input.evaluate((element) => (element as any).__details as unknown[])
+    expect(details.length).toBeGreaterThan(0)
+    expect(details[details.length - 1]).toBe('111111')
+    // 原生事件 detail 为 undefined，不应混入监听结果
+    expect(details.every((detail) => typeof detail === 'string')).toBe(true)
+
+    await input.locator('.ew-input__clear').click()
+    const afterClear = await input.evaluate((element) => (element as any).__details as unknown[])
+    expect(afterClear[afterClear.length - 1]).toBe('')
+  })
+})
+
+test.describe('Tooltip 交互', () => {
+  test('悬停应该显示提示，移出后隐藏', async ({ page }) => {
+    await page.goto('/index.html?fixture=tooltip&theme=light')
+    await waitForFixture(page)
+
+    const tooltip = page.locator('#fixture-tooltip-basic')
+    const popper = tooltip.locator('.ew-tooltip__popper')
+    await expect(popper).not.toHaveClass(/is-visible/)
+
+    await tooltip.hover()
+    await expect(popper).toHaveClass(/is-visible/)
+    await expect(popper).toHaveAttribute('aria-hidden', 'false')
+    await expect(tooltip).toHaveAttribute('aria-describedby', /ew-tooltip-\d+/)
+
+    await page.mouse.move(860, 560)
+    await expect(popper).not.toHaveClass(/is-visible/)
+  })
+
+  test('点击触发应该切换提示，点击外部关闭', async ({ page }) => {
+    await page.goto('/index.html?fixture=tooltip&theme=light')
+    await waitForFixture(page)
+
+    const tooltip = page.locator('#fixture-tooltip-click')
+    const popper = tooltip.locator('.ew-tooltip__popper')
+
+    await tooltip.click()
+    await expect(popper).toHaveClass(/is-visible/)
+
+    await page.mouse.click(860, 560)
+    await expect(popper).not.toHaveClass(/is-visible/)
+  })
+
+  test('聚焦输入框应该显示提示，失焦后隐藏', async ({ page }) => {
+    await page.goto('/index.html?fixture=tooltip&theme=light')
+    await waitForFixture(page)
+
+    const tooltip = page.locator('#fixture-tooltip-focus')
+    const popper = tooltip.locator('.ew-tooltip__popper')
+
+    await tooltip.locator('.ew-input__inner').click()
+    await expect(popper).toHaveClass(/is-visible/)
+
+    await page.mouse.click(860, 560)
+    await expect(popper).not.toHaveClass(/is-visible/)
+  })
+
+  test('默认显示的提示应该位于触发元素上方且不超出视口', async ({ page }) => {
+    await page.goto('/index.html?fixture=tooltip&theme=light')
+    await waitForFixture(page)
+
+    const tooltip = page.locator('#fixture-tooltip-visible')
+    const popper = tooltip.locator('.ew-tooltip__popper')
+    await expect(popper).toHaveClass(/is-visible/)
+
+    const triggerBox = (await tooltip.boundingBox())!
+    const popperBox = (await popper.boundingBox())!
+    const viewport = page.viewportSize()!
+
+    expect(popperBox.y + popperBox.height).toBeLessThanOrEqual(triggerBox.y + 1)
+    expect(popperBox.x).toBeGreaterThanOrEqual(0)
+    expect(popperBox.x + popperBox.width).toBeLessThanOrEqual(viewport.width)
+  })
 })
 
 test.describe('Modal 交互', () => {

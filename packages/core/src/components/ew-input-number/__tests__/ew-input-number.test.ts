@@ -567,6 +567,27 @@ describe('EwInputNumber', () => {
       expect((onInput.mock.calls[0][0] as CustomEvent).detail).toBe(2);
     });
 
+    it('原生 input / focus 事件不应穿透 Shadow DOM 造成重复触发', async () => {
+      inputNumber.setAttribute('debounce', '0');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      const onInput = vi.fn();
+      const onFocus = vi.fn();
+      inputNumber.addEventListener('input', onInput);
+      inputNumber.addEventListener('focus', onFocus);
+
+      const inner = getInner();
+      inner.value = '3';
+      inner.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      inner.dispatchEvent(new FocusEvent('focus', { bubbles: true, composed: true }));
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(onInput).toHaveBeenCalledTimes(1);
+      expect((onInput.mock.calls[0][0] as CustomEvent).detail).toBe(3);
+      expect(onFocus).toHaveBeenCalledTimes(1);
+    });
+
     it('输入过程中不应触发 change，失焦时才提交 change', async () => {
       inputNumber.setAttribute('debounce', '0');
       await new Promise((resolve) => setTimeout(resolve, 10));

@@ -16,6 +16,8 @@
     "dist"
   ],
   "scripts": {
+    "gen:index": "vite-node scripts/generate-entry.ts",
+    "gen:index:check": "vite-node scripts/generate-entry.ts --check",
     "build": "vite build && tsc --declaration --emitDeclarationOnly --outDir dist",
     "dev": "vite build --watch",
     "test": "vitest",

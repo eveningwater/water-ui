@@ -31,6 +31,7 @@ import './components/ew-splitter/ew-splitter-pane';
 import './components/ew-select';
 import './components/ew-select/ew-select-option';
 import './components/ew-select/ew-select-option-group';
+import './components/ew-tooltip';
 
 // 模拟浏览器环境
 beforeAll(() => {

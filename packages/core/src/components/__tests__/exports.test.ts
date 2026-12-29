@@ -28,7 +28,8 @@ import {
   EwSpace,
   EwSpaceItem,
   EwSplitter,
-  EwSplitterPane
+  EwSplitterPane,
+  EwTooltip
 } from '../index';
 
 describe('组件导出测试', () => {
@@ -121,6 +122,11 @@ describe('组件导出测试', () => {
     it('应该正确导出 EwSplitterPane', () => {
       expect(EwSplitterPane).toBeDefined();
       expect(typeof EwSplitterPane).toBe('function');
+    });
+
+    it('应该正确导出 EwTooltip', () => {
+      expect(EwTooltip).toBeDefined();
+      expect(typeof EwTooltip).toBe('function');
     });
   });
 
@@ -236,6 +242,10 @@ describe('组件导出测试', () => {
 
     it('应该正确注册 EwSplitterPane 组件', () => {
       expect(customElements.get('ew-splitter-pane')).toBe(EwSplitterPane);
+    });
+
+    it('应该正确注册 EwTooltip 组件', () => {
+      expect(customElements.get('ew-tooltip')).toBe(EwTooltip);
     });
   });
 

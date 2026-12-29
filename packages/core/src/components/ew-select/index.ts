@@ -1,6 +1,7 @@
 import { BaseComponent } from "../../utils/base-component";
 import { ArrowIcon, ClearIcon, LoadingIcon } from "@water-ui/icons";
 import { SelectProps } from "../../types";
+import { applyPosition, computePosition } from "../../utils/position";
 import { selectStyles } from "./style";
 import "../ew-checkbox";
 
@@ -280,8 +281,11 @@ export class EwSelect extends BaseComponent {
     // 添加容器元素
     this.shadow.appendChild(selectContainer);
 
-    // 添加全局点击事件监听器
-    this.addGlobalEventListeners();
+    // 重新渲染后保持展开状态，并重新计算下拉位置
+    if (this.isOpen) {
+      this.dropdownElement?.classList.add("ew-select__dropdown--visible");
+      this.updateDropdownPosition();
+    }
   }
 
   private getSelectClasses(): string {
@@ -426,6 +430,11 @@ export class EwSelect extends BaseComponent {
       });
       footer.textContent = `已选择 ${this.selectedValues.length} 项`;
       this.dropdownElement.appendChild(footer);
+    }
+
+    // 内容变化会影响下拉高度，需要重新计算位置
+    if (this.isOpen) {
+      this.updateDropdownPosition();
     }
   }
 
@@ -894,6 +903,28 @@ export class EwSelect extends BaseComponent {
     }
   }
 
+  /** 计算下拉面板位置，宽度与触发元素一致 */
+  private updateDropdownPosition(): void {
+    if (!this.isOpen || !this.dropdownElement || !this.wrapperElement) return;
+
+    const triggerRect = this.wrapperElement.getBoundingClientRect();
+
+    this.dropdownElement.style.width = `${Math.round(triggerRect.width)}px`;
+
+    const popperRect = this.dropdownElement.getBoundingClientRect();
+    const result = computePosition({
+      anchor: triggerRect,
+      popper: {
+        width: popperRect.width || triggerRect.width,
+        height: popperRect.height
+      },
+      placement: this.selectProps.placement || "bottom",
+      offset: 4
+    });
+
+    applyPosition(this.dropdownElement, result);
+  }
+
   private openDropdown(): void {
     if (this.selectProps.disabled) return;
     this.isOpen = true;
@@ -1206,15 +1237,30 @@ export class EwSelect extends BaseComponent {
     this.filterOptions();
   }
 
-  private addGlobalEventListeners(): void {
-    // 点击外部关闭下拉菜单
-    document.addEventListener("click", this.handleGlobalClick.bind(this));
+  private handleViewportChange = (): void => {
+    if (this.isOpen) {
+      this.updateDropdownPosition();
+    }
+  };
 
-    // ESC 键关闭下拉菜单
-    document.addEventListener("keydown", this.handleGlobalKeydown.bind(this));
+  connectedCallback(): void {
+    super.connectedCallback();
+
+    // 全局事件只绑定一次，避免每次渲染重复注册
+    document.addEventListener("click", this.handleGlobalClick);
+    document.addEventListener("keydown", this.handleGlobalKeydown);
+    window.addEventListener("scroll", this.handleViewportChange, true);
+    window.addEventListener("resize", this.handleViewportChange);
   }
 
-  private handleGlobalClick(event: Event): void {
+  disconnectedCallback(): void {
+    document.removeEventListener("click", this.handleGlobalClick);
+    document.removeEventListener("keydown", this.handleGlobalKeydown);
+    window.removeEventListener("scroll", this.handleViewportChange, true);
+    window.removeEventListener("resize", this.handleViewportChange);
+  }
+
+  private handleGlobalClick = (event: Event): void => {
     // 检查点击的目标是否在shadow DOM内
     if (this.shadow.contains(event.target as Node)) {
       return;
@@ -1232,13 +1278,13 @@ export class EwSelect extends BaseComponent {
     }
 
     this.closeDropdown();
-  }
+  };
 
-  private handleGlobalKeydown(event: KeyboardEvent): void {
+  private handleGlobalKeydown = (event: KeyboardEvent): void => {
     if (event.key === "Escape" && this.isOpen) {
       this.closeDropdown();
     }
-  }
+  };
 
   // 公共方法
   public addOption(option: SelectOption): void {

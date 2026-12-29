@@ -401,4 +401,33 @@ export interface SelectOptionProps extends BaseComponentProps {
 export interface SelectOptionGroupProps extends BaseComponentProps {
   label?: string;
   disabled?: boolean;
+}
+
+// Tooltip 弹出位置
+export type TooltipPlacement =
+  | 'top'
+  | 'top-start'
+  | 'top-end'
+  | 'bottom'
+  | 'bottom-start'
+  | 'bottom-end'
+  | 'left'
+  | 'left-start'
+  | 'left-end'
+  | 'right'
+  | 'right-start'
+  | 'right-end';
+
+// Tooltip 组件属性
+export interface TooltipProps {
+  content?: string;
+  placement?: TooltipPlacement;
+  effect?: 'dark' | 'light';
+  trigger?: 'hover' | 'click' | 'focus' | 'manual';
+  offset?: number;
+  showAfter?: number;
+  hideAfter?: number;
+  disabled?: boolean;
+  maxWidth?: string | number;
+  visible?: boolean;
 } 

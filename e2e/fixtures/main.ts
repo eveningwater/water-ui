@@ -104,7 +104,7 @@ const fixtures: Record<string, string> = {
   `,
   input: `
     <div class="fixture-row">
-      <ew-input placeholder="请输入内容" clearable style="width: 220px;"></ew-input>
+      <ew-input id="fixture-input-basic" placeholder="请输入内容" clearable style="width: 220px;"></ew-input>
       <ew-input placeholder="带初始值" value="Water UI" clearable style="width: 220px;"></ew-input>
     </div>
     <div class="fixture-row">
@@ -389,6 +389,33 @@ const fixtures: Record<string, string> = {
           <div class="fixture-pane">下 50%</div>
         </ew-splitter-pane>
       </ew-splitter>
+    </div>
+  `,
+  tooltip: `
+    <div class="fixture-row">
+      <ew-tooltip id="fixture-tooltip-basic" content="暗色提示内容" placement="top" hide-after="0">
+        <ew-button>悬停查看</ew-button>
+      </ew-tooltip>
+      <ew-tooltip
+        id="fixture-tooltip-light"
+        content="浅色提示内容，超出最大宽度会自动换行"
+        effect="light"
+        max-width="180"
+        placement="right"
+      >
+        <ew-button plain>浅色效果</ew-button>
+      </ew-tooltip>
+      <ew-tooltip id="fixture-tooltip-click" content="点击触发提示" trigger="click" placement="bottom" hide-after="0">
+        <ew-button type="primary">点击触发</ew-button>
+      </ew-tooltip>
+      <ew-tooltip id="fixture-tooltip-focus" content="聚焦触发提示" trigger="focus" placement="bottom" hide-after="0">
+        <ew-input placeholder="聚焦查看" style="width: 160px;"></ew-input>
+      </ew-tooltip>
+    </div>
+    <div class="fixture-row" style="margin-top: 36px;">
+      <ew-tooltip id="fixture-tooltip-visible" content="默认显示的提示" visible placement="top">
+        <ew-button>默认显示</ew-button>
+      </ew-tooltip>
     </div>
   `
 }

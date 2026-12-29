@@ -100,7 +100,10 @@ export default defineDocsConfig({
         },
         {
           text: '反馈组件',
-          items: [{ text: 'Modal 弹窗', link: '/components/modal' }]
+          items: [
+            { text: 'Modal 弹窗', link: '/components/modal' },
+            { text: 'Tooltip 文字提示', link: '/components/tooltip' }
+          ]
         },
         {
           text: '布局组件',

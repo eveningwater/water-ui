@@ -13,6 +13,7 @@ const fixtures = [
   'table',
   'scrollbar',
   'modal',
+  'tooltip',
   'container',
   'grid',
   'space',

@@ -217,12 +217,11 @@ export const selectStyles = `
   }
 
   .ew-select__dropdown {
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: 0;
     left: 0;
-    right: 0;
     z-index: 1000;
-    margin-top: 4px;
+    box-sizing: border-box;
     background: #ffffff;
     border: 2px solid var(--ew-border-color, #e2e8f0);
     border-radius: var(--ew-input-border-radius, 8px);
@@ -233,6 +232,11 @@ export const selectStyles = `
     transition: all var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
     max-height: 300px;
     overflow: hidden;
+  }
+
+  /* 向上弹出时改为向下滑入 */
+  .ew-select__dropdown[data-placement^="top"] {
+    transform: translateY(10px);
   }
 
   .ew-select__dropdown.ew-select__dropdown--visible {

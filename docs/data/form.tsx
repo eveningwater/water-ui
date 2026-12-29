@@ -1410,6 +1410,44 @@ const selectEntry: WaterDocEntry = {
     <ew-select-option value="potato" label="土豆"></ew-select-option>
   </ew-select-option-group>
 </ew-select>`
+    },
+    {
+      title: { zh: '弹出位置与自动翻转' },
+      desc: {
+        zh: 'placement 控制下拉面板方向，面板宽度始终与选择器一致；下方空间不足时会自动翻转到上方。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row" style="padding-top: 40px; flex-wrap: wrap;">
+              <ew-select placement="top" placeholder="top" style="width: 180px;">
+                <ew-select-option value="1" label="选项一"></ew-select-option>
+                <ew-select-option value="2" label="选项二"></ew-select-option>
+              </ew-select>
+              <ew-select placement="top-end" placeholder="top-end" style="width: 180px;">
+                <ew-select-option value="1" label="选项一"></ew-select-option>
+                <ew-select-option value="2" label="选项二"></ew-select-option>
+              </ew-select>
+              <ew-select placement="bottom-start" placeholder="bottom-start" style="width: 180px;">
+                <ew-select-option value="1" label="选项一"></ew-select-option>
+                <ew-select-option value="2" label="选项二"></ew-select-option>
+              </ew-select>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-select placement="top" placeholder="top">
+  <ew-select-option value="1" label="选项一"></ew-select-option>
+</ew-select>
+
+<ew-select placement="top-end" placeholder="top-end">
+  <ew-select-option value="1" label="选项一"></ew-select-option>
+</ew-select>
+
+<ew-select placement="bottom-start" placeholder="bottom-start">
+  <ew-select-option value="1" label="选项一"></ew-select-option>
+</ew-select>`
     }
   ],
   props: [
@@ -1433,8 +1471,13 @@ const selectEntry: WaterDocEntry = {
     { name: 'remote-method', type: '(query: string) => void', desc: { zh: '远程搜索方法，通过 JS 属性 remoteMethod 设置，配合 remote 使用' } },
     { name: 'reserve-keyword', type: 'boolean', default: 'true', desc: { zh: '多选且可搜索时，选择选项后是否保留当前关键字' } },
     { name: 'default-first-option', type: 'boolean', default: 'false', desc: { zh: '是否默认选中第一个匹配项' } },
-    { name: 'teleported', type: 'boolean', default: 'false', desc: { zh: '下拉面板是否挂载到 body' } },
-    { name: 'placement', type: "'top' | 'bottom'", default: "'bottom'", desc: { zh: '下拉面板弹出位置' } },
+    { name: 'teleported', type: 'boolean', default: 'false', desc: { zh: '保留属性；下拉面板使用 fixed 定位，已不受父容器裁切影响' } },
+    {
+      name: 'placement',
+      type: "'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end'",
+      default: "'bottom'",
+      desc: { zh: '下拉面板弹出位置，空间不足时自动翻转' }
+    },
     { name: 'tag-type', type: "'success' | 'info' | 'warning' | 'danger'", default: "'info'", desc: { zh: '多选标签类型' } },
     { name: '[option] value / label / disabled', type: 'string / string / boolean', desc: { zh: '选项的值、展示文本与禁用状态' } },
     { name: '[option-group] label / disabled', type: 'string / boolean', desc: { zh: '分组标题与禁用状态' } }

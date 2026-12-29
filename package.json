@@ -10,6 +10,8 @@
     "dev": "pnpm -r --filter './packages/*' --parallel dev",
     "build": "node build.js",
     "test": "cd packages/core && pnpm test",
+    "gen:index": "pnpm --dir packages/core gen:index",
+    "gen:index:check": "pnpm --dir packages/core gen:index:check",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "build:packages": "pnpm -r --filter './packages/*' build",

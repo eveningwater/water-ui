@@ -256,6 +256,37 @@ describe('EwInput', () => {
       expect((onInput.mock.calls[0][0] as CustomEvent).detail).toBe('hello');
     });
 
+    it('原生 input 事件不应穿透 Shadow DOM 造成重复触发', async () => {
+      await wait();
+
+      const details: unknown[] = [];
+      input.addEventListener('input', (event) => {
+        details.push((event as CustomEvent).detail);
+      });
+
+      const inner = getInner();
+      inner.value = 'abc';
+      inner.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+
+      expect(details).toEqual(['abc']);
+    });
+
+    it('原生 focus / keydown 事件不应穿透 Shadow DOM 造成重复触发', async () => {
+      await wait();
+
+      const onFocus = vi.fn();
+      const onKeydown = vi.fn();
+      input.addEventListener('focus', onFocus);
+      input.addEventListener('keydown', onKeydown);
+
+      const inner = getInner();
+      inner.dispatchEvent(new FocusEvent('focus', { bubbles: true, composed: true }));
+      inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, composed: true }));
+
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      expect(onKeydown).toHaveBeenCalledTimes(1);
+    });
+
     it('输入时不应触发 change，change 仅在原生 change 时触发', async () => {
       await wait();
 

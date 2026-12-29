@@ -237,6 +237,8 @@ export class EwInputNumber extends BaseComponent {
   }
 
   private handleInput(event: Event): void {
+    // 阻止原生 input 事件穿透 Shadow DOM，只由组件派发带 detail 的自定义事件
+    event.stopPropagation();
     const target = event.target as HTMLInputElement;
     const newValue = this.parseValue(target.value);
     
@@ -257,10 +259,12 @@ export class EwInputNumber extends BaseComponent {
   }
 
   private handleFocus(event: Event): void {
+    event.stopPropagation();
     this.dispatchCustomEvent('focus', event);
   }
 
   private handleBlur(event: Event): void {
+    event.stopPropagation();
     // 失焦时验证并格式化值
     if (this.currentValue !== null) {
       const validatedValue = this.validateValue(this.currentValue);
@@ -282,6 +286,7 @@ export class EwInputNumber extends BaseComponent {
   }
 
   private handleKeydown(event: KeyboardEvent): void {
+    event.stopPropagation();
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.handleIncrease();
