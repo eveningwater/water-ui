@@ -9,6 +9,8 @@ export { EwCheckboxGroup } from './ew-checkbox/ew-checkbox-group';
 export { EwCol } from './ew-col';
 export { EwContainer } from './ew-container';
 export { EwFooter } from './ew-container/ew-footer';
+export { EwForm } from './ew-form';
+export { EwFormItem } from './ew-form/ew-form-item';
 export { EwHeader } from './ew-container/ew-header';
 export { EwIcon } from './ew-icon';
 export { EwInput } from './ew-input';

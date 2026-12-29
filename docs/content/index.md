@@ -39,7 +39,7 @@ import '@water-ui/themes/themes/light'
 ## 组件总览
 
 - **基础组件**：[Button 按钮](/components/button)、[Icon 图标](/components/icon)、[Link 链接](/components/link)、[Text 文本](/components/text)
-- **表单组件**：[Input 输入框](/components/input)、[InputNumber 数字输入框](/components/input-number)、[Checkbox 复选框](/components/checkbox)、[Radio 单选框](/components/radio)、[Select 选择器](/components/select)
+- **表单组件**：[Input 输入框](/components/input)、[InputNumber 数字输入框](/components/input-number)、[Checkbox 复选框](/components/checkbox)、[Radio 单选框](/components/radio)、[Select 选择器](/components/select)、[Form 表单](/components/form)
 - **数据展示**：[Table 表格](/components/table)、[Scrollbar 滚动条](/components/scrollbar)
 - **反馈组件**：[Modal 弹窗](/components/modal)、[Tooltip 文字提示](/components/tooltip)
 - **布局组件**：[Container 布局容器](/components/container)、[Grid 栅格](/components/grid)、[Space 间距](/components/space)、[Splitter 分割面板](/components/splitter)

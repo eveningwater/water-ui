@@ -430,4 +430,97 @@ export interface TooltipProps {
   disabled?: boolean;
   maxWidth?: string | number;
   visible?: boolean;
-} 
+}
+
+// 表单标签位置
+export type FormLabelPosition = 'left' | 'right' | 'top';
+
+// 表单校验触发时机
+export type FormRuleTrigger = 'blur' | 'change';
+
+// 表单校验规则
+export interface FormRule {
+  /** 是否必填 */
+  required?: boolean;
+  /** 校验失败时的提示文案 */
+  message?: string;
+  /** 触发时机，不设置时 blur 与 change 都会校验 */
+  trigger?: FormRuleTrigger;
+  /** 内置类型校验 */
+  type?: 'string' | 'number' | 'email' | 'url' | 'phone' | 'array';
+  /** 数值最小值 / 字符串与数组的最小长度 */
+  min?: number;
+  /** 数值最大值 / 字符串与数组的最大长度 */
+  max?: number;
+  /** 字符串或数组的固定长度 */
+  len?: number;
+  /** 正则校验，字符串形式会转成 RegExp */
+  pattern?: string | RegExp;
+  /** 是否禁止纯空格，默认不校验 */
+  whitespace?: boolean;
+  /** 自定义校验，返回 true / null 表示通过，返回字符串作为错误信息 */
+  validator?: (
+    value: any,
+    model: Record<string, any>
+  ) => boolean | string | undefined | null | Promise<boolean | string | undefined | null>;
+}
+
+// 单条规则或规则数组
+export type FormRuleInput = FormRule | FormRule[];
+
+// 以字段名为键的规则集合
+export type FormRules = Record<string, FormRuleInput>;
+
+// 表单组件属性
+export interface FormProps extends Omit<BaseComponentProps, 'loading'> {
+  /** 表单数据对象 */
+  model?: Record<string, any>;
+  /** 以字段名为键的校验规则 */
+  rules?: FormRules;
+  /** 标签宽度，支持 px / em / % 等 CSS 长度 */
+  labelWidth?: string | number;
+  /** 标签位置 */
+  labelPosition?: FormLabelPosition;
+  /** 是否行内表单 */
+  inline?: boolean;
+  /** 子控件尺寸 */
+  size?: 'small' | 'medium' | 'large';
+  /** 是否禁用全部子控件 */
+  disabled?: boolean;
+  /** 校验失败时是否显示错误信息 */
+  showMessage?: boolean;
+  /** 规则变化时是否清空已产生的校验信息 */
+  validateOnRuleChange?: boolean;
+}
+
+// 表单项组件属性
+export interface FormItemProps extends Omit<BaseComponentProps, 'loading'> {
+  /** 对应 model 中的字段名，支持 a.b 形式的多级路径 */
+  prop?: string;
+  /** 标签文本 */
+  label?: string;
+  /** 是否必填，会与校验规则中的 required 合并 */
+  required?: boolean;
+  /** 表单项自身的校验规则 */
+  rules?: FormRuleInput;
+  /** 是否显示错误信息，优先跟随表单的 show-message */
+  showMessage?: boolean;
+  /** 标签宽度，会覆盖表单的 label-width */
+  labelWidth?: string | number;
+  /** 手动指定的错误信息 */
+  error?: string;
+  /** 点击标签时聚焦的控件 id */
+  for?: string;
+}
+
+// 单条校验错误
+export interface FormValidateError {
+  prop?: string;
+  message: string;
+}
+
+// 表单校验事件详情
+export interface FormValidateResult {
+  valid: boolean;
+  errors: FormValidateError[];
+}

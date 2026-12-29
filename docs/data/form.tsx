@@ -1493,10 +1493,553 @@ const selectEntry: WaterDocEntry = {
   ]
 }
 
+const formEntry: WaterDocEntry = {
+  id: 'form',
+  group: 'form',
+  name: { zh: 'Form 表单' },
+  desc: {
+    zh: '由 ew-form 与 ew-form-item 组合而成的表单容器，支持模型数据、标签对齐、行内布局、统一尺寸与禁用，以及必填、类型、长度、正则与自定义函数校验。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: 'model 以 JSON 传入初始数据，prop 对应模型字段；label-width 控制标签宽度，submit 会在校验通过后派发 submit 事件。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-form-basic" label-width="88px" model='{"username":"","city":""}'>
+              <ew-form-item label="用户名" prop="username" required>
+                <ew-input placeholder="请输入用户名" clearable style="width: 260px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item label="城市" prop="city" required>
+                <ew-select placeholder="请选择城市" style="width: 260px;">
+                  <ew-select-option value="beijing" label="北京"></ew-select-option>
+                  <ew-select-option value="shanghai" label="上海"></ew-select-option>
+                  <ew-select-option value="guangzhou" label="广州"></ew-select-option>
+                </ew-select>
+              </ew-form-item>
+              <ew-form-item>
+                <ew-button type="primary" id="demo-form-basic-submit">提交</ew-button>
+                <ew-button id="demo-form-basic-reset" style="margin-left: 8px;">重置</ew-button>
+              </ew-form-item>
+            </ew-form>
+            <span class="water-demo__label" id="demo-form-basic-log">尚未提交</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-form-basic') as any
+            const log = root.querySelector('#demo-form-basic-log')!
+            const submit = root.querySelector('#demo-form-basic-submit')!
+            const reset = root.querySelector('#demo-form-basic-reset')!
+
+            const onSubmit = async () => {
+              const valid = await form.submit()
+              log.textContent = valid
+                ? `提交成功：${JSON.stringify(form.getModel())}`
+                : '校验未通过，请检查表单'
+            }
+            const onReset = () => {
+              form.resetFields()
+              log.textContent = '已重置表单'
+            }
+
+            submit.addEventListener('click', onSubmit)
+            reset.addEventListener('click', onReset)
+
+            return () => {
+              submit.removeEventListener('click', onSubmit)
+              reset.removeEventListener('click', onReset)
+            }
+          }}
+        />
+      ),
+      code: `<ew-form label-width="88px" model='{"username":"","city":""}'>
+  <ew-form-item label="用户名" prop="username" required>
+    <ew-input placeholder="请输入用户名"></ew-input>
+  </ew-form-item>
+  <ew-form-item label="城市" prop="city" required>
+    <ew-select placeholder="请选择城市">
+      <ew-select-option value="beijing" label="北京"></ew-select-option>
+    </ew-select>
+  </ew-form-item>
+  <ew-form-item>
+    <ew-button type="primary">提交</ew-button>
+  </ew-form-item>
+</ew-form>
+
+<script>
+  const form = document.querySelector('ew-form')
+  document.querySelector('ew-button').addEventListener('click', async () => {
+    const valid = await form.submit()
+    console.log('校验结果：', valid, form.getModel())
+  })
+</script>`
+    },
+    {
+      title: { zh: '标签对齐方式' },
+      desc: {
+        zh: 'label-position 支持 right（默认）、left 与 top，表单项可以通过 label-width 单独覆盖标签宽度。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form label-width="88px">
+              <ew-form-item label="活动名称" prop="name">
+                <ew-input placeholder="right 对齐（默认）" style="width: 260px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+            <ew-form label-width="88px" label-position="left">
+              <ew-form-item label="活动名称" prop="name">
+                <ew-input placeholder="left 对齐" style="width: 260px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+            <ew-form label-position="top">
+              <ew-form-item label="活动名称" prop="name">
+                <ew-input placeholder="top 对齐" style="width: 320px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+          `}
+        />
+      ),
+      code: `<ew-form label-width="88px">
+  <ew-form-item label="活动名称"><ew-input></ew-input></ew-form-item>
+</ew-form>
+
+<ew-form label-width="88px" label-position="left">
+  <ew-form-item label="活动名称"><ew-input></ew-input></ew-form-item>
+</ew-form>
+
+<ew-form label-position="top">
+  <ew-form-item label="活动名称"><ew-input></ew-input></ew-form-item>
+</ew-form>`
+    },
+    {
+      title: { zh: '行内表单' },
+      desc: { zh: '设置 inline 后表单项横向排列，适合搜索栏等场景。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-form-inline" inline model='{"keyword":""}'>
+              <ew-form-item label="关键字" prop="keyword">
+                <ew-input placeholder="请输入关键字" clearable style="width: 180px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item label="状态" prop="status">
+                <ew-select placeholder="全部" style="width: 140px;">
+                  <ew-select-option value="on" label="启用"></ew-select-option>
+                  <ew-select-option value="off" label="停用"></ew-select-option>
+                </ew-select>
+              </ew-form-item>
+              <ew-form-item>
+                <ew-button type="primary">查询</ew-button>
+              </ew-form-item>
+            </ew-form>
+          `}
+        />
+      ),
+      code: `<ew-form inline>
+  <ew-form-item label="关键字" prop="keyword">
+    <ew-input placeholder="请输入关键字"></ew-input>
+  </ew-form-item>
+  <ew-form-item label="状态" prop="status">
+    <ew-select placeholder="全部"></ew-select>
+  </ew-form-item>
+  <ew-form-item>
+    <ew-button type="primary">查询</ew-button>
+  </ew-form-item>
+</ew-form>`
+    },
+    {
+      title: { zh: '校验规则' },
+      desc: {
+        zh: 'rules 以 JSON 传入，支持 required、type、min、max、len、pattern 与自定义 message；未设置 trigger 的规则在失焦与变更时都会校验。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form
+              id="demo-form-rules"
+              label-width="88px"
+              model='{"username":"","email":"","age":""}'
+            >
+              <ew-form-item
+                label="用户名"
+                prop="username"
+                rules='[{"required":true,"message":"请输入用户名"},{"min":3,"max":8,"message":"用户名长度为 3-8 个字符"}]'
+              >
+                <ew-input placeholder="3-8 个字符" clearable style="width: 260px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item
+                label="邮箱"
+                prop="email"
+                rules='[{"required":true},{"type":"email","message":"邮箱格式不正确"}]'
+              >
+                <ew-input placeholder="name@example.com" clearable style="width: 260px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item
+                label="年龄"
+                prop="age"
+                rules='[{"type":"number","min":18,"max":60,"message":"年龄需在 18-60 之间"}]'
+              >
+                <ew-input-number style="width: 260px;"></ew-input-number>
+              </ew-form-item>
+              <ew-form-item>
+                <ew-button type="primary" id="demo-form-rules-submit">立即校验</ew-button>
+              </ew-form-item>
+            </ew-form>
+            <span class="water-demo__label" id="demo-form-rules-log">点击校验查看结果</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-form-rules') as any
+            const log = root.querySelector('#demo-form-rules-log')!
+            const submit = root.querySelector('#demo-form-rules-submit')!
+
+            const onSubmit = async () => {
+              const valid = await form.validate()
+              log.textContent = valid ? '校验通过' : '校验失败，请查看各字段提示'
+            }
+
+            submit.addEventListener('click', onSubmit)
+            return () => submit.removeEventListener('click', onSubmit)
+          }}
+        />
+      ),
+      code: `<ew-form model='{"username":"","email":""}'>
+  <ew-form-item
+    label="用户名"
+    prop="username"
+    rules='[{"required":true,"message":"请输入用户名"},{"min":3,"max":8,"message":"用户名长度为 3-8 个字符"}]'
+  >
+    <ew-input></ew-input>
+  </ew-form-item>
+  <ew-form-item
+    label="邮箱"
+    prop="email"
+    rules='[{"required":true},{"type":"email","message":"邮箱格式不正确"}]'
+  >
+    <ew-input></ew-input>
+  </ew-form-item>
+</ew-form>`
+    },
+    {
+      title: { zh: '自定义校验' },
+      desc: {
+        zh: '包含函数的规则需要通过 JS 属性设置，validator 返回 true 表示通过，返回字符串表示错误信息，也可以返回 Promise 做异步校验。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-form-validator" label-width="88px" model='{"username":""}'>
+              <ew-form-item label="用户名" prop="username" required>
+                <ew-input placeholder="试试输入 water" clearable style="width: 260px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item>
+                <ew-button type="primary" id="demo-form-validator-submit">校验</ew-button>
+              </ew-form-item>
+            </ew-form>
+            <span class="water-demo__label" id="demo-form-validator-log">仅 water 可以通过</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-form-validator') as any
+            const log = root.querySelector('#demo-form-validator-log')!
+            const submit = root.querySelector('#demo-form-validator-submit')!
+
+            form.rules = {
+              username: [
+                {
+                  required: true,
+                  message: '请输入用户名'
+                },
+                {
+                  validator: async (value: string) => {
+                    await new Promise((resolve) => setTimeout(resolve, 60))
+                    return value === 'water' ? true : '用户名必须是 water'
+                  }
+                }
+              ]
+            }
+
+            const onSubmit = async () => {
+              const valid = await form.validate()
+              log.textContent = valid ? '异步校验通过' : '异步校验未通过'
+            }
+
+            submit.addEventListener('click', onSubmit)
+            return () => submit.removeEventListener('click', onSubmit)
+          }}
+        />
+      ),
+      code: `const form = document.querySelector('ew-form')
+
+form.rules = {
+  username: [
+    { required: true, message: '请输入用户名' },
+    {
+      validator: async (value) => {
+        await new Promise((resolve) => setTimeout(resolve, 60))
+        return value === 'water' ? true : '用户名必须是 water'
+      }
+    }
+  ]
+}`
+    },
+    {
+      title: { zh: '动态表单项' },
+      desc: {
+        zh: '动态增删表单项后无需手动注册，新增项会自动纳入校验与尺寸、禁用状态管理。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-form-dynamic" label-width="72px" model='{"name":""}'>
+              <ew-form-item label="姓名" prop="name" required>
+                <ew-input placeholder="请输入姓名" style="width: 240px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+            <div class="water-demo-row" style="margin-top: 8px;">
+              <ew-button id="demo-form-dynamic-add">添加爱好</ew-button>
+              <ew-button id="demo-form-dynamic-remove">移除一项</ew-button>
+              <ew-button type="primary" id="demo-form-dynamic-validate">校验</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-form-dynamic-log">尚未添加爱好</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-form-dynamic') as HTMLElement
+            const add = root.querySelector('#demo-form-dynamic-add')!
+            const remove = root.querySelector('#demo-form-dynamic-remove')!
+            const validate = root.querySelector('#demo-form-dynamic-validate')!
+            const log = root.querySelector('#demo-form-dynamic-log')!
+            let count = 0
+
+            const onAdd = () => {
+              count += 1
+              const item = document.createElement('ew-form-item')
+              item.setAttribute('label', `爱好 ${count}`)
+              item.setAttribute('prop', `hobby${count}`)
+              item.setAttribute('required', '')
+              item.innerHTML = '<ew-input placeholder="请输入爱好" style="width: 240px;"></ew-input>'
+              form.appendChild(item)
+              log.textContent = `已添加 ${count} 项爱好`
+            }
+
+            const onRemove = () => {
+              const items = form.querySelectorAll('ew-form-item')
+              const last = items[items.length - 1]
+              if (!last || items.length <= 1) {
+                log.textContent = '没有可移除的爱好'
+                return
+              }
+              form.removeChild(last)
+              count -= 1
+              log.textContent = `已移除，剩余 ${count} 项爱好`
+            }
+
+            const onValidate = async () => {
+              const valid = await (form as any).validate()
+              log.textContent = valid ? '校验通过' : '校验失败，请查看提示'
+            }
+
+            add.addEventListener('click', onAdd)
+            remove.addEventListener('click', onRemove)
+            validate.addEventListener('click', onValidate)
+
+            return () => {
+              add.removeEventListener('click', onAdd)
+              remove.removeEventListener('click', onRemove)
+              validate.removeEventListener('click', onValidate)
+            }
+          }}
+        />
+      ),
+      code: `const form = document.querySelector('ew-form')
+const item = document.createElement('ew-form-item')
+
+item.setAttribute('label', '爱好 1')
+item.setAttribute('prop', 'hobby1')
+item.setAttribute('required', '')
+item.innerHTML = '<ew-input></ew-input>'
+
+form.appendChild(item)`
+    },
+    {
+      title: { zh: '表单方法' },
+      desc: {
+        zh: '表单提供 validate、validateField、resetFields、clearValidate 与 submit 方法，表单项也提供 validate、resetField、clearValidate 与 setError。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-form-methods" label-width="88px" model='{"username":"","email":"a@b.com"}'>
+              <ew-form-item label="用户名" prop="username" required>
+                <ew-input placeholder="请输入用户名" style="width: 240px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item label="邮箱" prop="email" rules='[{"type":"email","message":"邮箱格式不正确"}]'>
+                <ew-input placeholder="请输入邮箱" style="width: 240px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+            <div class="water-demo-row">
+              <ew-button id="demo-form-method-validate">validate</ew-button>
+              <ew-button id="demo-form-method-field">validateField</ew-button>
+              <ew-button id="demo-form-method-clear">clearValidate</ew-button>
+              <ew-button id="demo-form-method-reset">resetFields</ew-button>
+            </div>
+            <span class="water-demo__label" id="demo-form-method-log">方法：无</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-form-methods') as any
+            const log = root.querySelector('#demo-form-method-log')!
+            const validate = root.querySelector('#demo-form-method-validate') as HTMLElement
+            const field = root.querySelector('#demo-form-method-field') as HTMLElement
+            const clear = root.querySelector('#demo-form-method-clear') as HTMLElement
+            const reset = root.querySelector('#demo-form-method-reset') as HTMLElement
+
+            const handlers: Array<[HTMLElement, (event: Event) => void]> = [
+              [
+                validate,
+                async () => {
+                  const valid = await form.validate()
+                  log.textContent = `validate：${valid ? '全部通过' : '存在错误'}`
+                }
+              ],
+              [
+                field,
+                async () => {
+                  const valid = await form.validateField('username')
+                  log.textContent = `validateField('username')：${valid ? '通过' : '未通过'}`
+                }
+              ],
+              [
+                clear,
+                () => {
+                  form.clearValidate()
+                  log.textContent = 'clearValidate：已清空校验信息'
+                }
+              ],
+              [
+                reset,
+                () => {
+                  form.resetFields()
+                  log.textContent = 'resetFields：已重置表单'
+                }
+              ]
+            ]
+
+            handlers.forEach(([element, handler]) => element.addEventListener('click', handler))
+
+            return () => {
+              handlers.forEach(([element, handler]) => element.removeEventListener('click', handler))
+            }
+          }}
+        />
+      ),
+      code: `const form = document.querySelector('ew-form')
+
+await form.validate()
+await form.validateField('username')
+form.clearValidate()
+form.resetFields()
+form.submit()
+
+// 表单项
+const item = document.querySelector('ew-form-item')
+await item.validate()
+item.resetField()
+item.setError('服务端返回的错误')`
+    },
+    {
+      title: { zh: '尺寸与禁用' },
+      desc: {
+        zh: '表单的 size 与 disabled 会统一下发给内部控件，取消后会恢复控件原有的属性值。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form label-width="88px" size="small">
+              <ew-form-item label="尺寸" prop="size">
+                <ew-input placeholder="small 尺寸" style="width: 240px;"></ew-input>
+              </ew-form-item>
+            </ew-form>
+            <ew-form label-width="88px" disabled model='{"username":"水"}'>
+              <ew-form-item label="用户名" prop="username">
+                <ew-input value="水" style="width: 240px;"></ew-input>
+              </ew-form-item>
+              <ew-form-item label="城市" prop="city">
+                <ew-select placeholder="全部禁用" style="width: 240px;">
+                  <ew-select-option value="beijing" label="北京"></ew-select-option>
+                </ew-select>
+              </ew-form-item>
+            </ew-form>
+          `}
+        />
+      ),
+      code: `<ew-form size="small">
+  <ew-form-item label="尺寸"><ew-input></ew-input></ew-form-item>
+</ew-form>
+
+<ew-form disabled>
+  <ew-form-item label="用户名"><ew-input value="水"></ew-input></ew-form-item>
+</ew-form>`
+    }
+  ],
+  props: [
+    { name: '[form] model', type: 'Record<string, any>', default: '{}', desc: { zh: '表单数据对象，JSON 属性仅作为初始值，运行期通过 getModel / setModel 读写' } },
+    { name: '[form] rules', type: 'Record<string, FormRule | FormRule[]>', desc: { zh: '以字段名为键的校验规则，JSON 属性中不能包含函数' } },
+    { name: '[form] label-width', type: 'string | number', default: "''", desc: { zh: '标签宽度，支持 px / em / % 等 CSS 长度，数字按 px 处理' } },
+    { name: '[form] label-position', type: "'right' | 'left' | 'top'", default: "'right'", desc: { zh: '标签对齐方式' } },
+    { name: '[form] inline', type: 'boolean', default: 'false', desc: { zh: '是否行内表单，表单项横向排列' } },
+    { name: '[form] size', type: "'small' | 'medium' | 'large'", desc: { zh: '统一设置内部控件尺寸' } },
+    { name: '[form] disabled', type: 'boolean', default: 'false', desc: { zh: '统一禁用内部控件，取消后恢复原有状态' } },
+    { name: '[form] show-message', type: 'boolean', default: 'true', desc: { zh: '校验失败时是否显示错误信息' } },
+    { name: '[form] validate-on-rule-change', type: 'boolean', default: 'true', desc: { zh: '规则变化后是否清空已产生的校验信息' } },
+    { name: '[form-item] prop', type: 'string', desc: { zh: '对应 model 中的字段名，支持 a.b 形式的多级路径' } },
+    { name: '[form-item] label', type: 'string', desc: { zh: '标签文本' } },
+    { name: '[form-item] required', type: 'boolean', default: 'false', desc: { zh: '是否必填，会显示星号并追加必填校验' } },
+    { name: '[form-item] rules', type: 'FormRule | FormRule[]', desc: { zh: '表单项自身的校验规则，与表单规则合并' } },
+    { name: '[form-item] label-width', type: 'string | number', desc: { zh: '覆盖表单的标签宽度' } },
+    { name: '[form-item] show-message', type: 'boolean', default: 'true', desc: { zh: '是否显示错误信息，表单关闭时优先跟随表单' } },
+    { name: '[form-item] error', type: 'string', desc: { zh: '手动设置的错误信息' } },
+    { name: '[form-item] for', type: 'string', desc: { zh: '点击标签时聚焦的控件 id' } }
+  ],
+  events: [
+    { name: '[form] submit', detail: 'Record<string, any>', desc: { zh: '调用 submit 且校验通过时触发，detail 为表单数据' } },
+    { name: '[form] validate', detail: '{ valid, errors }', desc: { zh: '调用 validate 后触发，detail 包含校验结果与错误列表' } },
+    { name: '[form-item] validate', detail: '{ prop, valid, message }', desc: { zh: '表单项校验完成后触发，事件不冒泡' } }
+  ],
+  methods: [
+    { name: '[form] validate()', desc: { zh: '校验全部字段，返回 Promise<boolean> 并派发 validate 事件' } },
+    { name: '[form] validateField(props?)', desc: { zh: '校验指定字段或字段数组' } },
+    { name: '[form] resetFields(props?)', desc: { zh: '重置指定字段的值与校验状态，不传参时重置全部' } },
+    { name: '[form] clearValidate(props?)', desc: { zh: '清空指定字段的校验信息' } },
+    { name: '[form] submit()', desc: { zh: '校验通过时派发 submit 事件并返回 true' } },
+    { name: '[form] getModel() / setModel(model)', desc: { zh: '获取 / 设置表单数据，setModel 会同步 model 属性' } },
+    { name: '[form] getFieldValue(prop) / setFieldValue(prop, value)', desc: { zh: '按字段路径读写模型数据' } },
+    { name: '[form] getRules() / getRulesFor(prop)', desc: { zh: '获取合并后的规则集合或单个字段的规则数组' } },
+    { name: '[form-item] validate(trigger?)', desc: { zh: '校验当前表单项，可按 blur / change 过滤规则' } },
+    { name: '[form-item] resetField()', desc: { zh: '恢复初始值并清空校验信息' } },
+    { name: '[form-item] clearValidate()', desc: { zh: '清空校验信息' } },
+    { name: '[form-item] getValue() / setValue(value)', desc: { zh: '读写当前表单项的值，同时同步到表单模型' } },
+    { name: '[form-item] setError(message)', desc: { zh: '手动设置错误信息，常配合服务端校验' } }
+  ],
+  slots: [
+    { name: '[form] default', desc: { zh: '表单内容，通常为 ew-form-item' } },
+    { name: '[form-item] default', desc: { zh: '表单控件，支持 ew-input、ew-input-number、ew-select、ew-checkbox-group、ew-radio-group 等' } }
+  ]
+}
+
 export default defineEntries([
   inputEntry,
   inputNumberEntry,
   checkboxEntry,
   radioEntry,
-  selectEntry
+  selectEntry,
+  formEntry
 ])
+

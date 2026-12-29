@@ -77,8 +77,36 @@ test.describe('Select 交互', () => {
     expect(Math.abs(dropdownBox.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1)
   })
 
-  test('下方空间不足时下拉面板应该翻转到上方', async ({ page }) => {
+  test('下拉面板的位置不应该参与过渡，避免首次展开从左上角滑入', async ({ page }) => {
     await page.goto('/index.html?fixture=select&theme=light')
+    await waitForFixture(page)
+
+    const select = page.locator('#fixture-select-basic')
+    await select.locator('.ew-select__wrapper').click()
+
+    const dropdown = select.locator('.ew-select__dropdown')
+    await expect(dropdown).toHaveClass(/ew-select__dropdown--visible/)
+
+    // 首帧就应该落在触发器下方：top / left 若参与 transition，会从 0,0 过渡过来
+    const state = await dropdown.evaluate((element) => {
+      const style = getComputedStyle(element)
+      const inlineTop = element.style.top
+      return { transitionProperty: style.transitionProperty, inlineTop }
+    })
+
+    expect(state.transitionProperty).not.toContain('all')
+    expect(state.transitionProperty).toContain('opacity')
+    expect(state.transitionProperty).toContain('transform')
+    expect(state.transitionProperty).not.toContain('top')
+    expect(state.inlineTop).not.toBe('')
+
+    const triggerBox = (await select.locator('.ew-select__wrapper').boundingBox())!
+    // 未等待动画结束就测量：位置本身不应处于过渡中
+    const dropdownBox = (await dropdown.boundingBox())!
+    expect(Math.abs(dropdownBox.x - triggerBox.x)).toBeLessThanOrEqual(2)
+  })
+
+  test('下方空间不足时下拉面板应该翻转到上方', async ({ page }) => {    await page.goto('/index.html?fixture=select&theme=light')
     await waitForFixture(page)
 
     const select = page.locator('#fixture-select-basic')
@@ -326,5 +354,64 @@ test.describe('Splitter 交互', () => {
     await expect
       .poll(async () => firstPane.evaluate((pane) => pane.style.flexBasis))
       .not.toBe('0px')
+  })
+})
+
+test.describe('Form 交互', () => {
+  const submitForm = async (page: import('@playwright/test').Page) => {
+    await page.locator('#fixture-form-submit').click()
+  }
+
+  test('提交时应该展示必填与格式错误', async ({ page }) => {
+    await page.goto('/index.html?fixture=form&theme=light')
+    await waitForFixture(page)
+
+    const form = page.locator('#fixture-form')
+    const usernameItem = form.locator('ew-form-item').first()
+    const emailItem = form.locator('ew-form-item').nth(1)
+
+    await submitForm(page)
+
+    await expect(page.locator('#fixture-form-log')).toHaveText('表单：校验失败')
+    await expect(usernameItem.locator('.ew-form-item__error')).toHaveText('用户名不能为空')
+    await expect(emailItem.locator('.ew-form-item__error')).toHaveText('邮箱格式不正确')
+  })
+
+  test('修正字段后应该提交成功并同步表单模型', async ({ page }) => {
+    await page.goto('/index.html?fixture=form&theme=light')
+    await waitForFixture(page)
+
+    const form = page.locator('#fixture-form')
+    const usernameItem = form.locator('ew-form-item').first()
+    const emailItem = form.locator('ew-form-item').nth(1)
+
+    await usernameItem.locator('input').fill('water')
+    await emailItem.locator('input').fill('a@b.com')
+
+    const model = await form.evaluate((element) => (element as any).getModel())
+    expect(model.username).toBe('water')
+    expect(model.email).toBe('a@b.com')
+
+    await submitForm(page)
+
+    await expect(page.locator('#fixture-form-log')).toHaveText('表单：提交成功')
+    await expect(usernameItem.locator('.ew-form-item__error')).toHaveText('')
+  })
+
+  test('重置按钮应该清空错误并恢复初始值', async ({ page }) => {
+    await page.goto('/index.html?fixture=form&theme=light')
+    await waitForFixture(page)
+
+    const form = page.locator('#fixture-form')
+    const usernameItem = form.locator('ew-form-item').first()
+
+    await submitForm(page)
+    await expect(usernameItem.locator('.ew-form-item__error')).toHaveText('用户名不能为空')
+
+    await page.locator('#fixture-form-reset').click()
+
+    await expect(page.locator('#fixture-form-log')).toHaveText('表单：已重置')
+    await expect(usernameItem.locator('.ew-form-item__error')).toHaveText('')
+    await expect(usernameItem.locator('input')).toHaveValue('')
   })
 })

@@ -88,7 +88,8 @@ export default defineDocsConfig({
             { text: 'InputNumber 数字输入框', link: '/components/input-number' },
             { text: 'Checkbox 复选框', link: '/components/checkbox' },
             { text: 'Radio 单选框', link: '/components/radio' },
-            { text: 'Select 选择器', link: '/components/select' }
+            { text: 'Select 选择器', link: '/components/select' },
+            { text: 'Form 表单', link: '/components/form' }
           ]
         },
         {

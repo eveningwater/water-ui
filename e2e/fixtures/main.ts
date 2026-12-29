@@ -420,6 +420,43 @@ const fixtures: Record<string, string> = {
       </ew-splitter>
     </div>
   `,
+  form: `
+    <div class="fixture-row" style="align-items: flex-start; gap: 24px;">
+      <ew-form id="fixture-form" label-width="76px" model='{"username":"","email":"bad"}' style="width: 340px;">
+        <ew-form-item label="用户名" prop="username" required>
+          <ew-input placeholder="请输入用户名" clearable></ew-input>
+        </ew-form-item>
+        <ew-form-item label="邮箱" prop="email" rules='[{"type":"email","message":"邮箱格式不正确"}]'>
+          <ew-input value="bad"></ew-input>
+        </ew-form-item>
+        <ew-form-item label="备注" prop="remark" error="这是手动设置的错误信息">
+          <ew-input placeholder="带错误提示"></ew-input>
+        </ew-form-item>
+        <ew-form-item>
+          <ew-button type="primary" id="fixture-form-submit">提交</ew-button>
+          <ew-button id="fixture-form-reset" style="margin-left: 8px;">重置</ew-button>
+        </ew-form-item>
+      </ew-form>
+      <div style="width: 240px;">
+        <ew-form label-position="top">
+          <ew-form-item label="活动名称" prop="name">
+            <ew-input placeholder="top 对齐"></ew-input>
+          </ew-form-item>
+        </ew-form>
+        <ew-form inline>
+          <ew-form-item label="关键字" prop="keyword">
+            <ew-input placeholder="行内" style="width: 130px;"></ew-input>
+          </ew-form-item>
+        </ew-form>
+        <ew-form size="small" disabled model='{"username":"水"}'>
+          <ew-form-item label="禁用" prop="username">
+            <ew-input value="水"></ew-input>
+          </ew-form-item>
+        </ew-form>
+      </div>
+    </div>
+    <span class="fixture-label" id="fixture-form-log">表单：无操作</span>
+  `,
   tooltip: `
     <div class="fixture-row">
       <ew-tooltip id="fixture-tooltip-basic" content="暗色提示内容" placement="top" hide-after="0">
@@ -470,6 +507,27 @@ if (container) {
       | (HTMLElement & { setValue?: (value: string[]) => void })
       | null
     multiple?.setValue?.(['html', 'css'])
+  }
+
+  // 表单示例需要把按钮与表单方法连接起来
+  if (fixtureName === 'form') {
+    const form = container.querySelector('#fixture-form') as
+      | (HTMLElement & {
+          submit?: () => Promise<boolean>;
+          resetFields?: () => void;
+        })
+      | null;
+    const log = container.querySelector('#fixture-form-log');
+
+    container.querySelector('#fixture-form-submit')?.addEventListener('click', async () => {
+      const valid = await form?.submit?.();
+      if (log) log.textContent = valid ? '表单：提交成功' : '表单：校验失败';
+    });
+
+    container.querySelector('#fixture-form-reset')?.addEventListener('click', () => {
+      form?.resetFields?.();
+      if (log) log.textContent = '表单：已重置';
+    });
   }
 
   document.body.dataset.fixtureReady = 'true'

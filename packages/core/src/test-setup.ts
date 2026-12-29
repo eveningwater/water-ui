@@ -32,6 +32,8 @@ import './components/ew-select';
 import './components/ew-select/ew-select-option';
 import './components/ew-select/ew-select-option-group';
 import './components/ew-tooltip';
+import './components/ew-form';
+import './components/ew-form/ew-form-item';
 
 // 模拟浏览器环境
 beforeAll(() => {

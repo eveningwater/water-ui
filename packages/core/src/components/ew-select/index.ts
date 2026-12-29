@@ -953,9 +953,11 @@ export class EwSelect extends BaseComponent {
       this.wrapperElement.classList.add("ew-select__wrapper--focused");
     }
     if (this.dropdownElement) {
-      this.dropdownElement.classList.add("ew-select__dropdown--visible");
-      // 重新渲染下拉菜单内容
+      // 先渲染内容并完成定位（renderDropdown 内部会在展开时重新定位），
+      // 再切换可见状态：否则首帧会以 top: 0 / left: 0 的位置参与过渡，
+      // 看起来像是从左上角忽然出现
       this.renderDropdown();
+      this.dropdownElement.classList.add("ew-select__dropdown--visible");
       this.observeDropdownResize();
     }
     if (this.suffixElement) {

@@ -229,7 +229,11 @@ export const selectStyles = `
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
-    transition: all var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
+    /* 只过渡视觉属性，位置变化需要立即生效，避免从左上角滑入 */
+    transition:
+      opacity var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1)),
+      transform var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1)),
+      visibility var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
     max-height: 300px;
     overflow: hidden;
   }

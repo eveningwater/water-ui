@@ -10,7 +10,8 @@ export type {
   InputNumberProps, ContainerProps, HeaderProps, AsideProps, MainProps, FooterProps, RowProps,
   ColProps, IconProps, LinkProps, TextProps, ScrollbarProps, SpaceProps, SpaceItemProps,
   SplitterProps, SplitterPaneProps, SelectProps, SelectOptionProps, SelectOptionGroupProps,
-  TooltipPlacement, TooltipProps
+  TooltipPlacement, TooltipProps, FormLabelPosition, FormRuleTrigger, FormRule, FormRuleInput,
+  FormRules, FormProps, FormItemProps, FormValidateError, FormValidateResult
 } from './types';
 
 // 导出基础组件类
@@ -37,6 +38,8 @@ import './components/ew-checkbox/ew-checkbox-group';
 import './components/ew-col';
 import './components/ew-container';
 import './components/ew-container/ew-footer';
+import './components/ew-form';
+import './components/ew-form/ew-form-item';
 import './components/ew-container/ew-header';
 import './components/ew-icon';
 import './components/ew-input';
@@ -64,8 +67,8 @@ import './components/ew-tooltip';
 // 确保所有组件都已注册
 import {
   EwAside, EwButton, EwCheckbox, EwCheckboxButton, EwCheckboxGroup, EwCol, EwContainer,
-  EwFooter, EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwMain, EwModal, EwRadio,
-  EwRadioButton, EwRadioGroup, EwRow, EwScrollbar, EwSelect, EwSelectOption,
+  EwFooter, EwForm, EwFormItem, EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwMain,
+  EwModal, EwRadio, EwRadioButton, EwRadioGroup, EwRow, EwScrollbar, EwSelect, EwSelectOption,
   EwSelectOptionGroup, EwSpace, EwSpaceItem, EwSplitter, EwSplitterPane, EwTable,
   EwTableColumn, EwText, EwTooltip
 } from './components';
@@ -80,6 +83,8 @@ const components = [
   { name: 'ew-col', component: EwCol },
   { name: 'ew-container', component: EwContainer },
   { name: 'ew-footer', component: EwFooter },
+  { name: 'ew-form', component: EwForm },
+  { name: 'ew-form-item', component: EwFormItem },
   { name: 'ew-header', component: EwHeader },
   { name: 'ew-icon', component: EwIcon },
   { name: 'ew-input', component: EwInput },
