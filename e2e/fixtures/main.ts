@@ -168,6 +168,11 @@ const fixtures: Record<string, string> = {
         <ew-checkbox label="禁用二" value="b"></ew-checkbox>
       </ew-checkbox-group>
     </div>
+    <div class="fixture-row">
+      <ew-checkbox-button label="按钮复选框" value="a"></ew-checkbox-button>
+      <ew-checkbox-button label="选中按钮" value="b" checked></ew-checkbox-button>
+      <ew-checkbox-button label="禁用按钮" value="c" disabled></ew-checkbox-button>
+    </div>
   `,
   radio: `
     <div class="fixture-row">
@@ -206,6 +211,11 @@ const fixtures: Record<string, string> = {
         <ew-radio label="禁用二" value="n"></ew-radio>
       </ew-radio-group>
     </div>
+    <div class="fixture-row">
+      <ew-radio-button label="按钮单选" name="radio-button" value="1"></ew-radio-button>
+      <ew-radio-button label="已选中" name="radio-button" value="2" checked></ew-radio-button>
+      <ew-radio-button label="禁用" name="radio-button" value="3" disabled></ew-radio-button>
+    </div>
   `,
   select: `
     <div class="fixture-row">
@@ -237,6 +247,18 @@ const fixtures: Record<string, string> = {
       <ew-select placeholder="小尺寸" size="small" style="width: 160px;"></ew-select>
       <ew-select placeholder="默认尺寸" style="width: 160px;"></ew-select>
       <ew-select placeholder="大尺寸" size="large" style="width: 160px;"></ew-select>
+    </div>
+    <div class="fixture-row">
+      <ew-select id="fixture-select-grouped" placeholder="分组选择" style="width: 220px;">
+        <ew-select-option-group label="水果">
+          <ew-select-option value="apple" label="苹果"></ew-select-option>
+          <ew-select-option value="banana" label="香蕉"></ew-select-option>
+        </ew-select-option-group>
+        <ew-select-option-group label="蔬菜">
+          <ew-select-option value="tomato" label="番茄"></ew-select-option>
+          <ew-select-option value="potato" label="土豆"></ew-select-option>
+        </ew-select-option-group>
+      </ew-select>
     </div>
   `,
   table: `
@@ -363,6 +385,13 @@ const fixtures: Record<string, string> = {
       <ew-space fill size="12">
         <ew-button type="success" plain>等分 1</ew-button>
         <ew-button type="success" plain>等分 2</ew-button>
+      </ew-space>
+    </div>
+    <div class="fixture-row">
+      <ew-space size="small" align="center">
+        <ew-space-item><ew-button size="small">Item 1</ew-button></ew-space-item>
+        <ew-space-item><ew-button size="small">Item 2</ew-button></ew-space-item>
+        <ew-space-item><ew-button size="small">Item 3</ew-button></ew-space-item>
       </ew-space>
     </div>
   `,

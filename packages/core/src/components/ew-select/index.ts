@@ -25,6 +25,7 @@ export class EwSelect extends BaseComponent {
   private inputElement: HTMLInputElement | null = null;
   private clearButton: HTMLElement | null = null;
   private suffixElement: HTMLElement | null = null;
+  private dropdownResizeObserver: ResizeObserver | null = null;
   public remoteMethod?: (query: string) => void;
 
   protected initProps(): void {
@@ -285,6 +286,7 @@ export class EwSelect extends BaseComponent {
     if (this.isOpen) {
       this.dropdownElement?.classList.add("ew-select__dropdown--visible");
       this.updateDropdownPosition();
+      this.observeDropdownResize();
     }
   }
 
@@ -925,6 +927,25 @@ export class EwSelect extends BaseComponent {
     applyPosition(this.dropdownElement, result);
   }
 
+  /**
+   * 监听下拉面板尺寸变化（如多选底部统计、筛选结果变化）
+   * 尺寸变化后重新计算位置，避免向上弹出时覆盖触发元素
+   */
+  private observeDropdownResize(): void {
+    if (typeof ResizeObserver === "undefined" || !this.dropdownElement) return;
+
+    if (!this.dropdownResizeObserver) {
+      this.dropdownResizeObserver = new ResizeObserver(() => {
+        if (this.isOpen) {
+          this.updateDropdownPosition();
+        }
+      });
+    }
+
+    this.dropdownResizeObserver.disconnect();
+    this.dropdownResizeObserver.observe(this.dropdownElement);
+  }
+
   private openDropdown(): void {
     if (this.selectProps.disabled) return;
     this.isOpen = true;
@@ -935,6 +956,7 @@ export class EwSelect extends BaseComponent {
       this.dropdownElement.classList.add("ew-select__dropdown--visible");
       // 重新渲染下拉菜单内容
       this.renderDropdown();
+      this.observeDropdownResize();
     }
     if (this.suffixElement) {
       this.suffixElement.innerHTML = ArrowIcon({
@@ -952,6 +974,7 @@ export class EwSelect extends BaseComponent {
 
   private closeDropdown(): void {
     this.isOpen = false;
+    this.dropdownResizeObserver?.disconnect();
     if (this.wrapperElement) {
       this.wrapperElement.classList.remove("ew-select__wrapper--focused");
     }
@@ -1258,6 +1281,8 @@ export class EwSelect extends BaseComponent {
     document.removeEventListener("keydown", this.handleGlobalKeydown);
     window.removeEventListener("scroll", this.handleViewportChange, true);
     window.removeEventListener("resize", this.handleViewportChange);
+    this.dropdownResizeObserver?.disconnect();
+    this.dropdownResizeObserver = null;
   }
 
   private handleGlobalClick = (event: Event): void => {

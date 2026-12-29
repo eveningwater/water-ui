@@ -14,6 +14,7 @@ describe('EwSelect', () => {
       select.parentNode.removeChild(select);
     }
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('应该正确渲染选择器', async () => {
@@ -366,6 +367,38 @@ describe('EwSelect', () => {
 
       dropdownSpy.mockReturnValue(createRect({ width: 200, height: 60 }));
       select.setRemoteOptions([{ value: 'c', label: '选项C' }]);
+
+      expect(dropdown.style.top).toBe('336px');
+    });
+
+    it('下拉尺寸变化时应该重新定位', async () => {
+      const holder: { callback?: () => void } = {};
+      class MockResizeObserver {
+        constructor(callback: () => void) {
+          holder.callback = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+      vi.stubGlobal('ResizeObserver', MockResizeObserver);
+
+      await mount({ placement: 'top' });
+      const { wrapper, dropdown, dropdownSpy } = setupGeometry({
+        top: 400,
+        left: 50,
+        right: 250,
+        bottom: 436,
+        width: 200,
+        height: 36
+      });
+
+      wrapper.click();
+      await tick();
+      expect(dropdown.style.top).toBe('276px');
+
+      dropdownSpy.mockReturnValue(createRect({ width: 200, height: 60 }));
+      holder.callback?.();
 
       expect(dropdown.style.top).toBe('336px');
     });

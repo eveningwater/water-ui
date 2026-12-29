@@ -76,6 +76,51 @@ test.describe('Select 交互', () => {
     expect(Math.abs(dropdownBox.width - triggerBox.width)).toBeLessThanOrEqual(1)
     expect(Math.abs(dropdownBox.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1)
   })
+
+  test('下方空间不足时下拉面板应该翻转到上方', async ({ page }) => {
+    await page.goto('/index.html?fixture=select&theme=light')
+    await waitForFixture(page)
+
+    const select = page.locator('#fixture-select-basic')
+    // 把选择器固定到视口底部，模拟下方空间不足
+    await select.evaluate((element) => {
+      const host = element as HTMLElement
+      host.style.position = 'fixed'
+      host.style.left = '24px'
+      host.style.bottom = '12px'
+    })
+
+    await select.locator('.ew-select__wrapper').click()
+
+    const dropdown = select.locator('.ew-select__dropdown')
+    await expect(dropdown).toHaveAttribute('data-placement', 'top')
+    await page.waitForTimeout(260)
+
+    const triggerBox = (await select.locator('.ew-select__wrapper').boundingBox())!
+    const dropdownBox = (await dropdown.boundingBox())!
+
+    expect(dropdownBox.y + dropdownBox.height).toBeLessThanOrEqual(triggerBox.y - 3)
+  })
+
+  test('分组下拉应该渲染分组标题与选项', async ({ page }) => {
+    await page.goto('/index.html?fixture=select&theme=light')
+    await waitForFixture(page)
+
+    const select = page.locator('#fixture-select-grouped')
+    await select.locator('.ew-select__wrapper').click()
+
+    const dropdown = select.locator('.ew-select__dropdown')
+    await expect(dropdown).toHaveClass(/ew-select__dropdown--visible/)
+    await expect(dropdown.locator('.ew-select__option-group')).toHaveCount(2)
+    await expect(dropdown.locator('.ew-select__option-group-header').first()).toHaveText('水果')
+    await expect(dropdown.locator('.ew-select__option-group-header').last()).toHaveText('蔬菜')
+
+    await dropdown.locator('.ew-select__option').filter({ hasText: '香蕉' }).click()
+
+    await expect(select.locator('.ew-select__input')).toHaveValue('香蕉')
+    const value = await select.evaluate((element) => (element as any).getValue())
+    expect(value).toBe('banana')
+  })
 })
 
 test.describe('Input 交互', () => {
