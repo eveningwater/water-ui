@@ -44,6 +44,7 @@ import './components/ew-empty';
 import './components/ew-skeleton';
 import './components/ew-result';
 import './components/ew-loading';
+import './components/ew-pagination';
 import './components/ew-form';
 import './components/ew-form/ew-form-item';
 

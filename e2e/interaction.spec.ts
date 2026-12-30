@@ -1138,3 +1138,74 @@ test.describe('Loading 加载', () => {
     await expect(basic.locator('.ew-loading__mask')).toHaveCSS('position', 'absolute')
   })
 })
+
+test.describe('Pagination 分页', () => {
+  test('点击页码与上下页应该更新高亮并写入日志', async ({ page }) => {
+    await page.goto('/index.html?fixture=pagination&theme=light')
+    await waitForFixture(page)
+
+    const pagination = page.locator('#fixture-pagination-basic')
+    const active = pagination.locator('.ew-pagination__item--active')
+
+    await pagination.locator('.ew-pagination__item').nth(2).click()
+    await expect(active).toHaveText('3')
+    await expect(page.locator('#fixture-pagination-log')).toHaveText('分页：第 3 页')
+
+    await pagination.locator('.ew-pagination__btn--next').click()
+    await expect(active).toHaveText('4')
+
+    await pagination.locator('.ew-pagination__btn--prev').click()
+    await expect(active).toHaveText('3')
+
+    // 默认 10 页超出 pager-count，首尾页码固定并用省略号占位
+    await expect(pagination.locator('.ew-pagination__item')).toHaveCount(7)
+    await expect(pagination.locator('.ew-pagination__ellipsis')).toHaveCount(1)
+  })
+
+  test('完整布局应该支持切换每页条数与跳页', async ({ page }) => {
+    await page.goto('/index.html?fixture=pagination&theme=light')
+    await waitForFixture(page)
+
+    const pagination = page.locator('#fixture-pagination-full')
+
+    await expect(pagination.locator('.ew-pagination__total')).toHaveText('共 200 条')
+
+    await pagination.locator('.ew-pagination__sizes').selectOption('20')
+    await expect(pagination.locator('.ew-pagination__item').last()).toHaveText('10')
+    await expect(page.locator('#fixture-pagination-log')).toHaveText('分页：第 1 页 / 每页 20 条')
+
+    const input = pagination.locator('.ew-pagination__jumper-input')
+    await input.fill('4')
+    await input.press('Enter')
+    await expect(pagination.locator('.ew-pagination__item--active')).toHaveText('4')
+    await expect(page.locator('#fixture-pagination-log')).toHaveText('分页：第 4 页 / 每页 20 条')
+  })
+
+  test('background / small / disabled 应该生效', async ({ page }) => {
+    await page.goto('/index.html?fixture=pagination&theme=light')
+    await waitForFixture(page)
+
+    await expect(
+      page.locator('#fixture-pagination-background .ew-pagination__item--active')
+    ).toHaveCSS('color', 'rgb(255, 255, 255)')
+
+    await expect(
+      page.locator('#fixture-pagination-small .ew-pagination__item').first()
+    ).toHaveCSS('height', '24px')
+
+    const disabled = page.locator('#fixture-pagination-disabled')
+    await expect(disabled.locator('.ew-pagination__btn--next')).toBeDisabled()
+    await expect(disabled.locator('.ew-pagination__item').first()).toBeDisabled()
+  })
+
+  test('hide-on-single-page 应该随页数变化显示隐藏', async ({ page }) => {
+    await page.goto('/index.html?fixture=pagination&theme=light')
+    await waitForFixture(page)
+
+    const pagination = page.locator('#fixture-pagination-single')
+    await expect(pagination).toBeHidden()
+
+    await pagination.evaluate((element) => element.setAttribute('total', '50'))
+    await expect(pagination).toBeVisible()
+  })
+})

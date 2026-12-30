@@ -15,7 +15,7 @@ export type {
   AlertEffect, AlertProps, SwitchValue, SwitchProps, TagType, TagEffect, TagProps, CardShadow,
   CardProps, SkeletonProps, LoadingProps, ResultIconType, ResultProps, EmptyProps, AvatarShape,
   AvatarProps, BadgeType, BadgeProps, DividerDirection, DividerPosition, DividerProps,
-  ProgressType, ProgressStatus, ProgressProps
+  ProgressType, ProgressStatus, ProgressProps, PaginationProps
 } from './types';
 
 // 导出基础组件类
@@ -58,6 +58,7 @@ import './components/ew-link';
 import './components/ew-loading';
 import './components/ew-container/ew-main';
 import './components/ew-modal';
+import './components/ew-pagination';
 import './components/ew-progress';
 import './components/ew-radio';
 import './components/ew-radio-button';
@@ -84,10 +85,10 @@ import './components/ew-tooltip';
 import {
   EwAlert, EwAside, EwAvatar, EwBadge, EwButton, EwCard, EwCheckbox, EwCheckboxButton,
   EwCheckboxGroup, EwCol, EwContainer, EwDivider, EwEmpty, EwFooter, EwForm, EwFormItem,
-  EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwLoading, EwMain, EwModal, EwProgress,
-  EwRadio, EwRadioButton, EwRadioGroup, EwResult, EwRow, EwScrollbar, EwSelect, EwSelectOption,
-  EwSelectOptionGroup, EwSkeleton, EwSpace, EwSpaceItem, EwSplitter, EwSplitterPane, EwSwitch,
-  EwTable, EwTableColumn, EwTag, EwText, EwTooltip
+  EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwLoading, EwMain, EwModal, EwPagination,
+  EwProgress, EwRadio, EwRadioButton, EwRadioGroup, EwResult, EwRow, EwScrollbar, EwSelect,
+  EwSelectOption, EwSelectOptionGroup, EwSkeleton, EwSpace, EwSpaceItem, EwSplitter,
+  EwSplitterPane, EwSwitch, EwTable, EwTableColumn, EwTag, EwText, EwTooltip
 } from './components';
 
 // 手动注册组件（以防自动注册失败）
@@ -116,6 +117,7 @@ const components = [
   { name: 'ew-loading', component: EwLoading },
   { name: 'ew-main', component: EwMain },
   { name: 'ew-modal', component: EwModal },
+  { name: 'ew-pagination', component: EwPagination },
   { name: 'ew-progress', component: EwProgress },
   { name: 'ew-radio', component: EwRadio },
   { name: 'ew-radio-button', component: EwRadioButton },

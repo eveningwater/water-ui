@@ -834,6 +834,44 @@ const fixtures: Record<string, string> = {
       </ew-loading>
     </div>
     <span class="fixture-label" id="fixture-loading-log">加载：加载中</span>
+  `,
+  pagination: `
+    <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+      <ew-pagination id="fixture-pagination-basic" total="100" style="width: 100%;"></ew-pagination>
+      <ew-pagination
+        id="fixture-pagination-full"
+        total="200"
+        layout="total, sizes, prev, pager, next, jumper"
+        style="width: 100%;"
+      ></ew-pagination>
+      <ew-pagination
+        id="fixture-pagination-background"
+        total="120"
+        background
+        style="width: 100%;"
+      ></ew-pagination>
+      <ew-pagination
+        id="fixture-pagination-small"
+        total="500"
+        background
+        small
+        pager-count="5"
+        style="width: 100%;"
+      ></ew-pagination>
+      <ew-pagination
+        id="fixture-pagination-disabled"
+        total="100"
+        disabled
+        style="width: 100%;"
+      ></ew-pagination>
+      <ew-pagination
+        id="fixture-pagination-single"
+        total="8"
+        hide-on-single-page
+        style="width: 100%;"
+      ></ew-pagination>
+    </div>
+    <span class="fixture-label" id="fixture-pagination-log">分页：第 1 页</span>
   `
 }
 
@@ -942,6 +980,21 @@ if (container) {
 
     action?.addEventListener('click', () => {
       if (log) log.textContent = '结果页：已点击查看详情'
+    })
+  }
+
+  // 分页示例：把翻页与每页条数变化写到日志里
+  if (fixtureName === 'pagination') {
+    const log = container.querySelector('#fixture-pagination-log')
+
+    container.querySelector('#fixture-pagination-basic')?.addEventListener('current-change', (event) => {
+      const page = (event as CustomEvent).detail
+      if (log) log.textContent = `分页：第 ${page} 页`
+    })
+
+    container.querySelector('#fixture-pagination-full')?.addEventListener('change', (event) => {
+      const detail = (event as CustomEvent).detail
+      if (log) log.textContent = `分页：第 ${detail.currentPage} 页 / 每页 ${detail.pageSize} 条`
     })
   }
 

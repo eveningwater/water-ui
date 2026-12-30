@@ -30,7 +30,8 @@ const fixtures = [
   'divider',
   'progress',
   'result',
-  'loading'
+  'loading',
+  'pagination'
 ] as const
 const themes = ['light', 'dark'] as const
 

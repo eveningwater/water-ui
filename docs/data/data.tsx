@@ -2016,4 +2016,210 @@ const dividerEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '分割线上的文字内容' } }]
 }
 
-export default defineEntries([skeletonEntry, emptyEntry, avatarEntry, badgeEntry, tagEntry, cardEntry, dividerEntry, tableEntry, scrollbarEntry])
+const paginationEntry: WaterDocEntry = {
+  id: 'pagination',
+  group: 'data',
+  name: { zh: 'Pagination 分页' },
+  desc: {
+    zh: '数据量较多时用于分页展示，通过 total、page-size、current-page 控制状态，支持总数、每页条数选择、跳页、省略号页码与多种尺寸。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: '设置 total 与 page-size 即可渲染分页，默认展示上一页、页码与下一页；翻页时派发 current-change 事件。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-pagination id="demo-pagination-basic" total="100" style="width: 100%;"></ew-pagination>
+            <span class="water-demo__label" id="demo-pagination-log">当前页：1</span>
+          `}
+          setup={(root) => {
+            const pagination = root.querySelector('#demo-pagination-basic') as HTMLElement
+            const log = root.querySelector('#demo-pagination-log') as HTMLElement
+
+            const onChange = (event: Event) => {
+              log.textContent = `当前页：${(event as CustomEvent).detail}`
+            }
+
+            pagination.addEventListener('current-change', onChange)
+
+            return () => {
+              pagination.removeEventListener('current-change', onChange)
+            }
+          }}
+        />
+      ),
+      code: `<ew-pagination total="100" page-size="10"></ew-pagination>
+
+<script>
+  const pagination = document.querySelector('ew-pagination')
+  pagination.addEventListener('current-change', (event) => {
+    console.log('当前页：', event.detail)
+  })
+</script>`
+    },
+    {
+      title: { zh: '完整功能' },
+      desc: {
+        zh: 'layout 按顺序组合 total、sizes、prev、pager、next、jumper，change 事件同时返回当前页与每页条数。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-pagination
+              id="demo-pagination-full"
+              total="200"
+              layout="total, sizes, prev, pager, next, jumper"
+              style="width: 100%;"
+            ></ew-pagination>
+            <span class="water-demo__label" id="demo-pagination-full-log">等待操作...</span>
+          `}
+          setup={(root) => {
+            const pagination = root.querySelector('#demo-pagination-full') as HTMLElement
+            const log = root.querySelector('#demo-pagination-full-log') as HTMLElement
+
+            const onChange = (event: Event) => {
+              const detail = (event as CustomEvent).detail
+              log.textContent = `第 ${detail.currentPage} 页，每页 ${detail.pageSize} 条`
+            }
+
+            pagination.addEventListener('change', onChange)
+
+            return () => {
+              pagination.removeEventListener('change', onChange)
+            }
+          }}
+        />
+      ),
+      code: `<ew-pagination
+  total="200"
+  layout="total, sizes, prev, pager, next, jumper"
+></ew-pagination>
+
+<script>
+  const pagination = document.querySelector('ew-pagination')
+  pagination.addEventListener('change', (event) => {
+    console.log(event.detail.currentPage, event.detail.pageSize)
+  })
+</script>`
+    },
+    {
+      title: { zh: '背景与尺寸' },
+      desc: { zh: 'background 让页码带底色，激活项使用主色填充；small 使用更紧凑的尺寸。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-pagination total="120" background style="width: 100%;"></ew-pagination>
+            <ew-pagination total="120" background small style="width: 100%;"></ew-pagination>
+          `}
+        />
+      ),
+      code: `<ew-pagination total="120" background></ew-pagination>
+
+<!-- 小尺寸 -->
+<ew-pagination total="120" background small></ew-pagination>`
+    },
+    {
+      title: { zh: '页码数量与省略号' },
+      desc: {
+        zh: 'pager-count 控制页码按钮数量（5 - 21 的奇数，默认 7），页数超出时首尾页码固定、中间用省略号占位。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-pagination total="500" pager-count="5" style="width: 100%;"></ew-pagination>
+            <ew-pagination total="500" current-page="10" pager-count="9" style="width: 100%;"></ew-pagination>
+          `}
+        />
+      ),
+      code: `<ew-pagination total="500" pager-count="5"></ew-pagination>
+<ew-pagination total="500" current-page="10" pager-count="9"></ew-pagination>`
+    },
+    {
+      title: { zh: '禁用与单页隐藏' },
+      desc: {
+        zh: 'disabled 禁用整个分页；hide-on-single-page 在只有一页时自动隐藏，适合数据量较少的列表。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-pagination total="100" disabled style="width: 100%;"></ew-pagination>
+            <ew-pagination total="8" hide-on-single-page style="width: 100%;"></ew-pagination>
+            <span class="water-demo__label">上面的分页只有一页，已自动隐藏</span>
+          `}
+        />
+      ),
+      code: `<ew-pagination total="100" disabled></ew-pagination>
+
+<!-- 只有一页时隐藏 -->
+<ew-pagination total="8" hide-on-single-page></ew-pagination>`
+    }
+  ],
+  props: [
+    { name: 'total', type: 'number', default: '0', desc: { zh: '数据总条数' } },
+    { name: 'page-size', type: 'number', default: '10', desc: { zh: '每页条数' } },
+    { name: 'current-page', type: 'number', default: '1', desc: { zh: '当前页码，从 1 开始' } },
+    {
+      name: 'pager-count',
+      type: 'number',
+      default: '7',
+      desc: { zh: '页码按钮数量，5 - 21 之间的奇数，偶数会自动回退' }
+    },
+    {
+      name: 'layout',
+      type: 'string',
+      default: "'prev, pager, next'",
+      desc: { zh: '组合展示的内容，支持 total / sizes / prev / pager / next / jumper' }
+    },
+    {
+      name: 'page-sizes',
+      type: 'string',
+      default: "'10,20,30,40'",
+      desc: { zh: '每页条数候选值，逗号分隔' }
+    },
+    { name: 'background', type: 'boolean', default: 'false', desc: { zh: '页码是否带背景色' } },
+    { name: 'small', type: 'boolean', default: 'false', desc: { zh: '是否使用小尺寸' } },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用分页' } },
+    {
+      name: 'hide-on-single-page',
+      type: 'boolean',
+      default: 'false',
+      desc: { zh: '只有一页时是否隐藏分页' }
+    }
+  ],
+  events: [
+    { name: 'current-change', detail: 'number', desc: { zh: '当前页变化时触发，detail 为新页码' } },
+    { name: 'size-change', detail: 'number', desc: { zh: '每页条数变化时触发，detail 为新条数' } },
+    {
+      name: 'change',
+      detail: '{ currentPage, pageSize }',
+      desc: { zh: '页码或每页条数变化时触发' }
+    },
+    {
+      name: 'update:current-page',
+      detail: 'number',
+      desc: { zh: '当前页变化时派发，用于双向绑定' }
+    },
+    {
+      name: 'update:page-size',
+      detail: 'number',
+      desc: { zh: '每页条数变化时派发，用于双向绑定' }
+    }
+  ],
+  methods: [
+    { name: 'getCurrentPage()', desc: { zh: '获取当前页码' } },
+    { name: 'setCurrentPage(page)', desc: { zh: '设置当前页码，超出范围会自动裁剪' } },
+    { name: 'getPageSize()', desc: { zh: '获取每页条数' } },
+    { name: 'setPageSize(size)', desc: { zh: '设置每页条数，当前页超出新页数时自动裁剪' } },
+    { name: 'getTotalPages()', desc: { zh: '获取总页数' } }
+  ]
+}
+
+export default defineEntries([skeletonEntry, emptyEntry, avatarEntry, badgeEntry, tagEntry, cardEntry, dividerEntry, tableEntry, scrollbarEntry, paginationEntry])

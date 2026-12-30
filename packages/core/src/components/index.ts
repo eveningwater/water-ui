@@ -25,6 +25,7 @@ export { EwLink } from './ew-link';
 export { EwLoading } from './ew-loading';
 export { EwMain } from './ew-container/ew-main';
 export { EwModal } from './ew-modal';
+export { EwPagination } from './ew-pagination';
 export { EwProgress } from './ew-progress';
 export { EwRadio } from './ew-radio';
 export { EwRadioButton } from './ew-radio-button';

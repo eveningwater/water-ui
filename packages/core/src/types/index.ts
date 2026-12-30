@@ -752,3 +752,27 @@ export interface ProgressProps {
   /** 条纹流动动画，需要同时开启 striped */
   stripedFlow?: boolean;
 }
+
+// 分页组件属性
+export interface PaginationProps {
+  /** 数据总条数 */
+  total?: number;
+  /** 每页条数，默认 10 */
+  pageSize?: number;
+  /** 当前页码，从 1 开始 */
+  currentPage?: number;
+  /** 页码按钮数量，5 - 21 之间的奇数，默认 7 */
+  pagerCount?: number;
+  /** 需要展示的内容，逗号分隔或数组，支持 total / sizes / prev / pager / next / jumper */
+  layout?: string | string[];
+  /** 每页条数候选值，默认 [10, 20, 30, 40] */
+  pageSizes?: number[];
+  /** 页码是否带背景色 */
+  background?: boolean;
+  /** 是否使用小尺寸 */
+  small?: boolean;
+  /** 是否禁用 */
+  disabled?: boolean;
+  /** 只有一页时隐藏分页 */
+  hideOnSinglePage?: boolean;
+}
