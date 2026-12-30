@@ -971,3 +971,91 @@ test.describe('Skeleton 骨架屏', () => {
     await expect(skeleton.locator('.ew-skeleton__placeholder')).toBeHidden()
   })
 })
+
+test.describe('Result 结果页', () => {
+  test('icon 属性应该切换图标、图标颜色与语义角色', async ({ page }) => {
+    await page.goto('/index.html?fixture=result&theme=light')
+    await waitForFixture(page)
+
+    const result = page.locator('#fixture-result-success')
+    const icon = result.locator('.ew-result__icon')
+
+    const getRole = () =>
+      result.evaluate((element) =>
+        element.shadowRoot?.querySelector('.ew-result')?.getAttribute('role')
+      )
+    const getColor = () => icon.evaluate((element) => getComputedStyle(element).color)
+
+    expect(await getRole()).toBe('status')
+    const successColor = await getColor()
+
+    await result.evaluate((element) => element.setAttribute('icon', 'error'))
+
+    expect(await getRole()).toBe('alert')
+    // 图标颜色从成功色切换为错误色
+    expect(await getColor()).not.toBe(successColor)
+    // 错误图标由圆环与两条交叉线组成
+    const lineCount = await result.evaluate(
+      (element) => element.shadowRoot?.querySelectorAll('.ew-result__icon svg line').length
+    )
+    expect(lineCount).toBe(2)
+  })
+
+  test('title 与 sub-title 插槽应该优先于属性并支持富文本', async ({ page }) => {
+    await page.goto('/index.html?fixture=result&theme=light')
+    await waitForFixture(page)
+
+    const result = page.locator('#fixture-result-slots')
+
+    await expect(result.locator('[slot="title"]')).toBeVisible()
+    await expect(result.locator('[slot="title"]')).toHaveText('自定义标题插槽')
+    await expect(result.locator('[slot="sub-title"]')).toContainText('富文本')
+    // 有插槽标题时标题区域不应该被隐藏
+    expect(
+      await result.locator('.ew-result__title').evaluate((element) => getComputedStyle(element).display)
+    ).not.toBe('none')
+  })
+
+  test('icon 插槽存在时隐藏内置图标', async ({ page }) => {
+    await page.goto('/index.html?fixture=result&theme=light')
+    await waitForFixture(page)
+
+    const result = page.locator('#fixture-result-slots')
+
+    await expect(result.locator('[slot="icon"]')).toBeVisible()
+    const innerDisplay = await result
+      .locator('.ew-result__icon-inner')
+      .evaluate((element) => getComputedStyle(element).display)
+    expect(innerDisplay).toBe('none')
+  })
+
+  test('extra 插槽存在时才展示操作区，点击按钮写入日志', async ({ page }) => {
+    await page.goto('/index.html?fixture=result&theme=light')
+    await waitForFixture(page)
+
+    const basicExtra = page.locator('#fixture-result-info .ew-result__extra')
+    const slotExtra = page.locator('#fixture-result-slots .ew-result__extra')
+
+    expect(await basicExtra.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+    expect(await slotExtra.evaluate((element) => getComputedStyle(element).display)).toBe('block')
+
+    await page.locator('#fixture-result-action').click()
+    await expect(page.locator('#fixture-result-log')).toHaveText('结果页：已点击查看详情')
+  })
+
+  test('title 置空应该隐藏标题，sub-title 更新应该同步文字', async ({ page }) => {
+    await page.goto('/index.html?fixture=result&theme=light')
+    await waitForFixture(page)
+
+    const result = page.locator('#fixture-result-warning')
+    const title = result.locator('.ew-result__title')
+
+    await expect(title).toHaveText('有风险操作')
+
+    await result.evaluate((element) => element.setAttribute('title', ''))
+    expect(await title.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+
+    await result.evaluate((element) => element.setAttribute('sub-title', '网络已恢复，请继续操作。'))
+    await expect(result.locator('.ew-result__sub-title')).toHaveText('网络已恢复，请继续操作。')
+  })
+})

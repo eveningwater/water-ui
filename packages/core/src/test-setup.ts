@@ -42,6 +42,7 @@ import './components/ew-badge';
 import './components/ew-avatar';
 import './components/ew-empty';
 import './components/ew-skeleton';
+import './components/ew-result';
 import './components/ew-form';
 import './components/ew-form/ew-form-item';
 

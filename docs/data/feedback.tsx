@@ -1078,4 +1078,227 @@ const progressEntry: WaterDocEntry = {
   ]
 }
 
-export default defineEntries([modalEntry, tooltipEntry, alertEntry, progressEntry])
+const resultEntry: WaterDocEntry = {
+  id: 'result',
+  group: 'feedback',
+  name: { zh: 'Result 结果页' },
+  desc: {
+    zh: '用于反馈一系列操作任务的处理结果，内置成功、警告、信息、错误四种状态图标，支持标题、副标题与操作区插槽。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: '通过 icon 设置结果状态，可选 success、warning、info、error，图标颜色跟随状态对应的主题色。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-result
+              icon="success"
+              title="支付成功"
+              sub-title="订单号 202312300001，预计 3 个工作日内发货。"
+              style="width: 100%;"
+            ></ew-result>
+            <ew-result
+              icon="warning"
+              title="有风险操作"
+              sub-title="请确认当前账号已开启二次验证后再继续。"
+              style="width: 100%;"
+            ></ew-result>
+            <ew-result
+              icon="info"
+              title="暂无权限"
+              sub-title="请联系管理员开通对应的数据查看权限。"
+              style="width: 100%;"
+            ></ew-result>
+            <ew-result
+              icon="error"
+              title="提交失败"
+              sub-title="网络异常，请检查网络后重试。"
+              style="width: 100%;"
+            ></ew-result>
+          `}
+        />
+      ),
+      code: `<ew-result icon="success" title="支付成功" sub-title="订单号 202312300001"></ew-result>
+<ew-result icon="warning" title="有风险操作" sub-title="请先开启二次验证"></ew-result>
+<ew-result icon="info" title="暂无权限" sub-title="请联系管理员开通权限"></ew-result>
+<ew-result icon="error" title="提交失败" sub-title="网络异常，请稍后重试"></ew-result>`
+    },
+    {
+      title: { zh: '自定义图标' },
+      desc: {
+        zh: '通过 icon 插槽替换内置图标，图标容器尺寸由 --ew-result-icon-size 控制，默认 64px。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-result title="已加入收藏" sub-title="可以在个人中心的收藏列表查看。" style="width: 100%;">
+              <span
+                slot="icon"
+                style="display: inline-flex; width: 64px; height: 64px; color: #8b5cf6;"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width: 100%; height: 100%;">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                </svg>
+              </span>
+            </ew-result>
+          `}
+        />
+      ),
+      code: `<ew-result title="已加入收藏" sub-title="可以在个人中心的收藏列表查看。">
+  <span slot="icon" style="display: inline-flex; width: 64px; height: 64px; color: #8b5cf6;">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z" />
+    </svg>
+  </span>
+</ew-result>`
+    },
+    {
+      title: { zh: '标题与副标题插槽' },
+      desc: {
+        zh: 'title、sub-title 插槽支持富文本，未提供插槽时使用同名属性作为默认内容。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-result icon="success" style="width: 100%;">
+              <strong slot="title">发布成功</strong>
+              <span slot="sub-title">
+                版本 <strong>0.0.44</strong> 已发布，可前往
+                <ew-link type="primary" href="#/components/result">发布记录</ew-link>
+                查看详情。
+              </span>
+            </ew-result>
+          `}
+        />
+      ),
+      code: `<ew-result icon="success">
+  <strong slot="title">发布成功</strong>
+  <span slot="sub-title">
+    版本 <strong>0.0.44</strong> 已发布，可前往发布记录查看详情。
+  </span>
+</ew-result>`
+    },
+    {
+      title: { zh: '操作区' },
+      desc: {
+        zh: 'extra 插槽用于放置操作按钮，只有插槽存在内容时才会展示操作区。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-result
+              icon="error"
+              title="订单支付失败"
+              sub-title="银行卡余额不足，请更换支付方式后重试。"
+              style="width: 100%;"
+            >
+              <div slot="extra" style="display: flex; gap: 8px; justify-content: center;">
+                <ew-button id="demo-result-retry" type="primary" size="small">重新支付</ew-button>
+                <ew-button id="demo-result-back" size="small">返回订单</ew-button>
+              </div>
+            </ew-result>
+            <span class="water-demo__label" id="demo-result-log">等待操作...</span>
+          `}
+          setup={(root) => {
+            const retry = root.querySelector('#demo-result-retry') as HTMLElement
+            const back = root.querySelector('#demo-result-back') as HTMLElement
+            const log = root.querySelector('#demo-result-log') as HTMLElement
+
+            const onRetry = () => {
+              log.textContent = '已点击「重新支付」'
+            }
+            const onBack = () => {
+              log.textContent = '已点击「返回订单」'
+            }
+
+            retry.addEventListener('click', onRetry)
+            back.addEventListener('click', onBack)
+
+            return () => {
+              retry.removeEventListener('click', onRetry)
+              back.removeEventListener('click', onBack)
+            }
+          }}
+        />
+      ),
+      code: `<ew-result icon="error" title="订单支付失败" sub-title="银行卡余额不足">
+  <div slot="extra" style="display: flex; gap: 8px; justify-content: center;">
+    <ew-button type="primary" size="small">重新支付</ew-button>
+    <ew-button size="small">返回订单</ew-button>
+  </div>
+</ew-result>`
+    },
+    {
+      title: { zh: '动态切换状态' },
+      desc: {
+        zh: '修改 icon 属性即可切换状态，图标、图标颜色与无障碍角色会同步更新。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-button size="small" data-icon="success">success</ew-button>
+              <ew-button size="small" data-icon="warning">warning</ew-button>
+              <ew-button size="small" data-icon="info">info</ew-button>
+              <ew-button size="small" data-icon="error">error</ew-button>
+            </div>
+            <ew-result
+              id="demo-result-dynamic"
+              icon="info"
+              title="等待操作"
+              sub-title="点击上方按钮切换结果状态。"
+              style="width: 100%;"
+            ></ew-result>
+          `}
+          setup={(root) => {
+            const element = root.querySelector('#demo-result-dynamic') as HTMLElement
+            const buttons = Array.from(root.querySelectorAll('[data-icon]')) as HTMLElement[]
+
+            const onClick = (event: Event) => {
+              const icon = (event.currentTarget as HTMLElement).dataset.icon
+              if (!icon) return
+              element.setAttribute('icon', icon)
+            }
+
+            buttons.forEach((button) => button.addEventListener('click', onClick))
+
+            return () => {
+              buttons.forEach((button) => button.removeEventListener('click', onClick))
+            }
+          }}
+        />
+      ),
+      code: `<ew-result id="result" icon="info" title="等待操作"></ew-result>
+
+<script>
+  const result = document.getElementById('result')
+  result.setAttribute('icon', 'success')
+  result.setAttribute('title', '操作成功')
+</script>`
+    }
+  ],
+  props: [
+    {
+      name: 'icon',
+      type: "'success' | 'warning' | 'info' | 'error'",
+      default: "'info'",
+      desc: { zh: '结果状态，决定内置图标与图标颜色' }
+    },
+    { name: 'title', type: 'string', desc: { zh: '标题文本，也可以用 slot="title" 自定义' } },
+    { name: 'sub-title', type: 'string', desc: { zh: '副标题文本，也可以用 slot="sub-title" 自定义' } }
+  ],
+  slots: [
+    { name: 'icon', desc: { zh: '自定义图标，设置后覆盖内置图标' } },
+    { name: 'title', desc: { zh: '标题内容，优先级高于 title 属性' } },
+    { name: 'sub-title', desc: { zh: '副标题内容，优先级高于 sub-title 属性' } },
+    { name: 'extra', desc: { zh: '操作区内容，未提供时整个区域隐藏' } }
+  ]
+}
+
+export default defineEntries([modalEntry, tooltipEntry, alertEntry, progressEntry, resultEntry])
+

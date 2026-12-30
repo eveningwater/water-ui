@@ -13,8 +13,9 @@ export type {
   TooltipPlacement, TooltipProps, FormLabelPosition, FormRuleTrigger, FormRule, FormRuleInput,
   FormRules, FormProps, FormItemProps, FormValidateError, FormValidateResult, AlertType,
   AlertEffect, AlertProps, SwitchValue, SwitchProps, TagType, TagEffect, TagProps, CardShadow,
-  CardProps, SkeletonProps, EmptyProps, AvatarShape, AvatarProps, BadgeType, BadgeProps,
-  DividerDirection, DividerPosition, DividerProps, ProgressType, ProgressStatus, ProgressProps
+  CardProps, SkeletonProps, ResultIconType, ResultProps, EmptyProps, AvatarShape, AvatarProps,
+  BadgeType, BadgeProps, DividerDirection, DividerPosition, DividerProps, ProgressType,
+  ProgressStatus, ProgressProps
 } from './types';
 
 // 导出基础组件类
@@ -60,6 +61,7 @@ import './components/ew-progress';
 import './components/ew-radio';
 import './components/ew-radio-button';
 import './components/ew-radio-group';
+import './components/ew-result';
 import './components/ew-row';
 import './components/ew-scrollbar';
 import './components/ew-select';
@@ -82,7 +84,7 @@ import {
   EwAlert, EwAside, EwAvatar, EwBadge, EwButton, EwCard, EwCheckbox, EwCheckboxButton,
   EwCheckboxGroup, EwCol, EwContainer, EwDivider, EwEmpty, EwFooter, EwForm, EwFormItem,
   EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwMain, EwModal, EwProgress, EwRadio,
-  EwRadioButton, EwRadioGroup, EwRow, EwScrollbar, EwSelect, EwSelectOption,
+  EwRadioButton, EwRadioGroup, EwResult, EwRow, EwScrollbar, EwSelect, EwSelectOption,
   EwSelectOptionGroup, EwSkeleton, EwSpace, EwSpaceItem, EwSplitter, EwSplitterPane, EwSwitch,
   EwTable, EwTableColumn, EwTag, EwText, EwTooltip
 } from './components';
@@ -116,6 +118,7 @@ const components = [
   { name: 'ew-radio', component: EwRadio },
   { name: 'ew-radio-button', component: EwRadioButton },
   { name: 'ew-radio-group', component: EwRadioGroup },
+  { name: 'ew-result', component: EwResult },
   { name: 'ew-row', component: EwRow },
   { name: 'ew-scrollbar', component: EwScrollbar },
   { name: 'ew-select', component: EwSelect },

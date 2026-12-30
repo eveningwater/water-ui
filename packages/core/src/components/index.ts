@@ -28,6 +28,7 @@ export { EwProgress } from './ew-progress';
 export { EwRadio } from './ew-radio';
 export { EwRadioButton } from './ew-radio-button';
 export { EwRadioGroup } from './ew-radio-group';
+export { EwResult } from './ew-result';
 export { EwRow } from './ew-row';
 export { EwScrollbar } from './ew-scrollbar';
 export { EwSelect } from './ew-select';

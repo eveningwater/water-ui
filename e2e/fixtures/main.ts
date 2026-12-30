@@ -11,6 +11,9 @@ const avatarImageAlt = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 // 空状态自定义图片同样使用内联 SVG
 const emptyImage = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='36' rx='4' fill='%23f1f5f9' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M8 24h48' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='15' cy='19' r='1.6' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='19' r='1.6' fill='%2338bdf8'/%3E%3C/svg%3E`
 
+// 结果页自定义图标插槽使用内联 SVG
+const resultIcon = `<svg viewBox='0 0 24 24' fill='currentColor' style='width: 100%; height: 100%;'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>`
+
 const fixtures: Record<string, string> = {
   button: `
     <div class="fixture-row">
@@ -753,6 +756,46 @@ const fixtures: Record<string, string> = {
         <ew-button>默认显示</ew-button>
       </ew-tooltip>
     </div>
+  `,
+  result: `
+    <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+      <ew-result
+        id="fixture-result-success"
+        icon="success"
+        title="支付成功"
+        sub-title="订单号 202312300001，预计 3 个工作日内发货。"
+      ></ew-result>
+      <ew-result
+        id="fixture-result-warning"
+        icon="warning"
+        title="有风险操作"
+        sub-title="请确认账号已开启二次验证。"
+      ></ew-result>
+      <ew-result
+        id="fixture-result-info"
+        icon="info"
+        title="暂无权限"
+        sub-title="请联系管理员开通对应权限。"
+      ></ew-result>
+      <ew-result
+        id="fixture-result-error"
+        icon="error"
+        title="提交失败"
+        sub-title="网络异常，请稍后重试。"
+      ></ew-result>
+      <ew-result id="fixture-result-slots" icon="success">
+        <span slot="icon" style="display: inline-flex; width: 64px; height: 64px; color: #8b5cf6;">
+          ${resultIcon}
+        </span>
+        <strong slot="title">自定义标题插槽</strong>
+        <span slot="sub-title">副标题支持 <strong>富文本</strong> 内容。</span>
+        <div slot="extra" style="display: flex; gap: 8px; justify-content: center;">
+          <ew-button id="fixture-result-action" type="primary" size="small">查看详情</ew-button>
+          <ew-button size="small">返回首页</ew-button>
+        </div>
+      </ew-result>
+    </div>
+    <span class="fixture-label" id="fixture-result-log">结果页：等待操作</span>
   `
 }
 
@@ -851,6 +894,16 @@ if (container) {
     avatar?.addEventListener('error', (event) => {
       const detail = (event as CustomEvent).detail
       if (log) log.textContent = `头像：加载失败 ${detail?.src ?? ''}`
+    })
+  }
+
+  // 结果页示例：点击操作按钮后写入日志
+  if (fixtureName === 'result') {
+    const log = container.querySelector('#fixture-result-log')
+    const action = container.querySelector('#fixture-result-action')
+
+    action?.addEventListener('click', () => {
+      if (log) log.textContent = '结果页：已点击查看详情'
     })
   }
 

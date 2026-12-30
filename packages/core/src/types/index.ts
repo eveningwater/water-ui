@@ -634,6 +634,19 @@ export interface SkeletonProps {
   title?: boolean;
 }
 
+// 结果页图标类型
+export type ResultIconType = 'success' | 'warning' | 'info' | 'error';
+
+// 结果页组件属性
+export interface ResultProps {
+  /** 图标类型，决定内置图标与图标颜色 */
+  icon?: ResultIconType;
+  /** 标题文字，也可以用 slot="title" 自定义 */
+  title?: string;
+  /** 副标题文字，也可以用 slot="sub-title" 自定义 */
+  subTitle?: string;
+}
+
 // 空状态组件属性
 export interface EmptyProps {
   /** 描述文字，显式传空字符串可隐藏描述 */
