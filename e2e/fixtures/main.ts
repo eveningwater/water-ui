@@ -457,6 +457,137 @@ const fixtures: Record<string, string> = {
     </div>
     <span class="fixture-label" id="fixture-form-log">表单：无操作</span>
   `,
+  alert: `
+    <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+      <ew-alert
+        title="配置已保存"
+        type="success"
+        show-icon
+        description="新的主题配置已生效，刷新页面后仍然保持。"
+      ></ew-alert>
+      <ew-alert title="这是一条普通提示" type="info"></ew-alert>
+      <ew-alert title="请求失败，请稍后重试" type="error" effect="dark" show-icon></ew-alert>
+      <ew-alert
+        id="fixture-alert-closable"
+        title="可关闭提示"
+        type="warning"
+        show-icon
+        closable
+        description="点击右侧关闭按钮会派发 close 事件。"
+      ></ew-alert>
+      <ew-alert
+        id="fixture-alert-close-text"
+        title="自定义关闭文案"
+        type="info"
+        closable
+        close-text="知道了"
+      ></ew-alert>
+      <ew-alert id="fixture-alert-slot" type="success" show-icon>
+        <span slot="title">插槽标题</span>
+        插槽描述内容，由默认插槽提供。
+      </ew-alert>
+    </div>
+    <span class="fixture-label" id="fixture-alert-log">提示：未关闭</span>
+  `,
+  switch: `
+    <div class="fixture-row" style="align-items: center; gap: 12px; width: 100%;">
+      <ew-switch></ew-switch>
+      <ew-switch checked></ew-switch>
+      <ew-switch disabled></ew-switch>
+      <ew-switch disabled checked></ew-switch>
+      <ew-switch loading></ew-switch>
+    </div>
+    <div class="fixture-row" style="align-items: center; gap: 12px; width: 100%; margin-top: 16px;">
+      <ew-switch active-text="开" inactive-text="关"></ew-switch>
+      <ew-switch active-text="启用" inactive-text="停用" checked></ew-switch>
+      <ew-switch active-text="开" inactive-text="关" inline-prompt checked></ew-switch>
+      <ew-switch active-text="ON" inactive-text="OFF" inline-prompt width="60"></ew-switch>
+    </div>
+    <div class="fixture-row" style="align-items: center; gap: 12px; width: 100%; margin-top: 16px;">
+      <ew-switch id="fixture-switch-toggle" active-color="#16a34a" inactive-color="#94a3b8"></ew-switch>
+      <ew-switch width="60" checked></ew-switch>
+      <ew-switch size="small" checked></ew-switch>
+      <ew-switch size="large" checked></ew-switch>
+      <ew-switch id="fixture-switch-blocked"></ew-switch>
+    </div>
+    <ew-form
+      id="fixture-switch-form"
+      label-width="72px"
+      model='{"enabled":false}'
+      style="margin-top: 16px;"
+    >
+      <ew-form-item label="启用" prop="enabled">
+        <ew-switch id="fixture-switch-form-item" active-text="开" inactive-text="关"></ew-switch>
+      </ew-form-item>
+    </ew-form>
+    <span class="fixture-label" id="fixture-switch-log">开关：关闭</span>
+  `,
+  tag: `
+    <div class="fixture-row" style="align-items: center; gap: 8px; flex-wrap: wrap; width: 100%;">
+      <ew-tag>默认</ew-tag>
+      <ew-tag type="success">成功</ew-tag>
+      <ew-tag type="info">信息</ew-tag>
+      <ew-tag type="warning">警告</ew-tag>
+      <ew-tag type="danger">危险</ew-tag>
+      <ew-tag type="danger" effect="dark">深色</ew-tag>
+      <ew-tag effect="plain">描边</ew-tag>
+      <ew-tag color="#8b5cf6">紫色</ew-tag>
+    </div>
+    <div class="fixture-row" style="align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; margin-top: 16px;">
+      <ew-tag size="small">小号</ew-tag>
+      <ew-tag size="large">大号</ew-tag>
+      <ew-tag round>圆角</ew-tag>
+      <ew-tag round type="success" effect="dark" closable>圆角可关闭</ew-tag>
+      <ew-tag id="fixture-tag-closable" type="warning" closable>可关闭</ew-tag>
+      <ew-tag id="fixture-tag-disabled" disabled closable>禁用</ew-tag>
+    </div>
+    <span class="fixture-label" id="fixture-tag-log">标签：未关闭</span>
+  `,
+  card: `
+    <div class="fixture-row" style="align-items: flex-start; gap: 16px; width: 100%;">
+      <ew-card header="基础卡片" style="flex: 1;">
+        卡片内容可以是任意 HTML 结构，例如一段说明文字。
+      </ew-card>
+      <ew-card id="fixture-card-slots" style="flex: 1;">
+        <span slot="header">自定义头部</span>
+        正文内容使用默认插槽。
+        <div slot="footer" style="display: flex; gap: 8px;">
+          <ew-button size="small" type="primary">查看</ew-button>
+          <ew-button size="small">取消</ew-button>
+        </div>
+      </ew-card>
+      <ew-card header="无内边距" body-style="padding: 0" style="flex: 1;">
+        <div style="height: 60px; background: linear-gradient(135deg, #38bdf8, #6366f1);"></div>
+        <div style="padding: 12px 20px;">内容区移除了默认内边距</div>
+      </ew-card>
+    </div>
+    <div class="fixture-row" style="align-items: stretch; gap: 16px; width: 100%; margin-top: 16px;">
+      <ew-card header="always" style="flex: 1;">始终显示阴影</ew-card>
+      <ew-card id="fixture-card-hover" header="hover" shadow="hover" style="flex: 1;">
+        鼠标移入显示阴影
+      </ew-card>
+      <ew-card header="never" shadow="never" style="flex: 1;">不显示阴影</ew-card>
+    </div>
+  `,
+  divider: `
+    <div style="width: 100%;">
+      <div>默认分割线下方的内容</div>
+      <ew-divider></ew-divider>
+      <div>分隔后的内容</div>
+      <ew-divider id="fixture-divider-left" content-position="left">左侧文字</ew-divider>
+      <ew-divider id="fixture-divider-center">居中文字</ew-divider>
+      <ew-divider content-position="right">右侧文字</ew-divider>
+      <ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
+      <ew-divider border-style="dotted" style="--ew-divider-width: 2px;">点线</ew-divider>
+      <div style="margin-top: 16px;">
+        <span>文字 A</span>
+        <ew-divider id="fixture-divider-vertical" direction="vertical"></ew-divider>
+        <span>文字 B</span>
+        <ew-divider direction="vertical"></ew-divider>
+        <span>文字 C</span>
+      </div>
+    </div>
+  `,
   tooltip: `
     <div class="fixture-row">
       <ew-tooltip id="fixture-tooltip-basic" content="暗色提示内容" placement="top" hide-after="0">
@@ -528,6 +659,49 @@ if (container) {
       form?.resetFields?.();
       if (log) log.textContent = '表单：已重置';
     });
+  }
+
+  // 提示示例需要把关闭事件写到日志里
+  if (fixtureName === 'alert') {
+    const log = container.querySelector('#fixture-alert-log')
+
+    container.querySelectorAll('ew-alert').forEach((alert) => {
+      alert.addEventListener('close', (event) => {
+        const detail = (event as CustomEvent).detail
+        if (log) log.textContent = `提示：已关闭 ${detail?.title || ''}`
+      })
+    })
+  }
+
+  // 开关示例需要把切换结果写到日志里，并演示 beforeChange 拦截
+  if (fixtureName === 'switch') {
+    const log = container.querySelector('#fixture-switch-log')
+    const toggle = container.querySelector('#fixture-switch-toggle')
+
+    toggle?.addEventListener('change', (event) => {
+      const value = (event as CustomEvent).detail
+      if (log) log.textContent = `开关：${value ? '打开' : '关闭'}`
+    })
+
+    const blocked = container.querySelector('#fixture-switch-blocked') as
+      | (HTMLElement & { beforeChange?: (value: boolean) => boolean })
+      | null
+    if (blocked) {
+      blocked.beforeChange = () => false
+    }
+  }
+
+  // 标签示例：关闭后由使用方移除节点，并把关闭内容写到日志里
+  if (fixtureName === 'tag') {
+    const log = container.querySelector('#fixture-tag-log')
+
+    container.querySelectorAll('ew-tag[closable]').forEach((tag) => {
+      tag.addEventListener('close', (event) => {
+        const detail = (event as CustomEvent).detail
+        if (log) log.textContent = `标签：已关闭 ${detail?.text || ''}`
+        tag.remove()
+      })
+    })
   }
 
   document.body.dataset.fixtureReady = 'true'

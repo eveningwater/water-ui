@@ -32,6 +32,11 @@ import './components/ew-select';
 import './components/ew-select/ew-select-option';
 import './components/ew-select/ew-select-option-group';
 import './components/ew-tooltip';
+import './components/ew-alert';
+import './components/ew-switch';
+import './components/ew-tag';
+import './components/ew-card';
+import './components/ew-divider';
 import './components/ew-form';
 import './components/ew-form/ew-form-item';
 

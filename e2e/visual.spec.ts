@@ -18,7 +18,12 @@ const fixtures = [
   'grid',
   'space',
   'splitter',
-  'form'
+  'form',
+  'alert',
+  'switch',
+  'tag',
+  'card',
+  'divider'
 ] as const
 const themes = ['light', 'dark'] as const
 

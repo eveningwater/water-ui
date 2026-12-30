@@ -2034,12 +2034,249 @@ item.setError('服务端返回的错误')`
   ]
 }
 
+const switchEntry: WaterDocEntry = {
+  id: 'switch',
+  group: 'form',
+  name: { zh: 'Switch 开关' },
+  desc: {
+    zh: '表示两种互斥状态的切换，支持自定义开关值、文案、颜色与尺寸，可通过 beforeChange 在切换前做异步拦截。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: 'checked 表示默认打开；需要受控时使用 model-value，值等于 active-value 即视为打开，切换后派发 change 事件。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch id="demo-switch-basic"></ew-switch>
+            <ew-switch checked></ew-switch>
+            <ew-switch model-value="true"></ew-switch>
+            <span class="water-demo__label" id="demo-switch-basic-log">当前：关闭</span>
+          `}
+          setup={(root) => {
+            const switcher = root.querySelector('#demo-switch-basic') as HTMLElement
+            const log = root.querySelector('#demo-switch-basic-log') as HTMLElement
+
+            const onChange = (event: Event) => {
+              const value = (event as CustomEvent).detail
+              log.textContent = `当前：${value ? '打开' : '关闭'}`
+            }
+
+            switcher.addEventListener('change', onChange)
+            return () => switcher.removeEventListener('change', onChange)
+          }}
+        />
+      ),
+      code: `<ew-switch checked></ew-switch>
+<ew-switch model-value="true"></ew-switch>
+
+<script>
+  const switcher = document.querySelector('ew-switch')
+  switcher.addEventListener('change', (event) => {
+    console.log('当前值：', event.detail)
+  })
+</script>`
+    },
+    {
+      title: { zh: '禁用与加载' },
+      desc: { zh: 'disabled 禁止交互，loading 会展示加载图标并阻止切换。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch disabled></ew-switch>
+            <ew-switch disabled checked></ew-switch>
+            <ew-switch loading></ew-switch>
+            <ew-switch loading checked></ew-switch>
+          `}
+        />
+      ),
+      code: `<ew-switch disabled></ew-switch>
+<ew-switch disabled checked></ew-switch>
+<ew-switch loading></ew-switch>
+<ew-switch loading checked></ew-switch>`
+    },
+    {
+      title: { zh: '文案' },
+      desc: {
+        zh: 'active-text / inactive-text 默认显示在轨道两侧，设置 inline-prompt 后显示在轨道内部。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch active-text="开" inactive-text="关"></ew-switch>
+            <ew-switch active-text="启用" inactive-text="停用" checked></ew-switch>
+            <ew-switch active-text="开" inactive-text="关" inline-prompt checked></ew-switch>
+            <ew-switch active-text="ON" inactive-text="OFF" inline-prompt></ew-switch>
+          `}
+        />
+      ),
+      code: `<ew-switch active-text="开" inactive-text="关"></ew-switch>
+<ew-switch active-text="开" inactive-text="关" inline-prompt checked></ew-switch>`
+    },
+    {
+      title: { zh: '自定义颜色与宽度' },
+      desc: { zh: 'active-color / inactive-color 覆盖轨道颜色，width 以像素为单位调整轨道宽度。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch active-color="#16a34a" inactive-color="#94a3b8" checked></ew-switch>
+            <ew-switch active-color="#f97316" inactive-color="#e2e8f0"></ew-switch>
+            <ew-switch width="60" checked></ew-switch>
+            <ew-switch width="60" active-text="开" inactive-text="关" inline-prompt></ew-switch>
+          `}
+        />
+      ),
+      code: `<ew-switch active-color="#16a34a" inactive-color="#94a3b8" checked></ew-switch>
+<ew-switch width="60" active-text="开" inactive-text="关" inline-prompt></ew-switch>`
+    },
+    {
+      title: { zh: '自定义开关值' },
+      desc: {
+        zh: '默认打开为 true、关闭为 false，通过 active-value / inactive-value 可以改用字符串或数字。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch active-value="on" inactive-value="off"></ew-switch>
+            <ew-switch active-value="1" inactive-value="0" checked></ew-switch>
+            <span class="water-demo__label" id="demo-switch-value-log">当前值：off</span>
+          `}
+          setup={(root) => {
+            const switcher = root.querySelector('ew-switch') as HTMLElement
+            const log = root.querySelector('#demo-switch-value-log') as HTMLElement
+
+            const onChange = (event: Event) => {
+              log.textContent = `当前值：${String((event as CustomEvent).detail)}`
+            }
+
+            switcher.addEventListener('change', onChange)
+            return () => switcher.removeEventListener('change', onChange)
+          }}
+        />
+      ),
+      code: `<ew-switch active-value="on" inactive-value="off"></ew-switch>
+<ew-switch active-value="1" inactive-value="0" checked></ew-switch>`
+    },
+    {
+      title: { zh: '阻止切换' },
+      desc: {
+        zh: 'beforeChange 在切换前执行，返回 false 或 resolve(false) 即取消本次切换，适合二次确认、接口校验等场景。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-switch id="demo-switch-before" active-text="需要确认" inactive-text="关闭"></ew-switch>
+            <span class="water-demo__label" id="demo-switch-before-log">打开前会等待 600ms 校验</span>
+          `}
+          setup={(root) => {
+            const switcher = root.querySelector('#demo-switch-before') as any
+            const log = root.querySelector('#demo-switch-before-log') as HTMLElement
+
+            switcher.beforeChange = async (value: boolean) => {
+              log.textContent = '正在校验...'
+              await new Promise((resolve) => setTimeout(resolve, 600))
+              log.textContent = value ? '校验通过，已打开' : '已关闭'
+              return true
+            }
+
+            return () => {
+              switcher.beforeChange = undefined
+            }
+          }}
+        />
+      ),
+      code: `const switcher = document.querySelector('ew-switch')
+
+switcher.beforeChange = async (value) => {
+  const ok = await confirm('确认切换吗？')
+  return ok
+}`
+    },
+    {
+      title: { zh: '表单配合' },
+      desc: {
+        zh: '放在 ew-form-item 中时，开关的切换会自动同步到表单模型，表单的 disabled 与 size 也会下发给开关。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-form id="demo-switch-form" label-width="96px" model='{"enabled":false,"notify":true}'>
+              <ew-form-item label="启用功能" prop="enabled">
+                <ew-switch active-text="开" inactive-text="关"></ew-switch>
+              </ew-form-item>
+              <ew-form-item label="接收通知" prop="notify">
+                <ew-switch></ew-switch>
+              </ew-form-item>
+            </ew-form>
+            <span class="water-demo__label" id="demo-switch-form-log">模型：{"enabled":false,"notify":true}</span>
+          `}
+          setup={(root) => {
+            const form = root.querySelector('#demo-switch-form') as any
+            const log = root.querySelector('#demo-switch-form-log') as HTMLElement
+            const switches = Array.from(root.querySelectorAll('ew-switch'))
+
+            const onChange = () => {
+              log.textContent = `模型：${JSON.stringify(form.getModel())}`
+            }
+
+            switches.forEach((item) => item.addEventListener('change', onChange))
+            return () => switches.forEach((item) => item.removeEventListener('change', onChange))
+          }}
+        />
+      ),
+      code: `<ew-form model='{"enabled":false}'>
+  <ew-form-item label="启用功能" prop="enabled">
+    <ew-switch active-text="开" inactive-text="关"></ew-switch>
+  </ew-form-item>
+</ew-form>`
+    }
+  ],
+  props: [
+    { name: 'model-value', type: 'boolean | string | number', desc: { zh: '当前值，等于 active-value 时视为打开；value 为别名' } },
+    { name: 'checked', type: 'boolean', default: 'false', desc: { zh: '非受控场景下表示默认打开' } },
+    { name: 'active-value', type: 'boolean | string | number', default: 'true', desc: { zh: '打开时的值' } },
+    { name: 'inactive-value', type: 'boolean | string | number', default: 'false', desc: { zh: '关闭时的值' } },
+    { name: 'active-text', type: 'string', desc: { zh: '打开时的文案' } },
+    { name: 'inactive-text', type: 'string', desc: { zh: '关闭时的文案' } },
+    { name: 'inline-prompt', type: 'boolean', default: 'false', desc: { zh: '文案是否显示在轨道内部' } },
+    { name: 'active-color', type: 'string', desc: { zh: '打开时的轨道颜色' } },
+    { name: 'inactive-color', type: 'string', desc: { zh: '关闭时的轨道颜色' } },
+    { name: 'width', type: 'number', desc: { zh: '轨道宽度（px）' } },
+    { name: 'loading', type: 'boolean', default: 'false', desc: { zh: '是否加载中，加载时阻止切换' } },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用' } },
+    { name: 'size', type: "'small' | 'medium' | 'large'", default: "'medium'", desc: { zh: '开关尺寸' } },
+    { name: 'name', type: 'string', desc: { zh: '按钮的 name 属性' } }
+  ],
+  events: [
+    { name: 'change', detail: 'boolean | string | number', desc: { zh: '切换后触发，detail 为切换后的值' } },
+    { name: 'input', detail: 'boolean | string | number', desc: { zh: '与 change 同步触发，便于与表单联动' } }
+  ],
+  methods: [
+    { name: 'getValue()', desc: { zh: '获取当前值（打开为 active-value，关闭为 inactive-value）' } },
+    { name: 'getChecked()', desc: { zh: '获取当前是否打开' } },
+    { name: 'setValue(value, emit?)', desc: { zh: '设置当前值，emit 为 true 时派发 change / input 事件' } },
+    { name: 'toggle()', desc: { zh: '切换状态并派发事件' } },
+    { name: 'focus()', desc: { zh: '让开关获得焦点' } },
+    { name: 'beforeChange', desc: { zh: 'JS 属性，切换前的钩子，返回 false 可阻止切换' } }
+  ]
+}
+
 export default defineEntries([
   inputEntry,
   inputNumberEntry,
   checkboxEntry,
   radioEntry,
   selectEntry,
-  formEntry
+  formEntry,
+  switchEntry
 ])
 

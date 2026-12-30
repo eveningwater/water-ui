@@ -1,13 +1,16 @@
 // 该文件由 scripts/generate-entry.ts 自动生成，请勿手动修改
 
 // 导出所有组件
+export { EwAlert } from './ew-alert';
 export { EwAside } from './ew-container/ew-aside';
 export { EwButton } from './ew-button';
+export { EwCard } from './ew-card';
 export { EwCheckbox } from './ew-checkbox';
 export { EwCheckboxButton } from './ew-checkbox-button';
 export { EwCheckboxGroup } from './ew-checkbox/ew-checkbox-group';
 export { EwCol } from './ew-col';
 export { EwContainer } from './ew-container';
+export { EwDivider } from './ew-divider';
 export { EwFooter } from './ew-container/ew-footer';
 export { EwForm } from './ew-form';
 export { EwFormItem } from './ew-form/ew-form-item';
@@ -30,7 +33,9 @@ export { EwSpace } from './ew-space';
 export { EwSpaceItem } from './ew-space/ew-space-item';
 export { EwSplitter } from './ew-splitter';
 export { EwSplitterPane } from './ew-splitter/ew-splitter-pane';
+export { EwSwitch } from './ew-switch';
 export { EwTable } from './ew-table';
 export { EwTableColumn } from './ew-table/ew-table-column';
+export { EwTag } from './ew-tag';
 export { EwText } from './ew-text';
 export { EwTooltip } from './ew-tooltip';

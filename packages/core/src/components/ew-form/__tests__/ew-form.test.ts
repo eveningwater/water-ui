@@ -367,6 +367,19 @@ describe('EwForm', () => {
       expect(number.hasAttribute('size')).toBe(false);
     });
 
+    it('size 应该同步控件行高变量，保证标签与控件对齐', async () => {
+      form = await buildForm({ size: 'small' });
+      expect(form.style.getPropertyValue('--ew-form-control-height')).toBe('28px');
+
+      form.setAttribute('size', 'large');
+      await tick();
+      expect(form.style.getPropertyValue('--ew-form-control-height')).toBe('44px');
+
+      form.removeAttribute('size');
+      await tick();
+      expect(form.style.getPropertyValue('--ew-form-control-height')).toBe('');
+    });
+
     it('disabled 应该下发给子控件并在取消后恢复', async () => {
       form = await buildForm();
 

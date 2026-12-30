@@ -8,7 +8,11 @@ import {
   ArrowIcon,
   SearchIcon,
   CalendarIcon,
-  ClockIcon
+  ClockIcon,
+  SuccessIcon,
+  InfoIcon,
+  WarningIcon,
+  ErrorIcon
 } from '../icons';
 
 describe('Icons', () => {
@@ -16,9 +20,9 @@ describe('Icons', () => {
     it('应该生成加载图标SVG', () => {
       const svg = LoadingIcon({ size: '16px' });
       expect(svg).toContain('<svg');
-      expect(svg).toContain('class="ew-loading-spinner"');
-      expect(svg).toContain('width="16px"');
-      expect(svg).toContain('height="16px"');
+      expect(svg).toContain('ew-loading-spinner');
+      expect(svg).toContain('width: 16px');
+      expect(svg).toContain('height: 16px');
     });
   });
 
@@ -86,15 +90,47 @@ describe('Icons', () => {
     });
   });
 
+  describe('状态图标', () => {
+    it('SuccessIcon 应该生成成功图标', () => {
+      const svg = SuccessIcon({ size: '20px' });
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('width: 20px');
+      expect(svg).toContain('polyline');
+    });
+
+    it('InfoIcon 应该生成信息图标', () => {
+      const svg = InfoIcon({ size: '20px' });
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('<circle');
+    });
+
+    it('WarningIcon 应该生成警告图标', () => {
+      const svg = WarningIcon({ size: '20px' });
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('path');
+    });
+
+    it('ErrorIcon 应该生成错误图标', () => {
+      const svg = ErrorIcon({ size: '20px' });
+      expect(svg).toContain('<svg');
+      expect(svg).toContain('line');
+    });
+
+    it('状态图标应该支持自定义颜色', () => {
+      expect(SuccessIcon({ color: '#10b981' })).toContain('color: #10b981');
+      expect(ErrorIcon({ color: '#ef4444' })).toContain('color: #ef4444');
+    });
+  });
+
   describe('图标尺寸', () => {
     it('应该支持不同的尺寸', () => {
       const smallIcon = LoadingIcon({ size: '12px' });
       const largeIcon = LoadingIcon({ size: '24px' });
       
-      expect(smallIcon).toContain('width="12px"');
-      expect(smallIcon).toContain('height="12px"');
-      expect(largeIcon).toContain('width="24px"');
-      expect(largeIcon).toContain('height="24px"');
+      expect(smallIcon).toContain('width: 12px');
+      expect(smallIcon).toContain('height: 12px');
+      expect(largeIcon).toContain('width: 24px');
+      expect(largeIcon).toContain('height: 24px');
     });
   });
 }); 

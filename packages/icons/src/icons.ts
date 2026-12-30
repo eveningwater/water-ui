@@ -193,6 +193,53 @@ export const HomeIcon = (props: IconProps = {}): string => {
   `;
 };
 
+// 成功图标
+export const SuccessIcon = (props: IconProps = {}): string => {
+  const { size = '16px', color = 'currentColor', class: className = '' } = props;
+  return `
+    <svg class="${className}" style="width: ${size}; height: ${size}; color: ${color};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <polyline points="7,12.5 10.5,16 17,8.5"></polyline>
+    </svg>
+  `;
+};
+
+// 信息图标
+export const InfoIcon = (props: IconProps = {}): string => {
+  const { size = '16px', color = 'currentColor', class: className = '' } = props;
+  return `
+    <svg class="${className}" style="width: ${size}; height: ${size}; color: ${color};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="10.5" x2="12" y2="17"></line>
+      <circle cx="12" cy="7" r="1"></circle>
+    </svg>
+  `;
+};
+
+// 警告图标
+export const WarningIcon = (props: IconProps = {}): string => {
+  const { size = '16px', color = 'currentColor', class: className = '' } = props;
+  return `
+    <svg class="${className}" style="width: ${size}; height: ${size}; color: ${color};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+      <line x1="12" y1="9" x2="12" y2="13.5"></line>
+      <circle cx="12" cy="17" r="1"></circle>
+    </svg>
+  `;
+};
+
+// 错误图标
+export const ErrorIcon = (props: IconProps = {}): string => {
+  const { size = '16px', color = 'currentColor', class: className = '' } = props;
+  return `
+    <svg class="${className}" style="width: ${size}; height: ${size}; color: ${color};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="15" y1="9" x2="9" y2="15"></line>
+      <line x1="9" y1="9" x2="15" y2="15"></line>
+    </svg>
+  `;
+};
+
 // 导出所有图标
 export const Icons = {
   Loading: LoadingIcon,
@@ -210,5 +257,9 @@ export const Icons = {
   ExternalLink: ExternalLinkIcon,
   Mail: MailIcon,
   Settings: SettingsIcon,
-  Home: HomeIcon
+  Home: HomeIcon,
+  Success: SuccessIcon,
+  Info: InfoIcon,
+  Warning: WarningIcon,
+  Error: ErrorIcon
 }; 

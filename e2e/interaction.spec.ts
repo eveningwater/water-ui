@@ -415,3 +415,181 @@ test.describe('Form 交互', () => {
     await expect(usernameItem.locator('input')).toHaveValue('')
   })
 })
+
+test.describe('Alert 交互', () => {
+  test('点击关闭按钮应该隐藏提示并派发 close 事件', async ({ page }) => {
+    await page.goto('/index.html?fixture=alert&theme=light')
+    await waitForFixture(page)
+
+    const alert = page.locator('#fixture-alert-closable')
+    await expect(alert).toBeVisible()
+
+    await alert.locator('.ew-alert__close-btn').click()
+
+    await expect(alert).toBeHidden()
+    await expect(page.locator('#fixture-alert-log')).toHaveText('提示：已关闭 可关闭提示')
+
+    // 重新打开后应该恢复显示
+    await alert.evaluate((element) => (element as any).open())
+    await expect(alert).toBeVisible()
+  })
+
+  test('close-text 应该替换关闭图标', async ({ page }) => {
+    await page.goto('/index.html?fixture=alert&theme=light')
+    await waitForFixture(page)
+
+    const alert = page.locator('#fixture-alert-close-text')
+    const closeButton = alert.locator('.ew-alert__close-btn')
+
+    await expect(closeButton).toHaveText('知道了')
+    await expect(closeButton.locator('svg')).toHaveCount(0)
+
+    await closeButton.click()
+    await expect(alert).toBeHidden()
+    await expect(page.locator('#fixture-alert-log')).toHaveText('提示：已关闭 自定义关闭文案')
+  })
+})
+
+test.describe('Switch 交互', () => {
+  test('点击应该切换状态并派发 change 事件', async ({ page }) => {
+    await page.goto('/index.html?fixture=switch&theme=light')
+    await waitForFixture(page)
+
+    const switcher = page.locator('#fixture-switch-toggle')
+    const button = switcher.locator('.ew-switch')
+
+    await expect(button).toHaveAttribute('aria-checked', 'false')
+
+    await button.click()
+
+    await expect(button).toHaveAttribute('aria-checked', 'true')
+    await expect(page.locator('#fixture-switch-log')).toHaveText('开关：打开')
+
+    await button.click()
+
+    await expect(button).toHaveAttribute('aria-checked', 'false')
+    await expect(page.locator('#fixture-switch-log')).toHaveText('开关：关闭')
+  })
+
+  test('beforeChange 返回 false 时应该阻止切换', async ({ page }) => {
+    await page.goto('/index.html?fixture=switch&theme=light')
+    await waitForFixture(page)
+
+    const button = page.locator('#fixture-switch-blocked').locator('.ew-switch')
+
+    await expect(button).toHaveAttribute('aria-checked', 'false')
+    await button.click()
+    await expect(button).toHaveAttribute('aria-checked', 'false')
+  })
+
+  test('表单中的开关应该同步到表单模型', async ({ page }) => {
+    await page.goto('/index.html?fixture=switch&theme=light')
+    await waitForFixture(page)
+
+    const switcher = page.locator('#fixture-switch-form-item')
+    const form = page.locator('#fixture-switch-form')
+
+    await expect
+      .poll(async () => form.evaluate((element) => (element as any).getModel().enabled))
+      .toBe(false)
+
+    await switcher.locator('.ew-switch').click()
+
+    await expect
+      .poll(async () => form.evaluate((element) => (element as any).getModel().enabled))
+      .toBe(true)
+  })
+})
+
+test.describe('Tag 交互', () => {
+  test('点击关闭按钮应该派发 close 事件并由使用方移除标签', async ({ page }) => {
+    await page.goto('/index.html?fixture=tag&theme=light')
+    await waitForFixture(page)
+
+    const tag = page.locator('#fixture-tag-closable')
+    await expect(tag).toBeVisible()
+
+    await tag.locator('.ew-tag__close').click()
+
+    await expect(page.locator('#fixture-tag-log')).toHaveText('标签：已关闭 可关闭')
+    await expect(tag).toHaveCount(0)
+  })
+
+  test('禁用标签不应该展示关闭按钮', async ({ page }) => {
+    await page.goto('/index.html?fixture=tag&theme=light')
+    await waitForFixture(page)
+
+    const tag = page.locator('#fixture-tag-disabled')
+
+    await expect(tag).toBeVisible()
+    await expect(tag.locator('.ew-tag__close')).toBeHidden()
+  })
+})
+
+test.describe('Card 交互', () => {
+  test('hover 阴影应该只在鼠标移入后出现', async ({ page }) => {
+    await page.goto('/index.html?fixture=card&theme=light')
+    await waitForFixture(page)
+
+    const card = page.locator('#fixture-card-hover')
+    const shadow = () =>
+      card.evaluate((element) => {
+        const root = element.shadowRoot?.querySelector('.ew-card')
+        return root ? getComputedStyle(root).boxShadow : ''
+      })
+
+    expect(await shadow()).toBe('none')
+
+    await card.hover()
+
+    await expect.poll(shadow).not.toBe('none')
+  })
+
+  test('header 与 footer 插槽应该正常渲染', async ({ page }) => {
+    await page.goto('/index.html?fixture=card&theme=light')
+    await waitForFixture(page)
+
+    const card = page.locator('#fixture-card-slots')
+
+    // 插槽内容属于宿主 light DOM，因此断言在宿主上而不是 shadow 内的容器
+    await expect(card.locator('.ew-card__header')).toBeVisible()
+    await expect(card.locator('.ew-card__footer')).toBeVisible()
+    await expect(card).toContainText('自定义头部')
+    await expect(card).toContainText('查看')
+    await expect(card).toContainText('正文内容使用默认插槽')
+  })
+})
+
+test.describe('Divider 交互', () => {
+  test('文字位置应该影响文字在分割线上的偏移', async ({ page }) => {
+    await page.goto('/index.html?fixture=divider&theme=light')
+    await waitForFixture(page)
+
+    const measure = (selector: string) =>
+      page.locator(selector).evaluate((element) => {
+        const root = element.shadowRoot?.querySelector('.ew-divider') as HTMLElement
+        const text = element.shadowRoot?.querySelector('.ew-divider__text') as HTMLElement
+        const rootRect = root.getBoundingClientRect()
+        const textRect = text.getBoundingClientRect()
+        return { offset: textRect.left - rootRect.left, width: rootRect.width }
+      })
+
+    const left = await measure('#fixture-divider-left')
+    const center = await measure('#fixture-divider-center')
+
+    // 左侧文字应贴左，居中文字应在中间
+    expect(left.offset).toBeLessThan(left.width * 0.2)
+    expect(center.offset).toBeGreaterThan(center.width * 0.3)
+  })
+
+  test('垂直分割线应该保持 inline 布局且高度大于宽度', async ({ page }) => {
+    await page.goto('/index.html?fixture=divider&theme=light')
+    await waitForFixture(page)
+
+    const vertical = page.locator('#fixture-divider-vertical')
+    const box = (await vertical.boundingBox())!
+
+    expect(box.height).toBeGreaterThan(box.width)
+    await expect(vertical.locator('.ew-divider')).toHaveAttribute('aria-orientation', 'vertical')
+  })
+})

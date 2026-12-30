@@ -887,4 +887,488 @@ const scrollbarEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '滚动内容' } }]
 }
 
-export default defineEntries([tableEntry, scrollbarEntry])
+const tagEntry: WaterDocEntry = {
+  id: 'tag',
+  group: 'data',
+  name: { zh: 'Tag 标签' },
+  desc: {
+    zh: '用于标记和选择，支持五种类型、三种主题、尺寸、圆角、自定义颜色与可关闭能力。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: 'type 控制颜色，默认 primary；配合 slot 传入标签内容。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tag>标签一</ew-tag>
+            <ew-tag type="success">成功</ew-tag>
+            <ew-tag type="info">信息</ew-tag>
+            <ew-tag type="warning">警告</ew-tag>
+            <ew-tag type="danger">危险</ew-tag>
+          `}
+        />
+      ),
+      code: `<ew-tag>标签一</ew-tag>
+<ew-tag type="success">成功</ew-tag>
+<ew-tag type="info">信息</ew-tag>
+<ew-tag type="warning">警告</ew-tag>
+<ew-tag type="danger">危险</ew-tag>`
+    },
+    {
+      title: { zh: '主题' },
+      desc: {
+        zh: 'effect 支持 light（默认浅色底）、dark（实色底）与 plain（描边），可以组合不同类型使用。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tag effect="dark">深色</ew-tag>
+            <ew-tag effect="dark" type="success">深色</ew-tag>
+            <ew-tag effect="dark" type="warning">深色</ew-tag>
+            <ew-tag effect="dark" type="danger">深色</ew-tag>
+            <ew-tag effect="plain">描边</ew-tag>
+            <ew-tag effect="plain" type="success">描边</ew-tag>
+            <ew-tag effect="plain" type="info">描边</ew-tag>
+            <ew-tag effect="plain" type="danger">描边</ew-tag>
+          `}
+        />
+      ),
+      code: `<ew-tag effect="dark">深色</ew-tag>
+<ew-tag effect="plain" type="success">描边</ew-tag>`
+    },
+    {
+      title: { zh: '尺寸与圆角' },
+      desc: { zh: 'size 支持 small、medium（默认）与 large，round 生成胶囊样式。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tag size="small">小号</ew-tag>
+            <ew-tag>默认</ew-tag>
+            <ew-tag size="large">大号</ew-tag>
+            <ew-tag round>圆角</ew-tag>
+            <ew-tag round type="success" effect="dark">圆角</ew-tag>
+            <ew-tag round type="warning" effect="plain" size="large">圆角大号</ew-tag>
+          `}
+        />
+      ),
+      code: `<ew-tag size="small">小号</ew-tag>
+<ew-tag size="large">大号</ew-tag>
+<ew-tag round type="success" effect="dark">圆角</ew-tag>`
+    },
+    {
+      title: { zh: '可关闭' },
+      desc: {
+        zh: '设置 closable 显示关闭按钮，点击派发 close 事件（detail 为 { text }），由使用方决定是否移除节点。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row" id="demo-tag-list">
+              <ew-tag closable>前端</ew-tag>
+              <ew-tag closable type="success">后端</ew-tag>
+              <ew-tag closable type="warning">设计</ew-tag>
+              <ew-tag closable type="danger">测试</ew-tag>
+            </div>
+            <div class="water-demo-row">
+              <ew-button size="small" id="demo-tag-reset">恢复全部</ew-button>
+              <span class="water-demo__label" id="demo-tag-log">点击标签右侧 × 关闭</span>
+            </div>
+          `}
+          setup={(root) => {
+            const list = root.querySelector('#demo-tag-list') as HTMLElement
+            const log = root.querySelector('#demo-tag-log') as HTMLElement
+            const reset = root.querySelector('#demo-tag-reset') as HTMLElement
+            const initial = list.innerHTML
+
+            const onClose = (event: Event) => {
+              const detail = (event as CustomEvent).detail
+              log.textContent = `已关闭：${detail?.text || ''}`
+              ;(event.target as HTMLElement).remove()
+            }
+            const onReset = () => {
+              list.innerHTML = initial
+              log.textContent = '已恢复全部标签'
+            }
+
+            list.addEventListener('close', onClose)
+            reset.addEventListener('click', onReset)
+
+            return () => {
+              list.removeEventListener('close', onClose)
+              reset.removeEventListener('click', onReset)
+            }
+          }}
+        />
+      ),
+      code: `const tag = document.querySelector('ew-tag')
+
+tag.addEventListener('close', (event) => {
+  console.log('关闭的标签：', event.detail.text)
+  event.target.remove()
+})`
+    },
+    {
+      title: { zh: '动态添加' },
+      desc: { zh: '标签是独立的自定义元素，可以按需创建、插入与移除。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row" id="demo-tag-dynamic">
+              <ew-tag closable>默认标签</ew-tag>
+            </div>
+            <div class="water-demo-row">
+              <ew-input id="demo-tag-input" placeholder="输入标签内容" size="small" style="width: 160px;"></ew-input>
+              <ew-button size="small" type="primary" id="demo-tag-add">添加标签</ew-button>
+            </div>
+          `}
+          setup={(root) => {
+            const list = root.querySelector('#demo-tag-dynamic') as HTMLElement
+            const input = root.querySelector('#demo-tag-input') as HTMLElement
+            const add = root.querySelector('#demo-tag-add') as HTMLElement
+
+            const onClose = (event: Event) => {
+              ;(event.target as HTMLElement).remove()
+            }
+
+            const onAdd = () => {
+              const inner = input.shadowRoot?.querySelector('input')
+              const text = (inner?.value || '').trim()
+              if (!text) return
+
+              const tag = document.createElement('ew-tag')
+              tag.setAttribute('closable', '')
+              tag.setAttribute('type', 'success')
+              tag.textContent = text
+              list.appendChild(tag)
+
+              if (inner) {
+                inner.value = ''
+              }
+            }
+
+            list.addEventListener('close', onClose)
+            add.addEventListener('click', onAdd)
+
+            return () => {
+              list.removeEventListener('close', onClose)
+              add.removeEventListener('click', onAdd)
+            }
+          }}
+        />
+      ),
+      code: `const tag = document.createElement('ew-tag')
+tag.setAttribute('closable', '')
+tag.setAttribute('type', 'success')
+tag.textContent = '新标签'
+
+document.querySelector('#tag-list').appendChild(tag)`
+    },
+    {
+      title: { zh: '自定义颜色' },
+      desc: { zh: 'color 可以直接指定背景色，此时文字自动使用白色，适合品牌色场景。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-tag color="#8b5cf6">紫色</ew-tag>
+            <ew-tag color="#0f766e">墨绿</ew-tag>
+            <ew-tag color="#f97316">橙色</ew-tag>
+            <ew-tag color="#334155" closable>深灰</ew-tag>
+          `}
+        />
+      ),
+      code: `<ew-tag color="#8b5cf6">紫色</ew-tag>
+<ew-tag color="#334155" closable>深灰</ew-tag>`
+    }
+  ],
+  props: [
+    {
+      name: 'type',
+      type: "'primary' | 'success' | 'info' | 'warning' | 'danger'",
+      default: "'primary'",
+      desc: { zh: '标签类型，error 是 danger 的别名' }
+    },
+    {
+      name: 'effect',
+      type: "'light' | 'dark' | 'plain'",
+      default: "'light'",
+      desc: { zh: '主题，light 为浅色底，dark 为实色底，plain 为描边' }
+    },
+    { name: 'size', type: "'small' | 'medium' | 'large'", default: "'medium'", desc: { zh: '标签尺寸' } },
+    { name: 'closable', type: 'boolean', default: 'false', desc: { zh: '是否显示关闭按钮' } },
+    { name: 'round', type: 'boolean', default: 'false', desc: { zh: '是否为胶囊样式' } },
+    { name: 'color', type: 'string', desc: { zh: '自定义背景色，设置后文字为白色' } },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: { zh: '是否禁用，禁用后不可关闭' } }
+  ],
+  events: [
+    { name: 'close', detail: '{ text }', desc: { zh: '点击关闭按钮或调用 close() 时触发，由使用方决定是否移除节点' } }
+  ],
+  methods: [
+    { name: 'close()', desc: { zh: '主动关闭标签并派发 close 事件' } },
+    { name: 'getText()', desc: { zh: '获取标签文本内容' } }
+  ],
+  slots: [{ name: 'default', desc: { zh: '标签内容' } }]
+}
+
+const cardEntry: WaterDocEntry = {
+  id: 'card',
+  group: 'data',
+  name: { zh: 'Card 卡片' },
+  desc: {
+    zh: '承载信息的通用容器，支持头部、底部、阴影与无内边距等配置，可作为列表、详情、面板等场景的基础布局单元。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '通过 header 设置头部标题，默认内容区有 20px 内边距。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-card header="卡片标题" style="width: 100%;">
+              卡片内容可以是任意 HTML 结构，例如一段说明文字。
+            </ew-card>
+          `}
+        />
+      ),
+      code: `<ew-card header="卡片标题">
+  卡片内容可以是任意 HTML 结构，例如一段说明文字。
+</ew-card>`
+    },
+    {
+      title: { zh: '阴影' },
+      desc: { zh: 'shadow 支持 always（默认）、hover 与 never，hover 在鼠标移入时展示阴影。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row" style="width: 100%; align-items: stretch; gap: 16px;">
+              <ew-card header="always" style="flex: 1;">
+                始终显示阴影
+              </ew-card>
+              <ew-card header="hover" shadow="hover" style="flex: 1;">
+                鼠标移入显示阴影
+              </ew-card>
+              <ew-card header="never" shadow="never" style="flex: 1;">
+                不显示阴影
+              </ew-card>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-card header="always">始终显示阴影</ew-card>
+<ew-card header="hover" shadow="hover">鼠标移入显示阴影</ew-card>
+<ew-card header="never" shadow="never">不显示阴影</ew-card>`
+    },
+    {
+      title: { zh: '自定义头部与底部' },
+      desc: { zh: '使用 slot="header" 与 slot="footer" 可以放操作按钮、链接等内容。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-card style="width: 100%;">
+              <span slot="header" style="display: flex; align-items: center; gap: 8px;">
+                项目进度
+                <ew-tag size="small" type="success">进行中</ew-tag>
+              </span>
+              <div style="line-height: 1.8;">
+                当前已完成 8 个页面，剩余 2 个页面待验收。
+              </div>
+              <div slot="footer" style="display: flex; gap: 8px;">
+                <ew-button size="small" type="primary">查看详情</ew-button>
+                <ew-button size="small">稍后处理</ew-button>
+              </div>
+            </ew-card>
+          `}
+        />
+      ),
+      code: `<ew-card>
+  <span slot="header">项目进度</span>
+  当前已完成 8 个页面，剩余 2 个页面待验收。
+  <div slot="footer">
+    <ew-button size="small" type="primary">查看详情</ew-button>
+  </div>
+</ew-card>`
+    },
+    {
+      title: { zh: '无内边距' },
+      desc: { zh: 'body-style 可以直接覆盖内容区样式，常用于图片、表格等需要铺满的场景。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-card header="带图片的卡片" body-style="padding: 0" style="width: 100%;">
+              <div
+                style="height: 120px; background: linear-gradient(135deg, #38bdf8, #6366f1);"
+              ></div>
+              <div style="padding: 16px 20px;">
+                内容区移除默认内边距后，图片可以完整铺满卡片宽度。
+              </div>
+            </ew-card>
+          `}
+        />
+      ),
+      code: `<ew-card header="带图片的卡片" body-style="padding: 0">
+  <img src="cover.png" style="width: 100%; display: block;" />
+</ew-card>`
+    },
+    {
+      title: { zh: '卡片列表' },
+      desc: { zh: '结合数组渲染即可快速搭建卡片列表，配合 hover 阴影有更好的交互反馈。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <div
+              style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%;"
+            >
+              <ew-card header="组件数量" shadow="hover">36 个基础组件已交付</ew-card>
+              <ew-card header="单元测试" shadow="hover">覆盖全部属性、事件与公共方法</ew-card>
+              <ew-card header="视觉回归" shadow="hover">亮色与暗色主题均有快照守护</ew-card>
+            </div>
+          `}
+        />
+      ),
+      code: `<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+  <ew-card header="组件数量" shadow="hover">36 个基础组件已交付</ew-card>
+</div>`
+    }
+  ],
+  props: [
+    { name: 'header', type: 'string', desc: { zh: '头部标题，也可以用 slot="header" 自定义' } },
+    { name: 'footer', type: 'string', desc: { zh: '底部内容，也可以用 slot="footer" 自定义' } },
+    {
+      name: 'shadow',
+      type: "'always' | 'hover' | 'never'",
+      default: "'always'",
+      desc: { zh: '阴影出现时机' }
+    },
+    { name: 'body-style', type: 'string', desc: { zh: '内容区行内样式，例如 padding: 0' } }
+  ],
+  slots: [
+    { name: 'default', desc: { zh: '卡片内容' } },
+    { name: 'header', desc: { zh: '自定义头部，提供后覆盖 header 属性' } },
+    { name: 'footer', desc: { zh: '自定义底部，提供后覆盖 footer 属性' } }
+  ]
+}
+
+const dividerEntry: WaterDocEntry = {
+  id: 'divider',
+  group: 'data',
+  name: { zh: 'Divider 分割线' },
+  desc: {
+    zh: '用于分隔不同内容区块，支持水平与垂直两个方向、文字位置以及虚线等线条样式。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '默认渲染一条水平分割线，可以配合文字内容划分区块。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <div style="width: 100%;">
+              上方内容
+              <ew-divider></ew-divider>
+              下方内容
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-divider></ew-divider>`
+    },
+    {
+      title: { zh: '带文字' },
+      desc: { zh: '默认插槽内容会显示在分割线上，并自动把线条分成两段。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <div style="width: 100%;">
+              <ew-divider>默认居中</ew-divider>
+            </div>
+          `}
+        />
+      ),
+      code: `<ew-divider>默认居中</ew-divider>`
+    },
+    {
+      title: { zh: '文字位置' },
+      desc: { zh: 'content-position 支持 left、center（默认）与 right。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-divider content-position="left">左侧文字</ew-divider>
+            <ew-divider>居中文字</ew-divider>
+            <ew-divider content-position="right">右侧文字</ew-divider>
+          `}
+        />
+      ),
+      code: `<ew-divider content-position="left">左侧文字</ew-divider>
+<ew-divider content-position="right">右侧文字</ew-divider>`
+    },
+    {
+      title: { zh: '线条样式' },
+      desc: {
+        zh: 'border-style 传入任意 CSS border-style；1px 下虚线/点线不容易分辨，可以配合 --ew-divider-width 调粗线条。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-divider style="--ew-divider-width: 2px;"></ew-divider>
+            <ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
+            <ew-divider border-style="dotted" style="--ew-divider-width: 2px;">点线</ew-divider>
+            <ew-divider border-style="double" style="--ew-divider-width: 4px;"></ew-divider>
+          `}
+        />
+      ),
+      code: `<ew-divider style="--ew-divider-width: 2px;"></ew-divider>
+<ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
+<ew-divider border-style="dotted" style="--ew-divider-width: 2px;">点线</ew-divider>`
+    },
+    {
+      title: { zh: '垂直分割' },
+      desc: { zh: 'direction="vertical" 用于行内元素之间，宿主会自动切换为 inline 布局。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <span>文字 A</span>
+            <ew-divider direction="vertical"></ew-divider>
+            <span>文字 B</span>
+            <ew-divider direction="vertical"></ew-divider>
+            <span>文字 C</span>
+          `}
+        />
+      ),
+      code: `<span>文字 A</span>
+<ew-divider direction="vertical"></ew-divider>
+<span>文字 B</span>`
+    }
+  ],
+  props: [
+    {
+      name: 'direction',
+      type: "'horizontal' | 'vertical'",
+      default: "'horizontal'",
+      desc: { zh: '分割线方向，vertical 用于行内文字之间' }
+    },
+    {
+      name: 'border-style',
+      type: 'string',
+      default: "'solid'",
+      desc: { zh: '线条样式，支持任意 CSS border-style' }
+    },
+    {
+      name: 'content-position',
+      type: "'left' | 'center' | 'right'",
+      default: "'center'",
+      desc: { zh: '文字位置，仅水平分割线有效' }
+    }
+  ],
+  slots: [{ name: 'default', desc: { zh: '分割线上的文字内容' } }]
+}
+
+export default defineEntries([tagEntry, cardEntry, dividerEntry, tableEntry, scrollbarEntry])

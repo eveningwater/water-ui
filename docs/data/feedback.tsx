@@ -615,4 +615,220 @@ const tooltipEntry: WaterDocEntry = {
   ]
 }
 
-export default defineEntries([modalEntry, tooltipEntry])
+const alertEntry: WaterDocEntry = {
+  id: 'alert',
+  group: 'feedback',
+  name: { zh: 'Alert 提示' },
+  desc: {
+    zh: '用于页面中展示重要的提示信息，支持四种类型、深浅两种主题、图标、描述文案与关闭操作。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '通过 type 设置提示类型，可选 success、info、warning、error。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-alert title="这是一条成功提示" type="success"></ew-alert>
+            <ew-alert title="这是一条普通提示" type="info"></ew-alert>
+            <ew-alert title="这是一条警告提示" type="warning"></ew-alert>
+            <ew-alert title="这是一条错误提示" type="error"></ew-alert>
+          `}
+        />
+      ),
+      code: `<ew-alert title="这是一条成功提示" type="success"></ew-alert>
+<ew-alert title="这是一条普通提示" type="info"></ew-alert>
+<ew-alert title="这是一条警告提示" type="warning"></ew-alert>
+<ew-alert title="这是一条错误提示" type="error"></ew-alert>`
+    },
+    {
+      title: { zh: '主题' },
+      desc: { zh: 'effect 为 dark 时使用深色背景，适合需要更强调的场景。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-alert title="浅色主题（默认）" type="success"></ew-alert>
+            <ew-alert title="深色主题" type="success" effect="dark"></ew-alert>
+            <ew-alert title="深色警告" type="warning" effect="dark"></ew-alert>
+          `}
+        />
+      ),
+      code: `<ew-alert title="浅色主题（默认）" type="success"></ew-alert>
+<ew-alert title="深色主题" type="success" effect="dark"></ew-alert>`
+    },
+    {
+      title: { zh: '显示图标' },
+      desc: { zh: '设置 show-icon 后会在左侧显示当前类型对应的图标。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-alert title="带图标的成功提示" type="success" show-icon></ew-alert>
+            <ew-alert title="带图标的警告提示" type="warning" show-icon></ew-alert>
+            <ew-alert title="带图标的错误提示" type="error" show-icon effect="dark"></ew-alert>
+          `}
+        />
+      ),
+      code: `<ew-alert title="带图标的成功提示" type="success" show-icon></ew-alert>`
+    },
+    {
+      title: { zh: '带描述文案' },
+      desc: { zh: 'description 用于补充说明，也可以用默认插槽传入更复杂的内容。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-alert
+              title="配置已保存"
+              type="success"
+              show-icon
+              description="新的主题配置已生效，刷新页面后仍然保持。"
+            ></ew-alert>
+            <ew-alert title="发布前请检查" type="warning" show-icon>
+              当前表单还有 2 个字段未填写，建议补全后再提交。
+            </ew-alert>
+          `}
+        />
+      ),
+      code: `<ew-alert
+  title="配置已保存"
+  type="success"
+  show-icon
+  description="新的主题配置已生效，刷新页面后仍然保持。"
+></ew-alert>
+
+<!-- 默认插槽作为描述 -->
+<ew-alert title="发布前请检查" type="warning" show-icon>
+  当前表单还有 2 个字段未填写。
+</ew-alert>`
+    },
+    {
+      title: { zh: '可关闭' },
+      desc: {
+        zh: '设置 closable 显示关闭按钮，关闭后派发 close 事件；close-text 可以把图标换成文案。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-alert
+              id="demo-alert-closable"
+              title="可关闭提示"
+              description="点击右侧关闭按钮可以关闭本条提示。"
+              type="info"
+              show-icon
+              closable
+            ></ew-alert>
+            <ew-alert
+              id="demo-alert-close-text"
+              title="自定义关闭文案"
+              type="warning"
+              closable
+              close-text="知道了"
+            ></ew-alert>
+            <div class="water-demo-row">
+              <ew-button size="small" id="demo-alert-reset">重新显示</ew-button>
+              <span class="water-demo__label" id="demo-alert-log">提示：未关闭</span>
+            </div>
+          `}
+          setup={(root) => {
+            const first = root.querySelector('#demo-alert-closable') as HTMLElement
+            const second = root.querySelector('#demo-alert-close-text') as HTMLElement
+            const reset = root.querySelector('#demo-alert-reset') as HTMLElement
+            const log = root.querySelector('#demo-alert-log') as HTMLElement
+
+            const onClose = (event: Event) => {
+              const detail = (event as CustomEvent).detail
+              log.textContent = `已关闭：${detail?.title || ''}`
+            }
+            const onReset = () => {
+              ;(first as any).open()
+              ;(second as any).open()
+              log.textContent = '提示：已重新显示'
+            }
+
+            first.addEventListener('close', onClose)
+            second.addEventListener('close', onClose)
+            reset.addEventListener('click', onReset)
+
+            return () => {
+              first.removeEventListener('close', onClose)
+              second.removeEventListener('close', onClose)
+              reset.removeEventListener('click', onReset)
+            }
+          }}
+        />
+      ),
+      code: `<ew-alert title="可关闭提示" type="info" show-icon closable></ew-alert>
+<ew-alert title="自定义关闭文案" type="warning" closable close-text="知道了"></ew-alert>
+
+<script>
+  const alert = document.querySelector('ew-alert')
+  alert.addEventListener('close', (event) => {
+    console.log('已关闭：', event.detail)
+  })
+</script>`
+    },
+    {
+      title: { zh: '内容居中' },
+      desc: { zh: '设置 center 让标题与描述居中展示，常用于页面顶部的整体提示。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-alert
+              title="系统将于今晚 23:00 进行维护"
+              type="warning"
+              show-icon
+              center
+              style="width: 100%;"
+            ></ew-alert>
+          `}
+        />
+      ),
+      code: `<ew-alert
+  title="系统将于今晚 23:00 进行维护"
+  type="warning"
+  show-icon
+  center
+></ew-alert>`
+    }
+  ],
+  props: [
+    { name: 'title', type: 'string', desc: { zh: '标题文本，也可以用 slot="title" 自定义' } },
+    { name: 'description', type: 'string', desc: { zh: '描述文本，也可以使用默认插槽' } },
+    {
+      name: 'type',
+      type: "'success' | 'info' | 'warning' | 'error' | 'danger'",
+      default: "'info'",
+      desc: { zh: '提示类型，danger 是 error 的别名' }
+    },
+    {
+      name: 'effect',
+      type: "'light' | 'dark'",
+      default: "'light'",
+      desc: { zh: '主题，dark 使用类型主色的深色背景' }
+    },
+    { name: 'closable', type: 'boolean', default: 'false', desc: { zh: '是否显示关闭按钮' } },
+    { name: 'close-text', type: 'string', desc: { zh: '关闭按钮文案，设置后替换关闭图标' } },
+    { name: 'show-icon', type: 'boolean', default: 'false', desc: { zh: '是否显示类型图标' } },
+    { name: 'center', type: 'boolean', default: 'false', desc: { zh: '内容是否居中' } }
+  ],
+  events: [
+    { name: 'close', detail: '{ type, title }', desc: { zh: '关闭提示后触发，detail 为当前提示信息' } },
+    { name: 'open', detail: '{ type }', desc: { zh: '调用 open 重新显示后触发' } }
+  ],
+  methods: [
+    { name: 'close()', desc: { zh: '关闭提示并派发 close 事件，已关闭时不会重复派发' } },
+    { name: 'open()', desc: { zh: '重新显示提示并派发 open 事件' } },
+    { name: 'getVisible()', desc: { zh: '获取当前显示状态' } },
+    { name: 'setVisible(visible)', desc: { zh: '设置显示状态，等价于 open / close' } }
+  ],
+  slots: [
+    { name: 'default', desc: { zh: '描述内容，未提供时使用 description 属性' } },
+    { name: 'title', desc: { zh: '标题内容，未提供时使用 title 属性' } }
+  ]
+}
+
+export default defineEntries([modalEntry, tooltipEntry, alertEntry])

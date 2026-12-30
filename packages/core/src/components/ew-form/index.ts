@@ -21,7 +21,8 @@ const CONTROL_SELECTOR = [
   'ew-checkbox-button',
   'ew-radio',
   'ew-radio-group',
-  'ew-radio-button'
+  'ew-radio-button',
+  'ew-switch'
 ].join(', ');
 
 const LABEL_POSITIONS: FormLabelPosition[] = ['left', 'right', 'top'];
@@ -90,8 +91,21 @@ export class EwForm extends BaseComponent {
     }
 
     this.updateClasses();
+    this.syncControlHeight();
     this.applyControlState();
     this.syncItems();
+  }
+
+  /** 控件行高随表单尺寸变化，保证标签与控件垂直居中 */
+  private syncControlHeight(): void {
+    const heights: Record<string, string> = { small: '28px', medium: '36px', large: '44px' };
+    const height = this.formProps.size ? heights[this.formProps.size] : '';
+
+    if (height) {
+      this.style.setProperty('--ew-form-control-height', height);
+    } else {
+      this.style.removeProperty('--ew-form-control-height');
+    }
   }
 
   private updateClasses(): void {

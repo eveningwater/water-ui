@@ -80,6 +80,18 @@ describe('EwFormItem', () => {
       expect(getLabel(item).classList.contains('ew-form-item__label--hidden')).toBe(true);
     });
 
+    it('控件应该包在独立的对齐容器里，错误信息与控件同级', async () => {
+      const item = await createItem({ label: '启用' });
+      mount(item);
+
+      const control = item.shadowRoot?.querySelector('.ew-form-item__control');
+
+      expect(control).toBeTruthy();
+      expect(control?.querySelector('slot')).toBeTruthy();
+      // 错误信息不能影响控件的垂直居中
+      expect(control?.contains(getErrorElement(item))).toBe(false);
+    });
+
     it('应该读取 prop', async () => {
       const item = await createItem({ prop: 'user.name' });
       mount(item);

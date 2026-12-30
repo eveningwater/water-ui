@@ -524,3 +524,112 @@ export interface FormValidateResult {
   valid: boolean;
   errors: FormValidateError[];
 }
+
+// 提示类型，danger 作为 error 的别名
+export type AlertType = 'success' | 'info' | 'warning' | 'error' | 'danger';
+
+// 提示主题
+export type AlertEffect = 'light' | 'dark';
+
+// 提示组件属性
+export interface AlertProps extends Omit<BaseComponentProps, 'loading' | 'size'> {
+  /** 标题 */
+  title?: string;
+  /** 描述文本 */
+  description?: string;
+  /** 类型 */
+  type?: AlertType;
+  /** 主题，dark 为深色背景 */
+  effect?: AlertEffect;
+  /** 是否可关闭 */
+  closable?: boolean;
+  /** 关闭按钮文字，设置后替换关闭图标 */
+  closeText?: string;
+  /** 是否显示类型图标 */
+  showIcon?: boolean;
+  /** 内容是否居中 */
+  center?: boolean;
+}
+
+// 开关组件的值
+export type SwitchValue = boolean | string | number;
+
+// 开关组件属性
+export interface SwitchProps extends BaseComponentProps {
+  /** 当前值，等于 activeValue 时表示打开 */
+  modelValue?: SwitchValue;
+  /** 打开时的值，默认 true */
+  activeValue?: SwitchValue;
+  /** 关闭时的值，默认 false */
+  inactiveValue?: SwitchValue;
+  /** 打开时的文字 */
+  activeText?: string;
+  /** 关闭时的文字 */
+  inactiveText?: string;
+  /** 打开时的轨道颜色 */
+  activeColor?: string;
+  /** 关闭时的轨道颜色 */
+  inactiveColor?: string;
+  /** 文字是否显示在轨道内部 */
+  inlinePrompt?: boolean;
+  /** 轨道宽度（px） */
+  width?: number;
+  loading?: boolean;
+  size?: 'small' | 'medium' | 'large';
+  name?: string;
+  id?: string;
+  /** 切换前的钩子，返回 false 或 resolve(false) 阻止切换 */
+  beforeChange?: (value: SwitchValue) => boolean | Promise<boolean>;
+}
+
+// 标签类型
+export type TagType = 'primary' | 'success' | 'info' | 'warning' | 'danger' | 'error';
+
+// 标签主题
+export type TagEffect = 'light' | 'dark' | 'plain';
+
+// 标签组件属性
+export interface TagProps extends Omit<BaseComponentProps, 'loading'> {
+  /** 类型 */
+  type?: TagType;
+  /** 主题，light 为浅色底，dark 为实色底，plain 为描边 */
+  effect?: TagEffect;
+  size?: 'small' | 'medium' | 'large';
+  /** 是否可关闭 */
+  closable?: boolean;
+  /** 是否为圆角胶囊样式 */
+  round?: boolean;
+  /** 自定义背景色，设置后文字为白色 */
+  color?: string;
+}
+
+// 卡片阴影时机
+export type CardShadow = 'always' | 'hover' | 'never';
+
+// 卡片组件属性
+export interface CardProps {
+  /** 头部标题文本，也可以用 slot="header" 自定义 */
+  header?: string;
+  /** 底部内容文本，也可以用 slot="footer" 自定义 */
+  footer?: string;
+  /** 阴影出现时机 */
+  shadow?: CardShadow;
+  /** 内容区的行内样式，例如 "padding: 0" */
+  bodyStyle?: string;
+}
+
+// 分割线方向
+export type DividerDirection = 'horizontal' | 'vertical';
+
+// 分割线文字位置
+export type DividerPosition = 'left' | 'center' | 'right';
+
+// 分割线组件属性
+export interface DividerProps {
+  /** 方向，vertical 用于行内文字之间 */
+  direction?: DividerDirection;
+  /** 线条样式，支持 solid / dashed / dotted 等 CSS border-style */
+  borderStyle?: string;
+  /** 文字位置，仅水平分割线有效 */
+  contentPosition?: DividerPosition;
+}

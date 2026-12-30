@@ -39,7 +39,7 @@ export const formItemStyles = `
     padding-right: var(--ew-form-label-padding, 12px);
     box-sizing: border-box;
     max-width: 100%;
-    line-height: 36px;
+    line-height: var(--ew-form-control-height, 36px);
     color: var(--ew-text-color-regular, #475569);
     text-align: right;
     transition: color var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
@@ -84,6 +84,15 @@ export const formItemStyles = `
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* 控件与标签共用同一行高，矮控件也能垂直居中对齐 */
+  .ew-form-item__control {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: var(--ew-form-control-height, 36px);
     box-sizing: border-box;
   }
 

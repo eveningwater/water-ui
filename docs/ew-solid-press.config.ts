@@ -1,9 +1,47 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Plugin } from 'vite'
 import { defineDocsConfig } from 'ew-solid-press'
 
 const docsRoot = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(docsRoot, '..')
+
+/**
+ * 组件源码在 docs 根目录之外，Vite 默认不会监听这些文件，
+ * 导致改了 packages/core 之后开发服务器仍然返回旧模块（刷新也一样）。
+ * 这里补上监听，并在变化时清空模块缓存后整页刷新（自定义元素无法热替换）。
+ */
+function watchWorkspaceSources(): Plugin {
+  const watchRoots = ['packages/core/src', 'packages/icons/src'].map((dir) =>
+    path.resolve(repoRoot, dir)
+  )
+
+  return {
+    name: 'water-ui:watch-workspace-sources',
+    apply: 'serve',
+    configureServer(server) {
+      server.watcher.add(watchRoots)
+
+      let timer: NodeJS.Timeout | null = null
+
+      const reload = (file: string) => {
+        if (!watchRoots.some((dir) => file.startsWith(dir))) return
+
+        // 一次保存可能触发多个文件事件，合并成一次刷新
+        if (timer) clearTimeout(timer)
+        timer = setTimeout(() => {
+          timer = null
+          server.moduleGraph.invalidateAll()
+          server.ws.send({ type: 'full-reload' })
+        }, 30)
+      }
+
+      server.watcher.on('change', reload)
+      server.watcher.on('add', reload)
+      server.watcher.on('unlink', reload)
+    }
+  }
+}
 
 export default defineDocsConfig({
   title: 'Water UI',
@@ -27,6 +65,7 @@ export default defineDocsConfig({
     versionBadge: false
   },
   vite: {
+    plugins: [watchWorkspaceSources()],
     optimizeDeps: {
       // press 运行时以源码形式发布且包含虚拟模块，预构建时 esbuild 无法解析这些虚拟模块
       exclude: [
@@ -89,12 +128,16 @@ export default defineDocsConfig({
             { text: 'Checkbox 复选框', link: '/components/checkbox' },
             { text: 'Radio 单选框', link: '/components/radio' },
             { text: 'Select 选择器', link: '/components/select' },
+            { text: 'Switch 开关', link: '/components/switch' },
             { text: 'Form 表单', link: '/components/form' }
           ]
         },
         {
           text: '数据展示',
           items: [
+            { text: 'Tag 标签', link: '/components/tag' },
+            { text: 'Card 卡片', link: '/components/card' },
+            { text: 'Divider 分割线', link: '/components/divider' },
             { text: 'Table 表格', link: '/components/table' },
             { text: 'Scrollbar 滚动条', link: '/components/scrollbar' }
           ]
@@ -103,7 +146,8 @@ export default defineDocsConfig({
           text: '反馈组件',
           items: [
             { text: 'Modal 弹窗', link: '/components/modal' },
-            { text: 'Tooltip 文字提示', link: '/components/tooltip' }
+            { text: 'Tooltip 文字提示', link: '/components/tooltip' },
+            { text: 'Alert 提示', link: '/components/alert' }
           ]
         },
         {

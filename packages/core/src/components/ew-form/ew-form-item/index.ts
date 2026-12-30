@@ -19,7 +19,8 @@ const CONTROL_SELECTOR = [
   'ew-checkbox-button',
   'ew-radio',
   'ew-radio-group',
-  'ew-radio-button'
+  'ew-radio-button',
+  'ew-switch'
 ].join(', ');
 
 /** 以「选中状态」作为值的控件 */
@@ -172,6 +173,7 @@ export class EwFormItem extends BaseComponent {
   private labelTextElement: HTMLElement | null = null;
   private requiredElement: HTMLElement | null = null;
   private contentElement: HTMLElement | null = null;
+  private controlElement: HTMLElement | null = null;
   private errorElement: HTMLElement | null = null;
 
   protected initProps(): void {
@@ -227,7 +229,12 @@ export class EwFormItem extends BaseComponent {
     this.labelElement.addEventListener('click', this.handleLabelClick);
 
     this.contentElement = this.createElement('div', { class: 'ew-form-item__content' });
-    this.contentElement.appendChild(this.createElement('slot'));
+
+    // 控件单独包一层：与标签保持同一行高并垂直居中，
+    // 避免开关、勾选框等矮控件贴着顶部与标签错位
+    this.controlElement = this.createElement('div', { class: 'ew-form-item__control' });
+    this.controlElement.appendChild(this.createElement('slot'));
+    this.contentElement.appendChild(this.controlElement);
 
     this.errorElement = this.createElement('div', {
       class: 'ew-form-item__error',
