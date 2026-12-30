@@ -1,5 +1,6 @@
 import { BaseComponent } from '../../utils/base-component';
 import { TableProps, TableColumn } from '../../types';
+import { ChevronRightIcon } from '@water-ui/icons';
 import { tableStyles } from './style';
 
 export class EwTable extends BaseComponent {
@@ -251,7 +252,7 @@ export class EwTable extends BaseComponent {
             const expandIcon = this.createElement('span', {
               class: `ew-table__expand-icon ${this.isRowExpanded(row) ? 'ew-table__expand-icon--expanded' : ''}`
             });
-            expandIcon.innerHTML = '▶';
+            expandIcon.innerHTML = ChevronRightIcon({ size: '14px' });
             expandIcon.addEventListener('click', () => this.handleExpandRow(row));
             td.appendChild(expandIcon);
           }

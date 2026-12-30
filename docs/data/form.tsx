@@ -2276,7 +2276,7 @@ export default defineEntries([
   checkboxEntry,
   radioEntry,
   selectEntry,
-  formEntry,
-  switchEntry
+  switchEntry,
+  formEntry
 ])
 

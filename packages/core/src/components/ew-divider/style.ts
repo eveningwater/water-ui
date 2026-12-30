@@ -2,6 +2,9 @@ export const dividerStyles = `
   :host {
     display: block;
     box-sizing: border-box;
+    /* 在 flex 容器（例如 align-items: flex-start 的纵向布局）里也占满整行，避免宽度塌缩为 0 */
+    width: 100%;
+    align-self: stretch;
     font-family: var(--ew-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif);
     line-height: var(--ew-line-height-normal, 1.5);
     /* 分割线使用比常规边框更深的颜色，保证在浅色底上清晰可见 */
@@ -9,7 +12,6 @@ export const dividerStyles = `
     --ew-divider-style: solid;
     /* 线条粗细，虚线/点线在 1px 下不易分辨，可以调大 */
     --ew-divider-width: 1px;
-    --ew-divider-probe: 1;
   }
 
   :host([hidden]) {
@@ -91,5 +93,8 @@ export const dividerStyles = `
   /* 垂直分割线在暗色背景下使用宿主的 inline 布局 */
   :host(.ew-divider-vertical-host) {
     display: inline-block;
+    width: auto;
+    align-self: auto;
+    vertical-align: middle;
   }
 `;

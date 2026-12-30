@@ -347,6 +347,8 @@ describe('EwTable', () => {
 
       const icon = table.shadowRoot?.querySelector('.ew-table__expand-icon') as HTMLElement;
       expect(icon).toBeTruthy();
+      // 展开图标使用描边箭头 SVG，避免出现文字三角
+      expect(icon.querySelector('svg')).toBeTruthy();
       icon.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
       await wait();

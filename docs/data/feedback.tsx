@@ -831,4 +831,251 @@ const alertEntry: WaterDocEntry = {
   ]
 }
 
-export default defineEntries([modalEntry, tooltipEntry, alertEntry])
+const progressEntry: WaterDocEntry = {
+  id: 'progress',
+  group: 'feedback',
+  name: { zh: 'Progress 进度条' },
+  desc: {
+    zh: '用于展示任务进度，支持条形与环形、状态色、条纹动画与自定义文字，可通过 getPercentage / setPercentage 读取和修改进度。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: 'percentage 取值 0 - 100，超出范围会自动裁剪，默认在右侧显示百分比文字。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-progress percentage="0" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="30" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="70" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="100" style="width: 100%;"></ew-progress>
+          `}
+        />
+      ),
+      code: `<ew-progress percentage="30"></ew-progress>
+<ew-progress percentage="70"></ew-progress>
+<ew-progress percentage="100"></ew-progress>`
+    },
+    {
+      title: { zh: '线宽与内部文字' },
+      desc: {
+        zh: 'stroke-width 控制进度条高度；text-inside 会把百分比放进进度条内部，适合较粗的进度条。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-progress percentage="45" stroke-width="4" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="60" stroke-width="12" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="72" stroke-width="22" text-inside style="width: 100%;"></ew-progress>
+          `}
+        />
+      ),
+      code: `<ew-progress percentage="45" stroke-width="4"></ew-progress>
+<ew-progress percentage="60" stroke-width="12"></ew-progress>
+<ew-progress percentage="72" stroke-width="22" text-inside></ew-progress>`
+    },
+    {
+      title: { zh: '状态与自定义颜色' },
+      desc: {
+        zh: 'status 会同时改变进度条颜色并把百分比换成状态图标；color 可以指定任意颜色，渐变可通过 --ew-progress-color 自定义属性设置。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-progress percentage="100" status="success" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="60" status="warning" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="30" status="danger" style="width: 100%;"></ew-progress>
+            <ew-progress percentage="80" color="#8b5cf6" style="width: 100%;"></ew-progress>
+            <ew-progress
+              percentage="55"
+              style="width: 100%; --ew-progress-color: linear-gradient(90deg, #38bdf8, #6366f1);"
+            ></ew-progress>
+          `}
+        />
+      ),
+      code: `<ew-progress percentage="100" status="success"></ew-progress>
+<ew-progress percentage="60" status="warning"></ew-progress>
+<ew-progress percentage="30" status="danger"></ew-progress>
+<ew-progress percentage="80" color="#8b5cf6"></ew-progress>
+
+<!-- 渐变通过自定义属性设置 -->
+<ew-progress
+  percentage="55"
+  style="--ew-progress-color: linear-gradient(90deg, #38bdf8, #6366f1);"
+></ew-progress>`
+    },
+    {
+      title: { zh: '条纹动画' },
+      desc: { zh: 'striped 显示条纹，配合 striped-flow 让条纹滚动，常用于表示进行中的任务。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-progress percentage="50" stroke-width="12" striped style="width: 100%;"></ew-progress>
+            <ew-progress
+              percentage="70"
+              stroke-width="12"
+              striped
+              striped-flow
+              style="width: 100%;"
+            ></ew-progress>
+          `}
+        />
+      ),
+      code: `<ew-progress percentage="50" stroke-width="12" striped></ew-progress>
+<ew-progress percentage="70" stroke-width="12" striped striped-flow></ew-progress>`
+    },
+    {
+      title: { zh: '环形进度条' },
+      desc: {
+        zh: 'type="circle" 渲染环形进度条，百分比文字显示在圆环中心，圆环直径可以通过 --ew-progress-circle-size 调整。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-progress percentage="25" type="circle"></ew-progress>
+            <ew-progress percentage="60" type="circle" status="warning"></ew-progress>
+            <ew-progress percentage="100" type="circle" status="success"></ew-progress>
+            <ew-progress
+              percentage="80"
+              type="circle"
+              stroke-width="4"
+              style="--ew-progress-circle-size: 72px;"
+            ></ew-progress>
+          `}
+        />
+      ),
+      code: `<ew-progress percentage="25" type="circle"></ew-progress>
+<ew-progress percentage="60" type="circle" status="warning"></ew-progress>
+<ew-progress percentage="100" type="circle" status="success"></ew-progress>
+
+<!-- 通过自定义属性调整圆环尺寸 -->
+<ew-progress
+  percentage="80"
+  type="circle"
+  stroke-width="4"
+  style="--ew-progress-circle-size: 72px;"
+></ew-progress>`
+    },
+    {
+      title: { zh: '动态进度与自定义文字' },
+      desc: {
+        zh: '调用 setPercentage 修改进度；通过 format 属性传入函数可以自定义文字，例如展示已完成数量。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-progress id="demo-progress-dynamic" percentage="0" style="width: 100%;"></ew-progress>
+            <div class="water-demo-row">
+              <ew-button size="small" type="primary" id="demo-progress-add">增加 20%</ew-button>
+              <ew-button size="small" id="demo-progress-reset">重置</ew-button>
+              <span class="water-demo__label" id="demo-progress-log">当前进度：0%</span>
+            </div>
+            <ew-progress id="demo-progress-format" percentage="60" style="width: 100%;"></ew-progress>
+          `}
+          setup={(root) => {
+            const bar = root.querySelector('#demo-progress-dynamic') as HTMLElement & {
+              getPercentage: () => number
+              setPercentage: (value: number) => void
+            }
+            const formatted = root.querySelector('#demo-progress-format') as HTMLElement & {
+              format?: (percentage: number) => string
+            }
+            const add = root.querySelector('#demo-progress-add') as HTMLElement
+            const reset = root.querySelector('#demo-progress-reset') as HTMLElement
+            const log = root.querySelector('#demo-progress-log') as HTMLElement
+
+            // 用 total 模拟「已完成 3 / 5 步」这类业务文案
+            let total = 5
+            formatted.format = (percentage) => `已完成 ${Math.round((percentage / 100) * total)}/${total}`
+
+            const syncLog = () => {
+              log.textContent = `当前进度：${bar.getPercentage()}%`
+            }
+            const onAdd = () => {
+              bar.setPercentage(bar.getPercentage() + 20)
+              syncLog()
+            }
+            const onReset = () => {
+              bar.setPercentage(0)
+              syncLog()
+            }
+
+            add.addEventListener('click', onAdd)
+            reset.addEventListener('click', onReset)
+
+            return () => {
+              add.removeEventListener('click', onAdd)
+              reset.removeEventListener('click', onReset)
+              formatted.format = undefined
+            }
+          }}
+        />
+      ),
+      code: `<ew-progress id="progress" percentage="0"></ew-progress>
+<ew-button id="add">增加 20%</ew-button>
+
+<ew-progress id="progress-format" percentage="60"></ew-progress>
+
+<script>
+  const progress = document.getElementById('progress')
+  document.getElementById('add').addEventListener('click', () => {
+    progress.setPercentage(progress.getPercentage() + 20)
+  })
+
+  // 自定义百分比文字
+  const formatted = document.getElementById('progress-format')
+  formatted.format = (percentage) => \`已完成 \${Math.round((percentage / 100) * 5)}/5\`
+</script>`
+    }
+  ],
+  props: [
+    {
+      name: 'percentage',
+      type: 'number',
+      default: '0',
+      desc: { zh: '百分比，取值 0 - 100，超出范围会被裁剪' }
+    },
+    {
+      name: 'type',
+      type: "'line' | 'circle'",
+      default: "'line'",
+      desc: { zh: '展示类型，line 为条形，circle 为环形' }
+    },
+    {
+      name: 'status',
+      type: "'success' | 'warning' | 'danger'",
+      desc: { zh: '状态色，设置后覆盖默认颜色并显示对应状态图标' }
+    },
+    { name: 'color', type: 'string', desc: { zh: '自定义颜色，渐变请使用 --ew-progress-color' } },
+    { name: 'stroke-width', type: 'number', default: '6', desc: { zh: '进度条线宽，单位 px' } },
+    { name: 'show-text', type: 'boolean', default: 'true', desc: { zh: '是否显示百分比文字' } },
+    {
+      name: 'text-inside',
+      type: 'boolean',
+      default: 'false',
+      desc: { zh: '百分比文字是否放在进度条内部，仅 line 类型有效' }
+    },
+    { name: 'striped', type: 'boolean', default: 'false', desc: { zh: '是否显示条纹效果' } },
+    {
+      name: 'striped-flow',
+      type: 'boolean',
+      default: 'false',
+      desc: { zh: '条纹是否流动，需要同时开启 striped' }
+    }
+  ],
+  methods: [
+    { name: 'getPercentage()', desc: { zh: '获取当前百分比（已裁剪到 0 - 100）' } },
+    { name: 'setPercentage(percentage)', desc: { zh: '设置百分比，等价于修改 percentage 属性' } },
+    {
+      name: 'format',
+      desc: { zh: '函数属性，用于自定义百分比文字，传入 undefined 恢复默认格式' }
+    }
+  ]
+}
+
+export default defineEntries([modalEntry, tooltipEntry, alertEntry, progressEntry])

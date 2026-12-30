@@ -58,22 +58,17 @@ export const iconStyles = `
     }
   }
 
-  /* 插槽内容样式 */
+  /* 插槽内容样式：只统一尺寸，颜色交给 currentColor 继承。
+     不覆盖 fill / stroke / stroke-width，否则 fill="none" 的描边图标会被填充成色块 */
   ::slotted(*) {
     width: 1em;
     height: 1em;
-    fill: currentColor;
-    stroke: currentColor;
-    stroke-width: 0;
     vertical-align: baseline;
   }
 
   ::slotted(svg) {
     width: 1em;
     height: 1em;
-    fill: currentColor;
-    stroke: currentColor;
-    stroke-width: 0;
     vertical-align: baseline;
   }
 `; 

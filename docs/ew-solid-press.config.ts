@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineDocsConfig } from 'ew-solid-press'
+import { componentSidebar } from './sidebar'
 
 const docsRoot = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(docsRoot, '..')
@@ -110,56 +111,8 @@ export default defineDocsConfig({
           items: [{ text: '组件总览', link: '/components/button' }]
         }
       ],
-      '/components/': [
-        {
-          text: '基础组件',
-          items: [
-            { text: 'Button 按钮', link: '/components/button' },
-            { text: 'Icon 图标', link: '/components/icon' },
-            { text: 'Link 链接', link: '/components/link' },
-            { text: 'Text 文本', link: '/components/text' }
-          ]
-        },
-        {
-          text: '表单组件',
-          items: [
-            { text: 'Input 输入框', link: '/components/input' },
-            { text: 'InputNumber 数字输入框', link: '/components/input-number' },
-            { text: 'Checkbox 复选框', link: '/components/checkbox' },
-            { text: 'Radio 单选框', link: '/components/radio' },
-            { text: 'Select 选择器', link: '/components/select' },
-            { text: 'Switch 开关', link: '/components/switch' },
-            { text: 'Form 表单', link: '/components/form' }
-          ]
-        },
-        {
-          text: '数据展示',
-          items: [
-            { text: 'Tag 标签', link: '/components/tag' },
-            { text: 'Card 卡片', link: '/components/card' },
-            { text: 'Divider 分割线', link: '/components/divider' },
-            { text: 'Table 表格', link: '/components/table' },
-            { text: 'Scrollbar 滚动条', link: '/components/scrollbar' }
-          ]
-        },
-        {
-          text: '反馈组件',
-          items: [
-            { text: 'Modal 弹窗', link: '/components/modal' },
-            { text: 'Tooltip 文字提示', link: '/components/tooltip' },
-            { text: 'Alert 提示', link: '/components/alert' }
-          ]
-        },
-        {
-          text: '布局组件',
-          items: [
-            { text: 'Container 布局容器', link: '/components/container' },
-            { text: 'Grid 栅格', link: '/components/grid' },
-            { text: 'Space 间距', link: '/components/space' },
-            { text: 'Splitter 分割面板', link: '/components/splitter' }
-          ]
-        }
-      ]
+      // 组件分组由 docs/sidebar.ts 从 docs/data/*.tsx 自动汇总
+      '/components/': componentSidebar
     },
     outline: { level: [2, 3], label: '本页目录' },
     search: { maxResults: 12 },

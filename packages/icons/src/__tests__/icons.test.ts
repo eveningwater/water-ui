@@ -12,7 +12,11 @@ import {
   SuccessIcon,
   InfoIcon,
   WarningIcon,
-  ErrorIcon
+  ErrorIcon,
+  ChevronRightIcon,
+  CheckIcon,
+  DeleteIcon,
+  Icons
 } from '../icons';
 
 describe('Icons', () => {
@@ -131,6 +135,37 @@ describe('Icons', () => {
       expect(smallIcon).toContain('height: 12px');
       expect(largeIcon).toContain('width: 24px');
       expect(largeIcon).toContain('height: 24px');
+    });
+  });
+
+  describe('图标集合', () => {
+    it('Icons 映射应该包含全部图标', () => {
+      // 当前内置 128 个图标，新增图标时同步维护该数量
+      expect(Object.keys(Icons).length).toBe(128);
+    });
+
+    it('每个图标都能生成完整的 SVG', () => {
+      Object.entries(Icons).forEach(([name, icon]) => {
+        const svg = icon({ size: '16px' });
+        expect(svg, name).toContain('<svg');
+        expect(svg, name).toContain('viewBox="0 0 24 24"');
+        expect(svg, name).toContain('</svg>');
+        expect(svg, name).toContain('width: 16px');
+      });
+    });
+  });
+
+  describe('新增图标', () => {
+    it('ChevronRightIcon 应该生成右向箭头且不写入内联 transform', () => {
+      const svg = ChevronRightIcon({ size: '14px' });
+      expect(svg).toContain('polyline');
+      // 不写内联 transform，方便使用方通过 CSS 控制展开旋转
+      expect(svg).not.toContain('transform');
+    });
+
+    it('CheckIcon 与 DeleteIcon 应该生成对应图形', () => {
+      expect(CheckIcon()).toContain('polyline');
+      expect(DeleteIcon()).toContain('path');
     });
   });
 }); 

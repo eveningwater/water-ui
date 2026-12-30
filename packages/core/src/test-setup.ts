@@ -37,6 +37,11 @@ import './components/ew-switch';
 import './components/ew-tag';
 import './components/ew-card';
 import './components/ew-divider';
+import './components/ew-progress';
+import './components/ew-badge';
+import './components/ew-avatar';
+import './components/ew-empty';
+import './components/ew-skeleton';
 import './components/ew-form';
 import './components/ew-form/ew-form-item';
 

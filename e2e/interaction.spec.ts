@@ -592,4 +592,382 @@ test.describe('Divider 交互', () => {
     expect(box.height).toBeGreaterThan(box.width)
     await expect(vertical.locator('.ew-divider')).toHaveAttribute('aria-orientation', 'vertical')
   })
+
+  test('在 align-items: flex-start 的纵向容器里也应该占满整行', async ({ page }) => {
+    await page.goto('/index.html?fixture=divider&theme=light')
+    await waitForFixture(page)
+
+    const item = page.locator('#fixture-divider-flex-item')
+    const container = page.locator('#fixture-divider-flex')
+
+    const itemBox = (await item.boundingBox())!
+    const containerBox = (await container.boundingBox())!
+
+    // 没有文字的分割线不能塌缩成 0 宽
+    expect(itemBox.width).toBeGreaterThan(containerBox.width * 0.9)
+  })
+})
+test.describe('Progress 进度条', () => {
+  test('修改 percentage 属性应该同步进度条宽度与文字', async ({ page }) => {
+    await page.goto('/index.html?fixture=progress&theme=light')
+    await waitForFixture(page)
+
+    const progress = page.locator('#fixture-progress-basic')
+    const bar = progress.locator('.ew-progress__bar')
+    const text = progress.locator('.ew-progress__text')
+
+    await expect(text).toHaveText('30%')
+    const firstWidth = (await bar.boundingBox())!.width
+
+    await progress.evaluate((element) => element.setAttribute('percentage', '80'))
+    await expect(text).toHaveText('80%')
+
+    const secondWidth = (await bar.boundingBox())!.width
+    expect(secondWidth).toBeGreaterThan(firstWidth)
+  })
+
+  test('setPercentage 应该裁剪超出范围的值', async ({ page }) => {
+    await page.goto('/index.html?fixture=progress&theme=light')
+    await waitForFixture(page)
+
+    const progress = page.locator('#fixture-progress-basic')
+
+    await progress.evaluate((element) => {
+      ;(element as HTMLElement & { setPercentage: (value: number) => void }).setPercentage(150)
+    })
+
+    await expect(progress.locator('.ew-progress__text')).toHaveText('100%')
+
+    // 无障碍属性挂在 shadow DOM 内部的进度条容器上
+    const ariaNow = await progress.evaluate((element) =>
+      element.shadowRoot?.querySelector('.ew-progress')?.getAttribute('aria-valuenow')
+    )
+    expect(ariaNow).toBe('100')
+  })
+
+  test('环形进度条应该按百分比设置 dashoffset 并居中显示文字', async ({ page }) => {
+    await page.goto('/index.html?fixture=progress&theme=light')
+    await waitForFixture(page)
+
+    const circle = page.locator('#fixture-progress-circle')
+
+    await expect(circle.locator('.ew-progress__circle-text')).toHaveText('25%')
+
+    const offset = await circle.evaluate((element) => {
+      const bar = element.shadowRoot?.querySelector('.ew-progress__circle-bar') as SVGCircleElement
+      return Number(bar.getAttribute('stroke-dashoffset'))
+    })
+
+    const radius = (100 - 6) / 2
+    const circumference = 2 * Math.PI * radius
+    expect(offset).toBeCloseTo(circumference * 0.75, 3)
+  })
+
+  test('状态进度条应该使用状态色并显示状态图标', async ({ page }) => {
+    await page.goto('/index.html?fixture=progress&theme=light')
+    await waitForFixture(page)
+
+    const success = page.locator('ew-progress[status="success"]')
+    await expect(success.locator('.ew-progress__text svg')).toHaveCount(1)
+
+    const color = await success.evaluate((element) => {
+      const bar = element.shadowRoot?.querySelector('.ew-progress__bar') as HTMLElement
+      return getComputedStyle(bar).backgroundColor
+    })
+
+    // 状态色取自主题的成功色，不是默认的主色
+    expect(color).not.toBe('rgb(14, 165, 233)')
+  })
+
+  test('条纹流动进度条应该带动画', async ({ page }) => {
+    await page.goto('/index.html?fixture=progress&theme=light')
+    await waitForFixture(page)
+
+    const flow = page.locator('#fixture-progress-striped-flow')
+    const animation = await flow.evaluate((element) => {
+      const bar = element.shadowRoot?.querySelector('.ew-progress__bar') as HTMLElement
+      return getComputedStyle(bar).animationName
+    })
+
+    expect(animation).toBe('ew-progress-striped-flow')
+  })
+})
+
+test.describe('Badge 徽标', () => {
+  test('修改 value 与 max 应该同步徽标文字', async ({ page }) => {
+    await page.goto('/index.html?fixture=badge&theme=light')
+    await waitForFixture(page)
+
+    const badge = page.locator('#fixture-badge-dynamic')
+    const content = badge.locator('.ew-badge__content')
+
+    await expect(content).toHaveText('3')
+
+    await badge.evaluate((element) => element.setAttribute('value', '120'))
+    await expect(content).toHaveText('99+')
+
+    await badge.evaluate((element) => element.setAttribute('max', '9'))
+    await expect(content).toHaveText('9+')
+  })
+
+  test('hidden 只隐藏徽标内容，包裹的按钮仍然可见', async ({ page }) => {
+    await page.goto('/index.html?fixture=badge&theme=light')
+    await waitForFixture(page)
+
+    const badge = page.locator('#fixture-badge-hidden')
+    const content = badge.locator('.ew-badge__content')
+
+    await expect(badge.locator('ew-button')).toBeVisible()
+    await expect(badge).toBeVisible()
+    expect(await content.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+  })
+
+  test('徽标应该定位在包裹元素的右上角', async ({ page }) => {
+    await page.goto('/index.html?fixture=badge&theme=light')
+    await waitForFixture(page)
+
+    const metrics = await page.locator('ew-badge[value="5"]').evaluate((element) => {
+      const target = element.querySelector('ew-button') as HTMLElement
+      const content = element.shadowRoot?.querySelector('.ew-badge__content') as HTMLElement
+      const targetRect = target.getBoundingClientRect()
+      const contentRect = content.getBoundingClientRect()
+      return {
+        targetRight: targetRect.right,
+        targetTop: targetRect.top,
+        contentRight: contentRect.right,
+        contentTop: contentRect.top
+      }
+    })
+
+    // 徽标向右上偏移，右边缘超出按钮右边缘、上边缘高于按钮上边缘
+    expect(metrics.contentRight).toBeGreaterThan(metrics.targetRight)
+    expect(metrics.contentTop).toBeLessThan(metrics.targetTop)
+  })
+
+  test('value 为 0 时默认隐藏，show-zero 后应该显示', async ({ page }) => {
+    await page.goto('/index.html?fixture=badge&theme=light')
+    await waitForFixture(page)
+
+    const hiddenZero = page.locator('ew-badge[value="0"]:not([show-zero]) .ew-badge__content')
+    const shownZero = page.locator('ew-badge[show-zero] .ew-badge__content')
+
+    expect(await hiddenZero.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+    await expect(shownZero).toHaveText('0')
+    expect(await shownZero.evaluate((element) => getComputedStyle(element).display)).toBe('flex')
+  })
+})
+
+test.describe('Avatar 头像', () => {
+  test('size 应该同时支持命名尺寸与自定义长度', async ({ page }) => {
+    await page.goto('/index.html?fixture=avatar&theme=light')
+    await waitForFixture(page)
+
+    const measure = (selector: string) =>
+      page.locator(selector).evaluate((element) => {
+        const root = element.shadowRoot?.querySelector('.ew-avatar') as HTMLElement
+        return root.getBoundingClientRect().width
+      })
+
+    expect(await measure('ew-avatar[size="small"]')).toBe(24)
+    expect(await measure('ew-avatar[size="large"]')).toBe(40)
+    expect(await measure('ew-avatar[alt="56px"]')).toBe(56)
+    expect(await measure('ew-avatar[size="4rem"]')).toBe(64)
+  })
+
+  test('圆形与方形应该使用不同的圆角', async ({ page }) => {
+    await page.goto('/index.html?fixture=avatar&theme=light')
+    await waitForFixture(page)
+
+    const radius = (selector: string) =>
+      page.locator(selector).first().evaluate((element) => {
+        const root = element.shadowRoot?.querySelector('.ew-avatar') as HTMLElement
+        return getComputedStyle(root).borderRadius
+      })
+
+    expect(await radius('ew-avatar[alt="用户头像"]')).toBe('50%')
+    expect(await radius('ew-avatar[alt="方形"]')).not.toBe('50%')
+  })
+
+  test('图片加载失败应该回退到插槽内容并派发 error 事件', async ({ page }) => {
+    await page.goto('/index.html?fixture=avatar&theme=light')
+    await waitForFixture(page)
+
+    const avatar = page.locator('#fixture-avatar-error')
+    const fallback = avatar.locator('.ew-avatar__fallback')
+
+    // 图片请求 404 后触发 error，占位文字重新可见
+    await expect.poll(() => fallback.evaluate((element) => getComputedStyle(element).display)).not.toBe('none')
+    // 插槽文字属于宿主 light DOM，因此断言在宿主上
+    await expect(avatar).toContainText('水')
+    await expect(page.locator('#fixture-avatar-log')).toContainText('加载失败')
+  })
+
+  test('setSrc 换图应该重置失败状态并重新展示图片', async ({ page }) => {
+    await page.goto('/index.html?fixture=avatar&theme=light')
+    await waitForFixture(page)
+
+    const avatar = page.locator('#fixture-avatar-dynamic')
+    const source = (await page.locator('ew-avatar[alt="用户头像"]').first().getAttribute('src')) ?? ''
+    const hasImage = () =>
+      avatar.evaluate((element) =>
+        Boolean(element.shadowRoot?.querySelector('.ew-avatar--with-image'))
+      )
+
+    await avatar.evaluate((element) => {
+      ;(element as HTMLElement & { setSrc: (src: string) => void }).setSrc('missing.png')
+    })
+
+    // 先加载失败回退到占位
+    await expect.poll(hasImage).toBe(false)
+    await expect(avatar.locator('.ew-avatar__fallback svg')).toHaveCount(1)
+
+    // 再换回可用图片，失败状态被重置
+    await avatar.evaluate((element, src) => {
+      ;(element as HTMLElement & { setSrc: (src: string) => void }).setSrc(src)
+    }, source)
+    await expect.poll(hasImage).toBe(true)
+  })
+})
+
+test.describe('Empty 空状态', () => {
+  test('description 属性与 setDescription 应该同步描述文字', async ({ page }) => {
+    await page.goto('/index.html?fixture=empty&theme=light')
+    await waitForFixture(page)
+
+    const empty = page.locator('#fixture-empty-basic')
+    const description = empty.locator('.ew-empty__description')
+
+    await expect(description).toHaveText('暂无数据')
+
+    await empty.evaluate((element) => element.setAttribute('description', '暂无搜索结果'))
+    await expect(description).toHaveText('暂无搜索结果')
+
+    await empty.evaluate((element) => {
+      ;(element as HTMLElement & { setDescription: (value: string) => void }).setDescription(
+        '还没有创建任何项目'
+      )
+    })
+    await expect(description).toHaveText('还没有创建任何项目')
+  })
+
+  test('底部操作区只在默认插槽有内容时展示', async ({ page }) => {
+    await page.goto('/index.html?fixture=empty&theme=light')
+    await waitForFixture(page)
+
+    const basicBottom = page.locator('#fixture-empty-basic .ew-empty__bottom')
+    const slotBottom = page.locator('#fixture-empty-slots .ew-empty__bottom')
+
+    expect(await basicBottom.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+    expect(await slotBottom.evaluate((element) => getComputedStyle(element).display)).toBe('block')
+    await expect(page.locator('#fixture-empty-slots ew-button')).toBeVisible()
+  })
+
+  test('image 与 image-size 应该控制图片与尺寸', async ({ page }) => {
+    await page.goto('/index.html?fixture=empty&theme=light')
+    await waitForFixture(page)
+
+    const empty = page.locator('#fixture-empty-image')
+    const image = empty.locator('.ew-empty__image')
+
+    await expect(image).toHaveCSS('width', '120px')
+    await expect(empty.locator('.ew-empty__img')).toBeVisible()
+    // 内置插画在有自定义图片时隐藏
+    const illustrationDisplay = await empty
+      .locator('.ew-empty__illustration')
+      .evaluate((element) => getComputedStyle(element).display)
+    expect(illustrationDisplay).toBe('none')
+  })
+
+  test('image 插槽优先于 image 属性', async ({ page }) => {
+    await page.goto('/index.html?fixture=empty&theme=light')
+    await waitForFixture(page)
+
+    const empty = page.locator('#fixture-empty-slots')
+    const imageDisplay = await empty
+      .locator('.ew-empty__img')
+      .evaluate((element) => getComputedStyle(element).display)
+    const illustrationDisplay = await empty
+      .locator('.ew-empty__illustration')
+      .evaluate((element) => getComputedStyle(element).display)
+
+    // 插槽图片可见，image 属性对应的 img 与内置插画都隐藏
+    await expect(empty.locator('img[slot="image"]')).toBeVisible()
+    expect(imageDisplay).toBe('none')
+    expect(illustrationDisplay).toBe('none')
+  })
+})
+
+test.describe('Skeleton 骨架屏', () => {
+  test('rows 属性应该同步段落占位行数', async ({ page }) => {
+    await page.goto('/index.html?fixture=skeleton&theme=light')
+    await waitForFixture(page)
+
+    const skeleton = page.locator('#fixture-skeleton-dynamic')
+    const rows = skeleton.locator('.ew-skeleton__row')
+
+    await expect(rows).toHaveCount(2)
+
+    await skeleton.evaluate((element) => element.setAttribute('rows', '4'))
+    await expect(rows).toHaveCount(4)
+  })
+
+  test('setLoading 应该在占位与真实内容之间切换', async ({ page }) => {
+    await page.goto('/index.html?fixture=skeleton&theme=light')
+    await waitForFixture(page)
+
+    const skeleton = page.locator('#fixture-skeleton-dynamic')
+
+    await skeleton.evaluate((element) => {
+      ;(element as HTMLElement & { setLoading: (loading: boolean) => void }).setLoading(true)
+    })
+
+    const placeholder = skeleton.locator('.ew-skeleton__placeholder')
+    const content = skeleton.locator('.ew-skeleton__content')
+
+    await expect(placeholder).toBeVisible()
+    expect(await content.evaluate((element) => getComputedStyle(element).display)).toBe('none')
+
+    await skeleton.evaluate((element) => {
+      ;(element as HTMLElement & { setLoading: (loading: boolean) => void }).setLoading(false)
+    })
+
+    await expect(placeholder).toBeHidden()
+    // 没有插槽内容时内容区高度为 0，改为断言展示状态与 loaded 类
+    expect(await content.evaluate((element) => getComputedStyle(element).display)).toBe('block')
+    const loaded = await skeleton.evaluate((element) =>
+      Boolean(element.shadowRoot?.querySelector('.ew-skeleton--loaded'))
+    )
+    expect(loaded).toBe(true)
+
+    const busy = await skeleton.evaluate((element) =>
+      element.shadowRoot?.querySelector('.ew-skeleton')?.getAttribute('aria-busy')
+    )
+    expect(busy).toBe('false')
+  })
+
+  test('animated 与 avatar 应该生效', async ({ page }) => {
+    await page.goto('/index.html?fixture=skeleton&theme=light')
+    await waitForFixture(page)
+
+    const skeleton = page.locator('#fixture-skeleton-avatar')
+    const avatar = skeleton.locator('.ew-skeleton__avatar')
+
+    await expect(avatar).toHaveCSS('width', '56px')
+
+    const animation = await skeleton
+      .locator('.ew-skeleton__row')
+      .first()
+      .evaluate((element) => getComputedStyle(element).animationName)
+    expect(animation).toBe('ew-skeleton-loading')
+  })
+
+  test('loading="false" 时直接展示真实内容', async ({ page }) => {
+    await page.goto('/index.html?fixture=skeleton&theme=light')
+    await waitForFixture(page)
+
+    const skeleton = page.locator('#fixture-skeleton-loaded')
+
+    await expect(skeleton).toContainText('真实内容已加载完成')
+    await expect(skeleton.locator('.ew-skeleton__placeholder')).toBeHidden()
+  })
 })

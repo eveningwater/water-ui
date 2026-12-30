@@ -618,6 +618,70 @@ export interface CardProps {
   bodyStyle?: string;
 }
 
+// 骨架屏组件属性
+export interface SkeletonProps {
+  /** 段落占位行数，默认 3 行 */
+  rows?: number;
+  /** 是否开启扫光动画 */
+  animated?: boolean;
+  /** 是否处于加载中，false 时展示默认插槽的真实内容 */
+  loading?: boolean;
+  /** 是否展示头像占位 */
+  avatar?: boolean;
+  /** 头像占位尺寸，单位 px */
+  avatarSize?: number;
+  /** 是否展示标题占位，默认 true */
+  title?: boolean;
+}
+
+// 空状态组件属性
+export interface EmptyProps {
+  /** 描述文字，显式传空字符串可隐藏描述 */
+  description?: string;
+  /** 自定义图片地址，也可以用 slot="image" 传入完整内容 */
+  image?: string;
+  /** 图片尺寸，单位 px */
+  imageSize?: number;
+}
+
+// 头像形状
+export type AvatarShape = 'circle' | 'square';
+
+// 头像组件属性
+export interface AvatarProps {
+  /** 图片地址，加载失败时回退到插槽内容或内置用户图标 */
+  src?: string;
+  /** 图片替代文本 */
+  alt?: string;
+  /** 响应式图片地址集合 */
+  srcset?: string;
+  /** 尺寸，支持 small / medium / large 或数字、任意 CSS 长度 */
+  size?: 'small' | 'medium' | 'large' | number | string;
+  /** 形状，circle 为圆形（默认），square 为圆角方形 */
+  shape?: AvatarShape;
+  /** 图片填充方式，取值同 CSS object-fit */
+  fit?: string;
+}
+
+// 徽标颜色类型
+export type BadgeType = 'primary' | 'success' | 'warning' | 'danger' | 'info';
+
+// 徽标组件属性
+export interface BadgeProps {
+  /** 显示内容，数字超过 max 时显示为 max+ 形式 */
+  value?: number | string;
+  /** 数字上限，超过后显示 99+ 这样的省略形式 */
+  max?: number;
+  /** 是否显示为小圆点 */
+  isDot?: boolean;
+  /** 是否隐藏徽标（只隐藏徽标，不隐藏包裹的元素） */
+  hidden?: boolean;
+  /** 徽标颜色类型 */
+  type?: BadgeType;
+  /** value 为 0 时是否显示徽标 */
+  showZero?: boolean;
+}
+
 // 分割线方向
 export type DividerDirection = 'horizontal' | 'vertical';
 
@@ -632,4 +696,32 @@ export interface DividerProps {
   borderStyle?: string;
   /** 文字位置，仅水平分割线有效 */
   contentPosition?: DividerPosition;
+}
+
+// 进度条展示类型
+export type ProgressType = 'line' | 'circle';
+
+// 进度条状态
+export type ProgressStatus = 'success' | 'warning' | 'danger';
+
+// 进度条组件属性
+export interface ProgressProps {
+  /** 百分比，0 - 100，超出范围会被裁剪 */
+  percentage?: number;
+  /** 展示类型，line 为条形，circle 为环形 */
+  type?: ProgressType;
+  /** 状态色，设置后覆盖默认颜色，并在文字位置显示对应状态图标 */
+  status?: ProgressStatus | '';
+  /** 自定义颜色，支持任意 CSS 颜色值（渐变请通过 --ew-progress-color 设置） */
+  color?: string;
+  /** 进度条线宽，单位 px */
+  strokeWidth?: number;
+  /** 是否显示百分比文字 */
+  showText?: boolean;
+  /** 百分比文字放在进度条内部，仅 line 类型有效 */
+  textInside?: boolean;
+  /** 条纹效果 */
+  striped?: boolean;
+  /** 条纹流动动画，需要同时开启 striped */
+  stripedFlow?: boolean;
 }

@@ -1,3 +1,4 @@
+import { Icons } from '@water-ui/icons'
 import { WaterDemo } from '../src/WaterDemo'
 import { defineEntries, type WaterDocEntry } from '../src/doc'
 
@@ -211,6 +212,16 @@ const buttonEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '按钮文本或图标内容' } }]
 }
 
+// 内置图标总览：直接遍历图标库的 Icons 映射，新增图标后会自动出现在文档里
+const builtInIconsHtml = Object.entries(Icons)
+  .map(
+    ([name, icon]) => `<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 8px; background: var(--ew-fill-color-light, #f8fafc);">
+              <ew-icon size="22" color="var(--ew-text-color-regular, #334155)">${icon({ size: '22px' })}</ew-icon>
+              <span style="font-size: 12px; line-height: 1.2; color: var(--ew-text-color-secondary, #64748b);">${name}</span>
+            </div>`
+  )
+  .join('\n            ')
+
 const iconEntry: WaterDocEntry = {
   id: 'icon',
   group: 'basic',
@@ -267,6 +278,23 @@ const iconEntry: WaterDocEntry = {
 <ew-icon size="28" color="#0ea5e9">${starIconSvg}</ew-icon>
 <ew-icon size="28" color="crimson">${starIconSvg}</ew-icon>
 <ew-icon style="font-size: 32px; color: #10b981;">${starIconSvg}</ew-icon>`
+    },
+    {
+      title: { zh: '内置图标' },
+      desc: { zh: '@water-ui/icons 提供常用图标，每个图标都是返回 SVG 字符串的函数，可以直接放进 ew-icon，也可以传给按钮的 icon 属性。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%;">
+            ${builtInIconsHtml}
+            </div>
+          `}
+        />
+      ),
+      code: `import { ChevronRightIcon, SearchIcon, DeleteIcon } from '@water-ui/icons'
+
+// 图标函数返回 SVG 字符串，可直接放进 ew-icon
+icon.innerHTML = SearchIcon({ size: '16px' })`
     }
   ],
   props: [

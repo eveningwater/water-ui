@@ -13,7 +13,8 @@ export type {
   TooltipPlacement, TooltipProps, FormLabelPosition, FormRuleTrigger, FormRule, FormRuleInput,
   FormRules, FormProps, FormItemProps, FormValidateError, FormValidateResult, AlertType,
   AlertEffect, AlertProps, SwitchValue, SwitchProps, TagType, TagEffect, TagProps, CardShadow,
-  CardProps, DividerDirection, DividerPosition, DividerProps
+  CardProps, SkeletonProps, EmptyProps, AvatarShape, AvatarProps, BadgeType, BadgeProps,
+  DividerDirection, DividerPosition, DividerProps, ProgressType, ProgressStatus, ProgressProps
 } from './types';
 
 // 导出基础组件类
@@ -34,6 +35,8 @@ export type {
 // 自动注册所有组件
 import './components/ew-alert';
 import './components/ew-container/ew-aside';
+import './components/ew-avatar';
+import './components/ew-badge';
 import './components/ew-button';
 import './components/ew-card';
 import './components/ew-checkbox';
@@ -42,6 +45,7 @@ import './components/ew-checkbox/ew-checkbox-group';
 import './components/ew-col';
 import './components/ew-container';
 import './components/ew-divider';
+import './components/ew-empty';
 import './components/ew-container/ew-footer';
 import './components/ew-form';
 import './components/ew-form/ew-form-item';
@@ -52,6 +56,7 @@ import './components/ew-input-number';
 import './components/ew-link';
 import './components/ew-container/ew-main';
 import './components/ew-modal';
+import './components/ew-progress';
 import './components/ew-radio';
 import './components/ew-radio-button';
 import './components/ew-radio-group';
@@ -60,6 +65,7 @@ import './components/ew-scrollbar';
 import './components/ew-select';
 import './components/ew-select/ew-select-option';
 import './components/ew-select/ew-select-option-group';
+import './components/ew-skeleton';
 import './components/ew-space';
 import './components/ew-space/ew-space-item';
 import './components/ew-splitter';
@@ -73,17 +79,20 @@ import './components/ew-tooltip';
 
 // 确保所有组件都已注册
 import {
-  EwAlert, EwAside, EwButton, EwCard, EwCheckbox, EwCheckboxButton, EwCheckboxGroup, EwCol,
-  EwContainer, EwDivider, EwFooter, EwForm, EwFormItem, EwHeader, EwIcon, EwInput,
-  EwInputNumber, EwLink, EwMain, EwModal, EwRadio, EwRadioButton, EwRadioGroup, EwRow,
-  EwScrollbar, EwSelect, EwSelectOption, EwSelectOptionGroup, EwSpace, EwSpaceItem, EwSplitter,
-  EwSplitterPane, EwSwitch, EwTable, EwTableColumn, EwTag, EwText, EwTooltip
+  EwAlert, EwAside, EwAvatar, EwBadge, EwButton, EwCard, EwCheckbox, EwCheckboxButton,
+  EwCheckboxGroup, EwCol, EwContainer, EwDivider, EwEmpty, EwFooter, EwForm, EwFormItem,
+  EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwMain, EwModal, EwProgress, EwRadio,
+  EwRadioButton, EwRadioGroup, EwRow, EwScrollbar, EwSelect, EwSelectOption,
+  EwSelectOptionGroup, EwSkeleton, EwSpace, EwSpaceItem, EwSplitter, EwSplitterPane, EwSwitch,
+  EwTable, EwTableColumn, EwTag, EwText, EwTooltip
 } from './components';
 
 // 手动注册组件（以防自动注册失败）
 const components = [
   { name: 'ew-alert', component: EwAlert },
   { name: 'ew-aside', component: EwAside },
+  { name: 'ew-avatar', component: EwAvatar },
+  { name: 'ew-badge', component: EwBadge },
   { name: 'ew-button', component: EwButton },
   { name: 'ew-card', component: EwCard },
   { name: 'ew-checkbox', component: EwCheckbox },
@@ -92,6 +101,7 @@ const components = [
   { name: 'ew-col', component: EwCol },
   { name: 'ew-container', component: EwContainer },
   { name: 'ew-divider', component: EwDivider },
+  { name: 'ew-empty', component: EwEmpty },
   { name: 'ew-footer', component: EwFooter },
   { name: 'ew-form', component: EwForm },
   { name: 'ew-form-item', component: EwFormItem },
@@ -102,6 +112,7 @@ const components = [
   { name: 'ew-link', component: EwLink },
   { name: 'ew-main', component: EwMain },
   { name: 'ew-modal', component: EwModal },
+  { name: 'ew-progress', component: EwProgress },
   { name: 'ew-radio', component: EwRadio },
   { name: 'ew-radio-button', component: EwRadioButton },
   { name: 'ew-radio-group', component: EwRadioGroup },
@@ -110,6 +121,7 @@ const components = [
   { name: 'ew-select', component: EwSelect },
   { name: 'ew-select-option', component: EwSelectOption },
   { name: 'ew-select-option-group', component: EwSelectOptionGroup },
+  { name: 'ew-skeleton', component: EwSkeleton },
   { name: 'ew-space', component: EwSpace },
   { name: 'ew-space-item', component: EwSpaceItem },
   { name: 'ew-splitter', component: EwSplitter },

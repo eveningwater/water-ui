@@ -1,6 +1,13 @@
 import { WaterDemo } from '../src/WaterDemo'
 import { defineEntries, type WaterDocEntry } from '../src/doc'
 
+// 头像示例使用内联 SVG 图片，避免文档示例依赖外部图片资源
+const avatarImage = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23ffffff'/%3E%3Cpath d='M10 64c0-13 10-21 22-21s22 8 22 21' fill='%23ffffff'/%3E%3C/svg%3E`
+const avatarImageAlt = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M10 64c0-13 10-21 22-21s22 8 22 21' fill='%23ffffff' fill-opacity='0.9'/%3E%3C/svg%3E`
+
+// 空状态的自定义图片同样使用内联 SVG，避免依赖外部资源
+const emptyImage = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='36' rx='4' fill='%23f1f5f9' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M8 24h48' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='15' cy='19' r='1.6' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='19' r='1.6' fill='%2338bdf8'/%3E%3C/svg%3E`
+
 const tableEntry: WaterDocEntry = {
   id: 'table',
   group: 'data',
@@ -887,6 +894,637 @@ const scrollbarEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '滚动内容' } }]
 }
 
+const skeletonEntry: WaterDocEntry = {
+  id: 'skeleton',
+  group: 'data',
+  name: { zh: 'Skeleton 骨架屏' },
+  desc: {
+    zh: '在数据加载过程中展示占位图形，支持标题、段落行数、头像占位与扫光动画，加载完成后自动切换为真实内容。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '默认渲染标题与 3 行段落占位，最后一行会自动缩短。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-skeleton></ew-skeleton>
+          `}
+        />
+      ),
+      code: `<ew-skeleton></ew-skeleton>`
+    },
+    {
+      title: { zh: '行数与标题' },
+      desc: { zh: 'rows 控制段落行数，title="false" 可以关闭标题占位，适合纯文本列表场景。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-skeleton rows="5"></ew-skeleton>
+            <ew-skeleton rows="2" title="false"></ew-skeleton>
+          `}
+        />
+      ),
+      code: `<ew-skeleton rows="5"></ew-skeleton>
+
+<!-- 不展示标题占位 -->
+<ew-skeleton rows="2" title="false"></ew-skeleton>`
+    },
+    {
+      title: { zh: '动画与头像' },
+      desc: { zh: 'animated 开启扫光动画，avatar 展示头像占位，avatar-size 控制头像尺寸。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-skeleton animated avatar></ew-skeleton>
+            <ew-skeleton animated avatar avatar-size="64" rows="4"></ew-skeleton>
+          `}
+        />
+      ),
+      code: `<ew-skeleton animated avatar></ew-skeleton>
+
+<!-- 自定义头像尺寸 -->
+<ew-skeleton animated avatar avatar-size="64" rows="4"></ew-skeleton>`
+    },
+    {
+      title: { zh: '加载完成切换' },
+      desc: {
+        zh: '默认插槽放真实内容，loading 为 false 时隐藏占位并展示内容；也可以调用 setLoading 切换状态。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-skeleton id="demo-skeleton-dynamic" loading="false" avatar>
+              <div class="water-demo-row" style="align-items: center;">
+                <ew-avatar src="${avatarImage}" alt="用户头像"></ew-avatar>
+                <div>
+                  <div style="font-weight: 600;">Water UI</div>
+                  <div class="water-demo__label">基于原生 Web Components 的组件库</div>
+                </div>
+              </div>
+            </ew-skeleton>
+            <div class="water-demo-row">
+              <ew-button size="small" type="primary" id="demo-skeleton-reload">重新加载</ew-button>
+              <ew-button size="small" id="demo-skeleton-finish">加载完成</ew-button>
+            </div>
+          `}
+          setup={(root) => {
+            const skeleton = root.querySelector('#demo-skeleton-dynamic') as HTMLElement & {
+              setLoading: (loading: boolean) => void
+            }
+            const reload = root.querySelector('#demo-skeleton-reload') as HTMLElement
+            const finish = root.querySelector('#demo-skeleton-finish') as HTMLElement
+
+            const onReload = () => skeleton.setLoading(true)
+            const onFinish = () => skeleton.setLoading(false)
+
+            reload.addEventListener('click', onReload)
+            finish.addEventListener('click', onFinish)
+
+            return () => {
+              reload.removeEventListener('click', onReload)
+              finish.removeEventListener('click', onFinish)
+            }
+          }}
+        />
+      ),
+      code: `<ew-skeleton id="skeleton" loading="false" avatar>
+  <div>真实内容</div>
+</ew-skeleton>
+<ew-button id="reload">重新加载</ew-button>
+
+<script>
+  const skeleton = document.getElementById('skeleton')
+  document.getElementById('reload').addEventListener('click', () => {
+    skeleton.setLoading(true)
+  })
+</script>`
+    }
+  ],
+  props: [
+    { name: 'rows', type: 'number', default: '3', desc: { zh: '段落占位行数，最后一行会自动缩短' } },
+    { name: 'animated', type: 'boolean', default: 'false', desc: { zh: '是否开启扫光动画' } },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'true',
+      desc: { zh: '是否处于加载中，false 时展示默认插槽的真实内容' }
+    },
+    { name: 'avatar', type: 'boolean', default: 'false', desc: { zh: '是否展示头像占位' } },
+    { name: 'avatar-size', type: 'number', default: '40', desc: { zh: '头像占位尺寸，单位 px' } },
+    { name: 'title', type: 'boolean', default: 'true', desc: { zh: '是否展示标题占位' } }
+  ],
+  methods: [
+    { name: 'getLoading()', desc: { zh: '获取当前加载状态' } },
+    { name: 'setLoading(loading)', desc: { zh: '切换加载状态，等价于修改 loading 属性' } }
+  ],
+  slots: [{ name: 'default', desc: { zh: '加载完成后展示的真实内容' } }]
+}
+
+const emptyEntry: WaterDocEntry = {
+  id: 'empty',
+  group: 'data',
+  name: { zh: 'Empty 空状态' },
+  desc: {
+    zh: '用于数据为空、搜索无结果等场景的占位提示，支持自定义描述、图片地址、图片插槽与底部操作区。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '默认展示内置插画与「暂无数据」描述，插画颜色会跟随当前主题。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-empty></ew-empty>
+          `}
+        />
+      ),
+      code: `<ew-empty></ew-empty>`
+    },
+    {
+      title: { zh: '自定义描述' },
+      desc: { zh: 'description 用于覆盖默认文案，显式传入空字符串可以隐藏描述。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-empty description="还没有任何订单"></ew-empty>
+            <ew-empty description=""></ew-empty>
+          `}
+        />
+      ),
+      code: `<ew-empty description="还没有任何订单"></ew-empty>
+
+<!-- 传空字符串隐藏描述 -->
+<ew-empty description=""></ew-empty>`
+    },
+    {
+      title: { zh: '自定义图片' },
+      desc: { zh: 'image 传入图片地址，image-size 控制图片区域尺寸；也可以用 slot="image" 传入完整内容。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-empty image="${emptyImage}" image-size="120" description="没有匹配的搜索结果"></ew-empty>
+            <ew-empty image-size="80">
+              <span slot="image" style="font-size: 56px;">📭</span>
+              <ew-button size="small" type="primary">新建项目</ew-button>
+            </ew-empty>
+          `}
+        />
+      ),
+      code: `<ew-empty image="empty.png" image-size="120" description="没有匹配的搜索结果"></ew-empty>
+
+<!-- 插槽自定义图片与底部操作 -->
+<ew-empty>
+  <img slot="image" src="empty.png" alt="" style="width: 80px;" />
+  <ew-button size="small" type="primary">新建项目</ew-button>
+</ew-empty>`
+    },
+    {
+      title: { zh: '底部操作与动态文案' },
+      desc: {
+        zh: '默认插槽用于放置底部操作按钮；调用 setDescription 可以在筛选、加载等场景下动态更新提示。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-empty id="demo-empty-dynamic" description="暂无待办事项">
+              <ew-button size="small" type="primary" id="demo-empty-add">新建待办</ew-button>
+            </ew-empty>
+            <span class="water-demo__label" id="demo-empty-log">空状态：暂无待办事项</span>
+          `}
+          setup={(root) => {
+            const empty = root.querySelector('#demo-empty-dynamic') as HTMLElement & {
+              getDescription: () => string
+              setDescription: (description: string) => void
+            }
+            const add = root.querySelector('#demo-empty-add') as HTMLElement
+            const log = root.querySelector('#demo-empty-log') as HTMLElement
+
+            let count = 0
+            const onCreate = () => {
+              count += 1
+              empty.setDescription(`已新建 ${count} 条待办`)
+              log.textContent = `空状态：${empty.getDescription()}`
+            }
+
+            add.addEventListener('click', onCreate)
+
+            return () => {
+              add.removeEventListener('click', onCreate)
+            }
+          }}
+        />
+      ),
+      code: `<ew-empty id="empty" description="暂无待办事项">
+  <ew-button id="create">新建待办</ew-button>
+</ew-empty>
+
+<script>
+  const empty = document.getElementById('empty')
+  document.getElementById('create').addEventListener('click', () => {
+    empty.setDescription('已新建 1 条待办')
+  })
+</script>`
+    }
+  ],
+  props: [
+    {
+      name: 'description',
+      type: 'string',
+      default: "'暂无数据'",
+      desc: { zh: '描述文字，显式传空字符串可以隐藏描述' }
+    },
+    { name: 'image', type: 'string', desc: { zh: '自定义图片地址，也可以用 slot="image" 传入完整内容' } },
+    { name: 'image-size', type: 'number', default: '100', desc: { zh: '图片区域尺寸，单位 px' } }
+  ],
+  methods: [
+    { name: 'getDescription()', desc: { zh: '获取当前描述文字' } },
+    { name: 'setDescription(description)', desc: { zh: '设置描述文字，传空字符串可隐藏描述' } }
+  ],
+  slots: [
+    { name: 'image', desc: { zh: '自定义图片内容，优先于 image 属性' } },
+    { name: 'default', desc: { zh: '底部操作区，有内容时才会展示' } }
+  ]
+}
+
+const avatarEntry: WaterDocEntry = {
+  id: 'avatar',
+  group: 'data',
+  name: { zh: 'Avatar 头像' },
+  desc: {
+    zh: '用于展示用户或事物的头像，支持图片、文字、内置图标三种回退方式，以及尺寸、形状与图片填充方式。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: '传入 src 展示图片，也可以直接用默认插槽放文字；两者都没有时展示内置用户图标。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-avatar src="${avatarImage}" alt="用户头像"></ew-avatar>
+            <ew-avatar src="${avatarImageAlt}" alt="用户头像"></ew-avatar>
+            <ew-avatar>水</ew-avatar>
+            <ew-avatar></ew-avatar>
+          `}
+        />
+      ),
+      code: `<ew-avatar src="https://example.com/avatar.png" alt="用户头像"></ew-avatar>
+
+<!-- 没有图片时用文字兜底 -->
+<ew-avatar>水</ew-avatar>
+
+<!-- 图片与文字都没有时展示内置用户图标 -->
+<ew-avatar></ew-avatar>`
+    },
+    {
+      title: { zh: '尺寸' },
+      desc: { zh: 'size 支持 small、medium（默认）、large，也可以直接传数字或任意 CSS 长度。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-avatar size="small" src="${avatarImage}" alt="小号"></ew-avatar>
+            <ew-avatar size="medium" src="${avatarImage}" alt="中号"></ew-avatar>
+            <ew-avatar size="large" src="${avatarImage}" alt="大号"></ew-avatar>
+            <ew-avatar size="56" src="${avatarImage}" alt="56px"></ew-avatar>
+            <ew-avatar size="4rem" src="${avatarImage}" alt="4rem"></ew-avatar>
+          `}
+        />
+      ),
+      code: `<ew-avatar size="small" src="avatar.png"></ew-avatar>
+<ew-avatar src="avatar.png"></ew-avatar>
+<ew-avatar size="large" src="avatar.png"></ew-avatar>
+
+<!-- 自定义尺寸：数字按像素处理 -->
+<ew-avatar size="56" src="avatar.png"></ew-avatar>
+<ew-avatar size="4rem" src="avatar.png"></ew-avatar>`
+    },
+    {
+      title: { zh: '形状与填充' },
+      desc: {
+        zh: 'shape 控制圆角，square 会使用主题圆角；fit 与 CSS object-fit 一致，非 cover 时更能看出图片的填充差异。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-avatar src="${avatarImage}" alt="圆形"></ew-avatar>
+            <ew-avatar shape="square" src="${avatarImage}" alt="方形"></ew-avatar>
+            <ew-avatar shape="square" size="56" src="${avatarImage}" alt="cover"></ew-avatar>
+            <ew-avatar shape="square" size="56" fit="contain" src="${avatarImage}" alt="contain"></ew-avatar>
+            <ew-avatar shape="square" size="56" fit="none" src="${avatarImage}" alt="none"></ew-avatar>
+          `}
+        />
+      ),
+      code: `<ew-avatar src="avatar.png"></ew-avatar>
+<ew-avatar shape="square" src="avatar.png"></ew-avatar>
+
+<!-- 图片填充方式 -->
+<ew-avatar shape="square" size="56" fit="contain" src="avatar.png"></ew-avatar>`
+    },
+    {
+      title: { zh: '加载失败与动态修改' },
+      desc: {
+        zh: '图片加载失败时会自动切回插槽内容或内置图标，并派发 error 事件；调用 setSrc 换图会自动重置失败状态。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-avatar id="demo-avatar-dynamic" src="not-found.png">水</ew-avatar>
+            <div class="water-demo-row">
+              <ew-button size="small" type="primary" id="demo-avatar-valid">加载正常图片</ew-button>
+              <ew-button size="small" id="demo-avatar-invalid">加载失败图片</ew-button>
+              <span class="water-demo__label" id="demo-avatar-log">头像：加载失败</span>
+            </div>
+          `}
+          setup={(root) => {
+            const avatar = root.querySelector('#demo-avatar-dynamic') as HTMLElement & {
+              setSrc: (src: string) => void
+            }
+            const valid = root.querySelector('#demo-avatar-valid') as HTMLElement
+            const invalid = root.querySelector('#demo-avatar-invalid') as HTMLElement
+            const log = root.querySelector('#demo-avatar-log') as HTMLElement
+
+            const onValid = () => {
+              avatar.setSrc(avatarImageAlt)
+              log.textContent = '头像：加载正常图片'
+            }
+            const onInvalid = () => {
+              avatar.setSrc('not-found.png')
+              log.textContent = '头像：加载失败'
+            }
+
+            valid.addEventListener('click', onValid)
+            invalid.addEventListener('click', onInvalid)
+
+            return () => {
+              valid.removeEventListener('click', onValid)
+              invalid.removeEventListener('click', onInvalid)
+            }
+          }}
+        />
+      ),
+      code: `<ew-avatar id="avatar" src="not-found.png">水</ew-avatar>
+<ew-button id="load">加载正常图片</ew-button>
+
+<script>
+  const avatar = document.getElementById('avatar')
+  avatar.addEventListener('error', ({ detail }) => {
+    console.log('加载失败：', detail.src)
+  })
+
+  document.getElementById('load').addEventListener('click', () => {
+    // 换图会自动重置失败状态
+    avatar.setSrc('avatar.png')
+  })
+</script>`
+    }
+  ],
+  props: [
+    { name: 'src', type: 'string', desc: { zh: '图片地址，加载失败时回退到插槽内容或内置图标' } },
+    { name: 'alt', type: 'string', desc: { zh: '图片替代文本' } },
+    { name: 'srcset', type: 'string', desc: { zh: '响应式图片地址集合' } },
+    {
+      name: 'size',
+      type: "'small' | 'medium' | 'large' | number | string",
+      default: "'medium'",
+      desc: { zh: '头像尺寸，数字按像素处理，也可传任意 CSS 长度' }
+    },
+    {
+      name: 'shape',
+      type: "'circle' | 'square'",
+      default: "'circle'",
+      desc: { zh: '头像形状，square 使用主题圆角' }
+    },
+    {
+      name: 'fit',
+      type: "'fill' | 'contain' | 'cover' | 'none' | 'scale-down'",
+      default: "'cover'",
+      desc: { zh: '图片填充方式，取值同 CSS object-fit' }
+    }
+  ],
+  events: [{ name: 'error', detail: '{ src }', desc: { zh: '图片加载失败时触发' } }],
+  methods: [
+    { name: 'getSrc()', desc: { zh: '获取当前图片地址' } },
+    { name: 'setSrc(src)', desc: { zh: '设置图片地址，会自动重置加载失败状态' } }
+  ],
+  slots: [{ name: 'default', desc: { zh: '文字或自定义占位内容，优先于内置用户图标' } }]
+}
+
+const badgeEntry: WaterDocEntry = {
+  id: 'badge',
+  group: 'data',
+  name: { zh: 'Badge 徽标' },
+  desc: {
+    zh: '用于展示消息数量或状态标记，默认定位在包裹元素的右上角，也支持独立展示、小圆点与数字上限。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: { zh: '默认插槽包裹目标元素，徽标会自动定位到右上角；不传插槽内容时徽标独立展示。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-badge value="5">
+              <ew-button>消息</ew-button>
+            </ew-badge>
+            <ew-badge value="12" type="primary">
+              <ew-button plain>评论</ew-button>
+            </ew-badge>
+            <ew-badge value="99">
+              <ew-button plain>通知</ew-button>
+            </ew-badge>
+            <ew-badge value="new" type="success"></ew-badge>
+          `}
+        />
+      ),
+      code: `<ew-badge value="5">
+  <ew-button>消息</ew-button>
+</ew-badge>
+
+<!-- 没有插槽内容时独立展示 -->
+<ew-badge value="new" type="success"></ew-badge>`
+    },
+    {
+      title: { zh: '最大值' },
+      desc: { zh: 'value 为数字时，超过 max（默认 99）会显示为「max+」；文本内容不受 max 影响。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-badge value="120">
+              <ew-button>默认上限 99</ew-button>
+            </ew-badge>
+            <ew-badge value="120" max="200">
+              <ew-button>上限 200</ew-button>
+            </ew-badge>
+            <ew-badge value="120" max="10" type="warning">
+              <ew-button>上限 10</ew-button>
+            </ew-badge>
+            <ew-badge value="hot" type="info"></ew-badge>
+          `}
+        />
+      ),
+      code: `<ew-badge value="120">
+  <ew-button>默认上限 99</ew-button>
+</ew-badge>
+
+<ew-badge value="120" max="10">
+  <ew-button>上限 10</ew-button>
+</ew-badge>`
+    },
+    {
+      title: { zh: '类型与小圆点' },
+      desc: {
+        zh: 'type 支持 primary、success、warning、danger（默认）与 info；is-dot 只显示一个小圆点，适合表示有新内容。'
+      },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-badge value="3" type="primary"><ew-button plain>主要</ew-button></ew-badge>
+            <ew-badge value="3" type="success"><ew-button plain>成功</ew-button></ew-badge>
+            <ew-badge value="3" type="warning"><ew-button plain>警告</ew-button></ew-badge>
+            <ew-badge value="3" type="info"><ew-button plain>信息</ew-button></ew-badge>
+            <ew-badge is-dot><ew-button plain>圆点</ew-button></ew-badge>
+            <ew-badge is-dot type="success"><ew-button plain>圆点</ew-button></ew-badge>
+          `}
+        />
+      ),
+      code: `<ew-badge value="3" type="success">
+  <ew-button plain>成功</ew-button>
+</ew-badge>
+
+<!-- 小圆点 -->
+<ew-badge is-dot>
+  <ew-button plain>圆点</ew-button>
+</ew-badge>`
+    },
+    {
+      title: { zh: '零值与隐藏' },
+      desc: { zh: 'value 为 0 时默认隐藏，需要展示时打开 show-zero；hidden 只隐藏徽标，不影响包裹元素。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-badge value="0"><ew-button plain>默认隐藏</ew-button></ew-badge>
+            <ew-badge value="0" show-zero><ew-button plain>显示 0</ew-button></ew-badge>
+            <ew-badge value="8" hidden><ew-button plain>隐藏徽标</ew-button></ew-badge>
+          `}
+        />
+      ),
+      code: `<ew-badge value="0">
+  <ew-button>默认隐藏</ew-button>
+</ew-badge>
+
+<ew-badge value="0" show-zero>
+  <ew-button>显示 0</ew-button>
+</ew-badge>
+
+<!-- 只隐藏徽标，按钮仍然可见 -->
+<ew-badge value="8" hidden>
+  <ew-button>隐藏徽标</ew-button>
+</ew-badge>`
+    },
+    {
+      title: { zh: '动态修改' },
+      desc: { zh: '调用 setValue 更新数量，配合 getValue 读取当前展示的文字。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-badge id="demo-badge-dynamic" value="0" show-zero>
+              <ew-button>收件箱</ew-button>
+            </ew-badge>
+            <div class="water-demo-row">
+              <ew-button size="small" type="primary" id="demo-badge-add">新增一条</ew-button>
+              <ew-button size="small" id="demo-badge-reset">清零</ew-button>
+              <span class="water-demo__label" id="demo-badge-log">当前徽标：0</span>
+            </div>
+          `}
+          setup={(root) => {
+            const badge = root.querySelector('#demo-badge-dynamic') as HTMLElement & {
+              getValue: () => string
+              setValue: (value: number | string) => void
+            }
+            const add = root.querySelector('#demo-badge-add') as HTMLElement
+            const reset = root.querySelector('#demo-badge-reset') as HTMLElement
+            const log = root.querySelector('#demo-badge-log') as HTMLElement
+
+            let count = 0
+            const syncLog = () => {
+              log.textContent = `当前徽标：${badge.getValue()}`
+            }
+            const onAdd = () => {
+              count += 1
+              badge.setValue(count)
+              syncLog()
+            }
+            const onReset = () => {
+              count = 0
+              badge.setValue(0)
+              syncLog()
+            }
+
+            add.addEventListener('click', onAdd)
+            reset.addEventListener('click', onReset)
+
+            return () => {
+              add.removeEventListener('click', onAdd)
+              reset.removeEventListener('click', onReset)
+            }
+          }}
+        />
+      ),
+      code: `<ew-badge id="badge" value="0" show-zero>
+  <ew-button>收件箱</ew-button>
+</ew-badge>
+<ew-button id="add">新增一条</ew-button>
+
+<script>
+  const badge = document.getElementById('badge')
+  let count = 0
+  document.getElementById('add').addEventListener('click', () => {
+    count += 1
+    badge.setValue(count)
+  })
+</script>`
+    }
+  ],
+  props: [
+    {
+      name: 'value',
+      type: 'number | string',
+      desc: { zh: '展示内容，数字超过 max 时显示为 max+，文本内容原样展示' }
+    },
+    { name: 'max', type: 'number', default: '99', desc: { zh: '数字上限，超出后显示省略形式' } },
+    { name: 'is-dot', type: 'boolean', default: 'false', desc: { zh: '是否只显示一个小圆点' } },
+    {
+      name: 'hidden',
+      type: 'boolean',
+      default: 'false',
+      desc: { zh: '是否隐藏徽标，只隐藏徽标本身，包裹的元素仍然可见' }
+    },
+    {
+      name: 'type',
+      type: "'primary' | 'success' | 'warning' | 'danger' | 'info'",
+      default: "'danger'",
+      desc: { zh: '徽标颜色类型' }
+    },
+    {
+      name: 'show-zero',
+      type: 'boolean',
+      default: 'false',
+      desc: { zh: 'value 为 0 时是否显示徽标' }
+    }
+  ],
+  methods: [
+    { name: 'getValue()', desc: { zh: '获取当前展示的文字，隐藏或小圆点模式下为空字符串' } },
+    { name: 'setValue(value)', desc: { zh: '设置徽标内容，等价于修改 value 属性' } }
+  ],
+  slots: [{ name: 'default', desc: { zh: '徽标包裹的目标元素，不提供时徽标独立展示' } }]
+}
+
 const tagEntry: WaterDocEntry = {
   id: 'tag',
   group: 'data',
@@ -1318,16 +1956,23 @@ const dividerEntry: WaterDocEntry = {
         <WaterDemo
           class="water-demo--column"
           html={`
-            <ew-divider style="--ew-divider-width: 2px;"></ew-divider>
-            <ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
-            <ew-divider border-style="dotted" style="--ew-divider-width: 2px;">点线</ew-divider>
-            <ew-divider border-style="double" style="--ew-divider-width: 4px;"></ew-divider>
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+              <span style="font-size: 12px; color: #64748b;">solid（2px）</span>
+              <ew-divider style="--ew-divider-width: 2px;"></ew-divider>
+              <span style="font-size: 12px; color: #64748b;">dashed（2px）</span>
+              <ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
+              <span style="font-size: 12px; color: #64748b;">dotted（3px）</span>
+              <ew-divider border-style="dotted" style="--ew-divider-width: 3px;"></ew-divider>
+              <span style="font-size: 12px; color: #64748b;">double（4px）</span>
+              <ew-divider border-style="double" style="--ew-divider-width: 4px;"></ew-divider>
+            </div>
           `}
         />
       ),
       code: `<ew-divider style="--ew-divider-width: 2px;"></ew-divider>
 <ew-divider border-style="dashed" style="--ew-divider-width: 2px;"></ew-divider>
-<ew-divider border-style="dotted" style="--ew-divider-width: 2px;">点线</ew-divider>`
+<ew-divider border-style="dotted" style="--ew-divider-width: 3px;"></ew-divider>
+<ew-divider border-style="double" style="--ew-divider-width: 4px;"></ew-divider>`
     },
     {
       title: { zh: '垂直分割' },
@@ -1371,4 +2016,4 @@ const dividerEntry: WaterDocEntry = {
   slots: [{ name: 'default', desc: { zh: '分割线上的文字内容' } }]
 }
 
-export default defineEntries([tagEntry, cardEntry, dividerEntry, tableEntry, scrollbarEntry])
+export default defineEntries([skeletonEntry, emptyEntry, avatarEntry, badgeEntry, tagEntry, cardEntry, dividerEntry, tableEntry, scrollbarEntry])

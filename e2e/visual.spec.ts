@@ -22,8 +22,13 @@ const fixtures = [
   'alert',
   'switch',
   'tag',
+  'badge',
+  'avatar',
+  'empty',
+  'skeleton',
   'card',
-  'divider'
+  'divider',
+  'progress'
 ] as const
 const themes = ['light', 'dark'] as const
 

@@ -4,6 +4,13 @@ import '../../packages/core/src/index'
 
 const starSvg = `<svg viewBox='0 0 24 24' fill='currentColor'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>`
 
+// 内联 SVG 头像，保证 e2e 不依赖外部图片资源
+const avatarImage = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23ffffff'/%3E%3Cpath d='M10 64c0-13 10-21 22-21s22 8 22 21' fill='%23ffffff'/%3E%3C/svg%3E`
+const avatarImageAlt = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M10 64c0-13 10-21 22-21s22 8 22 21' fill='%23ffffff' fill-opacity='0.9'/%3E%3C/svg%3E`
+
+// 空状态自定义图片同样使用内联 SVG
+const emptyImage = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='14' width='48' height='36' rx='4' fill='%23f1f5f9' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M8 24h48' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='15' cy='19' r='1.6' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='19' r='1.6' fill='%2338bdf8'/%3E%3C/svg%3E`
+
 const fixtures: Record<string, string> = {
   button: `
     <div class="fixture-row">
@@ -284,6 +291,17 @@ const fixtures: Record<string, string> = {
         <ew-table-column prop="score" label="分数" align="center"></ew-table-column>
       </ew-table>
     </div>
+    <div class="fixture-row">
+      <ew-table
+        style="width: 100%;"
+        expand-row-keys="[2]"
+        data='[{"id":1,"name":"张三","role":"前端工程师"},{"id":2,"name":"李四","role":"后端工程师"}]'
+      >
+        <ew-table-column type="expand" width="48"></ew-table-column>
+        <ew-table-column prop="name" label="姓名"></ew-table-column>
+        <ew-table-column prop="role" label="职位"></ew-table-column>
+      </ew-table>
+    </div>
   `,
   scrollbar: `
     <div class="fixture-row">
@@ -522,6 +540,91 @@ const fixtures: Record<string, string> = {
     </ew-form>
     <span class="fixture-label" id="fixture-switch-log">开关：关闭</span>
   `,
+  skeleton: `
+    <div style="display: flex; gap: 24px; width: 100%;">
+      <div style="flex: 1;"><ew-skeleton></ew-skeleton></div>
+      <div style="flex: 1;"><ew-skeleton rows="5"></ew-skeleton></div>
+    </div>
+    <div style="display: flex; gap: 24px; width: 100%; margin-top: 24px;">
+      <div style="flex: 1;">
+        <ew-skeleton id="fixture-skeleton-avatar" avatar animated avatar-size="56"></ew-skeleton>
+      </div>
+      <div style="flex: 1;">
+        <ew-skeleton id="fixture-skeleton-loaded" loading="false" avatar>
+          <div>真实内容已加载完成</div>
+        </ew-skeleton>
+      </div>
+    </div>
+    <div style="width: 100%; margin-top: 24px;">
+      <ew-skeleton id="fixture-skeleton-dynamic" rows="2" title="false"></ew-skeleton>
+    </div>
+  `,
+  empty: `
+    <div style="display: flex; gap: 24px; width: 100%;">
+      <div style="flex: 1; border: 1px dashed #cbd5e1; border-radius: 8px;">
+        <ew-empty id="fixture-empty-basic"></ew-empty>
+      </div>
+      <div style="flex: 1; border: 1px dashed #cbd5e1; border-radius: 8px;">
+        <ew-empty description="还没有任何订单"></ew-empty>
+      </div>
+    </div>
+    <div style="display: flex; gap: 24px; width: 100%; margin-top: 16px;">
+      <div style="flex: 1; border: 1px dashed #cbd5e1; border-radius: 8px;">
+        <ew-empty
+          id="fixture-empty-image"
+          image="${emptyImage}"
+          image-size="120"
+          description="没有匹配的搜索结果"
+        ></ew-empty>
+      </div>
+      <div style="flex: 1; border: 1px dashed #cbd5e1; border-radius: 8px;">
+        <ew-empty id="fixture-empty-slots" image="${emptyImage}" image-size="80">
+          <img slot="image" src="${emptyImage}" alt="" style="width: 80px;" />
+          <ew-button size="small" type="primary">新建项目</ew-button>
+        </ew-empty>
+      </div>
+    </div>
+  `,
+  avatar: `
+    <div class="fixture-row" style="align-items: center; gap: 20px; width: 100%;">
+      <ew-avatar src="${avatarImage}" alt="用户头像"></ew-avatar>
+      <ew-avatar src="${avatarImageAlt}" alt="用户头像"></ew-avatar>
+      <ew-avatar size="small" src="${avatarImage}" alt="小号"></ew-avatar>
+      <ew-avatar size="large" src="${avatarImage}" alt="大号"></ew-avatar>
+      <ew-avatar size="56" src="${avatarImage}" alt="56px"></ew-avatar>
+      <ew-avatar size="4rem" src="${avatarImage}" alt="4rem"></ew-avatar>
+    </div>
+    <div class="fixture-row" style="align-items: center; gap: 20px; width: 100%; margin-top: 20px;">
+      <ew-avatar shape="square" src="${avatarImage}" alt="方形"></ew-avatar>
+      <ew-avatar shape="square" size="56" fit="contain" src="${avatarImage}" alt="contain"></ew-avatar>
+      <ew-avatar>水</ew-avatar>
+      <ew-avatar></ew-avatar>
+      <ew-avatar id="fixture-avatar-error" src="/missing-avatar.png">水</ew-avatar>
+      <ew-avatar id="fixture-avatar-dynamic" src="${avatarImage}" alt="动态头像"></ew-avatar>
+      <span class="fixture-label" id="fixture-avatar-log">头像：待加载</span>
+    </div>
+  `,
+  badge: `
+    <div class="fixture-row" style="align-items: center; gap: 28px; flex-wrap: wrap; width: 100%;">
+      <ew-badge value="5"><ew-button>消息</ew-button></ew-badge>
+      <ew-badge value="12" type="primary"><ew-button plain>评论</ew-button></ew-badge>
+      <ew-badge value="120"><ew-button plain>默认上限</ew-button></ew-badge>
+      <ew-badge value="120" max="200"><ew-button plain>上限 200</ew-button></ew-badge>
+      <ew-badge value="120" max="10" type="warning"><ew-button plain>上限 10</ew-button></ew-badge>
+      <ew-badge value="new" type="success"></ew-badge>
+    </div>
+    <div class="fixture-row" style="align-items: center; gap: 28px; flex-wrap: wrap; width: 100%; margin-top: 24px;">
+      <ew-badge value="3" type="success"><ew-button plain>成功</ew-button></ew-badge>
+      <ew-badge value="3" type="warning"><ew-button plain>警告</ew-button></ew-badge>
+      <ew-badge value="3" type="info"><ew-button plain>信息</ew-button></ew-badge>
+      <ew-badge is-dot><ew-button plain>圆点</ew-button></ew-badge>
+      <ew-badge is-dot type="success"><ew-button plain>圆点</ew-button></ew-badge>
+      <ew-badge value="0"><ew-button plain>默认隐藏 0</ew-button></ew-badge>
+      <ew-badge value="0" show-zero><ew-button plain>显示 0</ew-button></ew-badge>
+      <ew-badge id="fixture-badge-hidden" value="8" hidden><ew-button plain>隐藏徽标</ew-button></ew-badge>
+      <ew-badge id="fixture-badge-dynamic" value="3"><ew-button plain>动态</ew-button></ew-badge>
+    </div>
+  `,
   tag: `
     <div class="fixture-row" style="align-items: center; gap: 8px; flex-wrap: wrap; width: 100%;">
       <ew-tag>默认</ew-tag>
@@ -585,6 +688,42 @@ const fixtures: Record<string, string> = {
         <span>文字 B</span>
         <ew-divider direction="vertical"></ew-divider>
         <span>文字 C</span>
+      </div>
+      <div
+        id="fixture-divider-flex"
+        style="display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 16px;"
+      >
+        <ew-divider id="fixture-divider-flex-item" border-style="dotted"></ew-divider>
+      </div>
+    </div>
+  `,
+  progress: `
+    <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+      <ew-progress id="fixture-progress-basic" percentage="30" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="45" stroke-width="4" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="72" stroke-width="22" text-inside style="width: 100%;"></ew-progress>
+      <ew-progress percentage="100" status="success" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="60" status="warning" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="30" status="danger" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="80" color="#8b5cf6" style="width: 100%;"></ew-progress>
+      <ew-progress percentage="50" stroke-width="12" striped style="width: 100%;"></ew-progress>
+      <ew-progress
+        id="fixture-progress-striped-flow"
+        percentage="70"
+        stroke-width="12"
+        striped
+        striped-flow
+        style="width: 100%;"
+      ></ew-progress>
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <ew-progress id="fixture-progress-circle" percentage="25" type="circle"></ew-progress>
+        <ew-progress percentage="60" type="circle" status="warning"></ew-progress>
+        <ew-progress
+          percentage="80"
+          type="circle"
+          stroke-width="4"
+          style="--ew-progress-circle-size: 72px;"
+        ></ew-progress>
       </div>
     </div>
   `,
@@ -701,6 +840,17 @@ if (container) {
         if (log) log.textContent = `标签：已关闭 ${detail?.text || ''}`
         tag.remove()
       })
+    })
+  }
+
+  // 头像示例：把加载失败的结果写到日志里
+  if (fixtureName === 'avatar') {
+    const log = container.querySelector('#fixture-avatar-log')
+    const avatar = container.querySelector('#fixture-avatar-error')
+
+    avatar?.addEventListener('error', (event) => {
+      const detail = (event as CustomEvent).detail
+      if (log) log.textContent = `头像：加载失败 ${detail?.src ?? ''}`
     })
   }
 

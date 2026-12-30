@@ -249,30 +249,44 @@ export const tableStyles = `
     text-align: center;
   }
 
-  /* 其他列保持左对齐 */
+  /* 其他列保持左对齐（排除展开列，展开列单独居中） */
   .ew-table th:not(:has(.ew-table__checkbox)):not(:has(.ew-table__index)),
-  .ew-table td:not(:has(.ew-table__checkbox)):not(:has(.ew-table__index)) {
+  .ew-table td:not(:has(.ew-table__checkbox)):not(:has(.ew-table__index)):not(:has(.ew-table__expand-icon)) {
     text-align: left;
   }
 
-  /* 展开图标 */
+  /* 展开列居中，图标位于单元格正中 */
+  .ew-table td:has(.ew-table__expand-icon) {
+    text-align: center;
+  }
+
+  /* 展开图标：圆角按钮 + 描边箭头，展开时箭头旋转 90 度 */
   .ew-table__expand-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
     color: var(--ew-text-color-secondary, #64748b);
     cursor: pointer;
-    transition: all var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
+    transition:
+      color var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1)),
+      background-color var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
+  }
+
+  .ew-table__expand-icon svg {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--ew-transition, 200ms cubic-bezier(0.4, 0, 0.2, 1));
   }
 
   .ew-table__expand-icon:hover {
     color: var(--ew-color-primary, #0ea5e9);
-    transform: scale(1.1);
+    background-color: var(--ew-fill-color-light, rgba(14, 165, 233, 0.08));
   }
 
-  .ew-table__expand-icon--expanded {
+  .ew-table__expand-icon--expanded svg {
     transform: rotate(90deg);
   }
 
