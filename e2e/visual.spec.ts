@@ -29,7 +29,8 @@ const fixtures = [
   'card',
   'divider',
   'progress',
-  'result'
+  'result',
+  'loading'
 ] as const
 const themes = ['light', 'dark'] as const
 

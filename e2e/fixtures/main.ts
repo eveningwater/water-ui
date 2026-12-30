@@ -796,6 +796,44 @@ const fixtures: Record<string, string> = {
       </ew-result>
     </div>
     <span class="fixture-label" id="fixture-result-log">结果页：等待操作</span>
+  `,
+  loading: `
+    <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+      <ew-loading id="fixture-loading-basic" text="正在加载数据...">
+        <div style="box-sizing: border-box; height: 96px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          订单概览内容区域
+        </div>
+      </ew-loading>
+      <div style="display: flex; gap: 16px; width: 100%;">
+        <ew-loading id="fixture-loading-small" size="small" text="小尺寸" style="flex: 1;">
+          <div style="height: 72px; border: 1px dashed #cbd5e1; border-radius: 8px;"></div>
+        </ew-loading>
+        <ew-loading id="fixture-loading-large" size="large" text="大尺寸" style="flex: 1;">
+          <div style="height: 72px; border: 1px dashed #cbd5e1; border-radius: 8px;"></div>
+        </ew-loading>
+      </div>
+      <ew-loading
+        id="fixture-loading-background"
+        background="rgba(14, 165, 233, 0.12)"
+        style="width: 100%;"
+      >
+        <div style="height: 80px; border: 1px dashed #cbd5e1; border-radius: 8px;"></div>
+      </ew-loading>
+      <ew-loading id="fixture-loading-custom" text="自定义图标" style="width: 100%;">
+        <div style="height: 80px; border: 1px dashed #cbd5e1; border-radius: 8px;"></div>
+        <span
+          slot="spinner"
+          id="fixture-loading-spinner"
+          style="display: inline-flex; width: 28px; height: 28px; color: #8b5cf6;"
+        >${resultIcon}</span>
+      </ew-loading>
+      <ew-loading id="fixture-loading-hidden" loading="false" text="已加载完成" style="width: 100%;">
+        <div style="box-sizing: border-box; height: 72px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+          真实内容已加载完成
+        </div>
+      </ew-loading>
+    </div>
+    <span class="fixture-label" id="fixture-loading-log">加载：加载中</span>
   `
 }
 

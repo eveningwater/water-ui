@@ -634,6 +634,20 @@ export interface SkeletonProps {
   title?: boolean;
 }
 
+// 加载组件属性
+export interface LoadingProps {
+  /** 是否处于加载中，默认 true，写 false 时只展示内容 */
+  loading?: boolean;
+  /** 加载提示文字，为空时只展示旋转图标 */
+  text?: string;
+  /** 旋转图标尺寸，small 18px / medium 24px / large 32px */
+  size?: 'small' | 'medium' | 'large';
+  /** 是否全屏加载，遮罩固定覆盖整个视口 */
+  fullscreen?: boolean;
+  /** 遮罩背景色，支持任意 CSS 颜色值 */
+  background?: string;
+}
+
 // 结果页图标类型
 export type ResultIconType = 'success' | 'warning' | 'info' | 'error';
 

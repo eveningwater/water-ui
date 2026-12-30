@@ -22,6 +22,7 @@ export { EwIcon } from './ew-icon';
 export { EwInput } from './ew-input';
 export { EwInputNumber } from './ew-input-number';
 export { EwLink } from './ew-link';
+export { EwLoading } from './ew-loading';
 export { EwMain } from './ew-container/ew-main';
 export { EwModal } from './ew-modal';
 export { EwProgress } from './ew-progress';

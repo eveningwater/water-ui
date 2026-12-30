@@ -13,9 +13,9 @@ export type {
   TooltipPlacement, TooltipProps, FormLabelPosition, FormRuleTrigger, FormRule, FormRuleInput,
   FormRules, FormProps, FormItemProps, FormValidateError, FormValidateResult, AlertType,
   AlertEffect, AlertProps, SwitchValue, SwitchProps, TagType, TagEffect, TagProps, CardShadow,
-  CardProps, SkeletonProps, ResultIconType, ResultProps, EmptyProps, AvatarShape, AvatarProps,
-  BadgeType, BadgeProps, DividerDirection, DividerPosition, DividerProps, ProgressType,
-  ProgressStatus, ProgressProps
+  CardProps, SkeletonProps, LoadingProps, ResultIconType, ResultProps, EmptyProps, AvatarShape,
+  AvatarProps, BadgeType, BadgeProps, DividerDirection, DividerPosition, DividerProps,
+  ProgressType, ProgressStatus, ProgressProps
 } from './types';
 
 // 导出基础组件类
@@ -55,6 +55,7 @@ import './components/ew-icon';
 import './components/ew-input';
 import './components/ew-input-number';
 import './components/ew-link';
+import './components/ew-loading';
 import './components/ew-container/ew-main';
 import './components/ew-modal';
 import './components/ew-progress';
@@ -83,8 +84,8 @@ import './components/ew-tooltip';
 import {
   EwAlert, EwAside, EwAvatar, EwBadge, EwButton, EwCard, EwCheckbox, EwCheckboxButton,
   EwCheckboxGroup, EwCol, EwContainer, EwDivider, EwEmpty, EwFooter, EwForm, EwFormItem,
-  EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwMain, EwModal, EwProgress, EwRadio,
-  EwRadioButton, EwRadioGroup, EwResult, EwRow, EwScrollbar, EwSelect, EwSelectOption,
+  EwHeader, EwIcon, EwInput, EwInputNumber, EwLink, EwLoading, EwMain, EwModal, EwProgress,
+  EwRadio, EwRadioButton, EwRadioGroup, EwResult, EwRow, EwScrollbar, EwSelect, EwSelectOption,
   EwSelectOptionGroup, EwSkeleton, EwSpace, EwSpaceItem, EwSplitter, EwSplitterPane, EwSwitch,
   EwTable, EwTableColumn, EwTag, EwText, EwTooltip
 } from './components';
@@ -112,6 +113,7 @@ const components = [
   { name: 'ew-input', component: EwInput },
   { name: 'ew-input-number', component: EwInputNumber },
   { name: 'ew-link', component: EwLink },
+  { name: 'ew-loading', component: EwLoading },
   { name: 'ew-main', component: EwMain },
   { name: 'ew-modal', component: EwModal },
   { name: 'ew-progress', component: EwProgress },

@@ -909,7 +909,7 @@ const skeletonEntry: WaterDocEntry = {
         <WaterDemo
           class="water-demo--column"
           html={`
-            <ew-skeleton></ew-skeleton>
+            <ew-skeleton style="width: 100%;"></ew-skeleton>
           `}
         />
       ),
@@ -922,8 +922,8 @@ const skeletonEntry: WaterDocEntry = {
         <WaterDemo
           class="water-demo--column"
           html={`
-            <ew-skeleton rows="5"></ew-skeleton>
-            <ew-skeleton rows="2" title="false"></ew-skeleton>
+            <ew-skeleton rows="5" style="width: 100%;"></ew-skeleton>
+            <ew-skeleton rows="2" title="false" style="width: 100%;"></ew-skeleton>
           `}
         />
       ),
@@ -939,8 +939,8 @@ const skeletonEntry: WaterDocEntry = {
         <WaterDemo
           class="water-demo--column"
           html={`
-            <ew-skeleton animated avatar></ew-skeleton>
-            <ew-skeleton animated avatar avatar-size="64" rows="4"></ew-skeleton>
+            <ew-skeleton animated avatar style="width: 100%;"></ew-skeleton>
+            <ew-skeleton animated avatar avatar-size="64" rows="4" style="width: 100%;"></ew-skeleton>
           `}
         />
       ),
@@ -958,7 +958,7 @@ const skeletonEntry: WaterDocEntry = {
         <WaterDemo
           class="water-demo--column"
           html={`
-            <ew-skeleton id="demo-skeleton-dynamic" loading="false" avatar>
+            <ew-skeleton id="demo-skeleton-dynamic" loading="false" avatar style="width: 100%;">
               <div class="water-demo-row" style="align-items: center;">
                 <ew-avatar src="${avatarImage}" alt="用户头像"></ew-avatar>
                 <div>

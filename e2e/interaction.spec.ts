@@ -1059,3 +1059,82 @@ test.describe('Result 结果页', () => {
     await expect(result.locator('.ew-result__sub-title')).toHaveText('网络已恢复，请继续操作。')
   })
 })
+
+test.describe('Loading 加载', () => {
+  test('默认展示遮罩，hide / show 应该切换状态并同步 aria', async ({ page }) => {
+    await page.goto('/index.html?fixture=loading&theme=light')
+    await waitForFixture(page)
+
+    const loading = page.locator('#fixture-loading-basic')
+    const mask = loading.locator('.ew-loading__mask')
+
+    await expect(mask).toHaveCSS('display', 'flex')
+    await expect(loading).toHaveAttribute('aria-busy', 'true')
+    await expect(mask).toHaveAttribute('aria-hidden', 'false')
+
+    await loading.evaluate((element) => {
+      ;(element as HTMLElement & { hide: () => void }).hide()
+    })
+
+    await expect(mask).toHaveCSS('display', 'none')
+    await expect(loading).toHaveAttribute('aria-busy', 'false')
+    await expect(mask).toHaveAttribute('aria-hidden', 'true')
+    // 结束加载后内容仍然可见
+    await expect(loading).toContainText('订单概览内容区域')
+
+    await loading.evaluate((element) => {
+      ;(element as HTMLElement & { show: () => void }).show()
+    })
+    await expect(mask).toHaveCSS('display', 'flex')
+  })
+
+  test('size 与 background 属性应该生效', async ({ page }) => {
+    await page.goto('/index.html?fixture=loading&theme=light')
+    await waitForFixture(page)
+
+    const spinnerWidth = (selector: string) =>
+      page
+        .locator(`${selector} .ew-loading__spinner`)
+        .evaluate((element) => getComputedStyle(element).width)
+
+    expect(await spinnerWidth('#fixture-loading-small')).toBe('18px')
+    expect(await spinnerWidth('#fixture-loading-basic')).toBe('24px')
+    expect(await spinnerWidth('#fixture-loading-large')).toBe('32px')
+
+    await expect(page.locator('#fixture-loading-background .ew-loading__mask')).toHaveCSS(
+      'background-color',
+      'rgba(14, 165, 233, 0.12)'
+    )
+  })
+
+  test('spinner 插槽应该替换内置旋转图标', async ({ page }) => {
+    await page.goto('/index.html?fixture=loading&theme=light')
+    await waitForFixture(page)
+
+    const loading = page.locator('#fixture-loading-custom')
+
+    await expect(page.locator('#fixture-loading-spinner')).toBeVisible()
+    // 插槽内容存在时内置图标不参与布局
+    const fallbackHeight = await loading.evaluate((element) => {
+      const svg = element.shadowRoot?.querySelector('.ew-loading__spinner svg')
+      return svg ? svg.getBoundingClientRect().height : -1
+    })
+    expect(fallbackHeight).toBe(0)
+  })
+
+  test('loading="false" 时不展示遮罩，fullscreen 应该固定定位', async ({ page }) => {
+    await page.goto('/index.html?fixture=loading&theme=light')
+    await waitForFixture(page)
+
+    const hidden = page.locator('#fixture-loading-hidden')
+    await expect(hidden.locator('.ew-loading__mask')).toHaveCSS('display', 'none')
+    await expect(hidden).toContainText('真实内容已加载完成')
+
+    const basic = page.locator('#fixture-loading-basic')
+    await basic.evaluate((element) => element.setAttribute('fullscreen', 'true'))
+    await expect(basic.locator('.ew-loading__mask')).toHaveCSS('position', 'fixed')
+
+    await basic.evaluate((element) => element.removeAttribute('fullscreen'))
+    await expect(basic.locator('.ew-loading__mask')).toHaveCSS('position', 'absolute')
+  })
+})

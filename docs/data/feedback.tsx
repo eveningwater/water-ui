@@ -1300,5 +1300,245 @@ const resultEntry: WaterDocEntry = {
   ]
 }
 
-export default defineEntries([modalEntry, tooltipEntry, alertEntry, progressEntry, resultEntry])
+const loadingEntry: WaterDocEntry = {
+  id: 'loading',
+  group: 'feedback',
+  name: { zh: 'Loading 加载' },
+  desc: {
+    zh: '用于在数据加载时展示过渡效果，可包裹任意内容作为局部遮罩，也支持全屏加载、自定义文案、尺寸与旋转图标。'
+  },
+  demos: [
+    {
+      title: { zh: '基础用法' },
+      desc: {
+        zh: '默认处于加载中，在内容上方展示遮罩；通过 setLoading(false) 或 loading="false" 结束加载。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-loading id="demo-loading-basic" text="正在加载数据...">
+              <div
+                style="box-sizing: border-box; width: 320px; padding: 20px; border: 1px solid var(--ew-border-color, #e2e8f0); border-radius: 8px;"
+              >
+                <strong>订单概览</strong>
+                <p style="margin: 8px 0 0;">今日新增订单 128 笔，成交金额 ¥ 32,480。</p>
+              </div>
+            </ew-loading>
+            <div class="water-demo-row">
+              <ew-button size="small" id="demo-loading-toggle">切换加载状态</ew-button>
+              <span class="water-demo__label" id="demo-loading-log">当前：加载中</span>
+            </div>
+          `}
+          setup={(root) => {
+            const element = root.querySelector('#demo-loading-basic') as HTMLElement & {
+              getLoading: () => boolean
+              setLoading: (loading: boolean) => void
+            }
+            const toggle = root.querySelector('#demo-loading-toggle') as HTMLElement
+            const log = root.querySelector('#demo-loading-log') as HTMLElement
+
+            const onToggle = () => {
+              const next = !element.getLoading()
+              element.setLoading(next)
+              log.textContent = `当前：${next ? '加载中' : '加载完成'}`
+            }
+
+            toggle.addEventListener('click', onToggle)
+
+            return () => {
+              toggle.removeEventListener('click', onToggle)
+            }
+          }}
+        />
+      ),
+      code: `<ew-loading id="loading" text="正在加载数据...">
+  <div>这里是真实内容</div>
+</ew-loading>
+
+<script>
+  const loading = document.getElementById('loading')
+  loading.setLoading(false)
+  console.log(loading.getLoading())
+</script>`
+    },
+    {
+      title: { zh: '不同尺寸' },
+      desc: { zh: 'size 控制旋转图标尺寸，可选 small（18px）、medium（24px）、large（32px）。' },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-loading size="small" text="小尺寸" style="width: 100%;">
+              <div style="height: 72px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+            </ew-loading>
+            <ew-loading text="默认尺寸" style="width: 100%;">
+              <div style="height: 72px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+            </ew-loading>
+            <ew-loading size="large" text="大尺寸" style="width: 100%;">
+              <div style="height: 88px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+            </ew-loading>
+          `}
+        />
+      ),
+      code: `<ew-loading size="small" text="小尺寸">
+  <div>内容区域</div>
+</ew-loading>
+
+<ew-loading size="large" text="大尺寸">
+  <div>内容区域</div>
+</ew-loading>`
+    },
+    {
+      title: { zh: '全屏加载' },
+      desc: {
+        zh: '设置 fullscreen 后遮罩固定覆盖整个视口，适合页面级请求或提交操作，可配合 background 调整遮罩颜色。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <div class="water-demo-row">
+              <ew-button size="small" type="primary" id="demo-loading-fullscreen-on">打开全屏加载</ew-button>
+              <ew-button size="small" id="demo-loading-fullscreen-off">关闭</ew-button>
+              <span class="water-demo__label" id="demo-loading-fullscreen-log">全屏加载：关闭</span>
+            </div>
+            <ew-loading
+              id="demo-loading-fullscreen"
+              fullscreen
+              loading="false"
+              text="正在保存，请稍候..."
+            ></ew-loading>
+          `}
+          setup={(root) => {
+            const element = root.querySelector('#demo-loading-fullscreen') as HTMLElement & {
+              setLoading: (loading: boolean) => void
+            }
+            const open = root.querySelector('#demo-loading-fullscreen-on') as HTMLElement
+            const close = root.querySelector('#demo-loading-fullscreen-off') as HTMLElement
+            const log = root.querySelector('#demo-loading-fullscreen-log') as HTMLElement
+
+            const setVisible = (visible: boolean) => {
+              element.setLoading(visible)
+              log.textContent = `全屏加载：${visible ? '开启' : '关闭'}`
+            }
+            const onOpen = () => setVisible(true)
+            const onClose = () => setVisible(false)
+
+            open.addEventListener('click', onOpen)
+            close.addEventListener('click', onClose)
+
+            return () => {
+              open.removeEventListener('click', onOpen)
+              close.removeEventListener('click', onClose)
+            }
+          }}
+        />
+      ),
+      code: `<ew-loading id="fullscreen-loading" fullscreen text="正在保存，请稍候..."></ew-loading>
+
+<script>
+  const loading = document.getElementById('fullscreen-loading')
+  loading.show()
+  // 请求结束后关闭
+  loading.hide()
+</script>`
+    },
+    {
+      title: { zh: '自定义旋转图标' },
+      desc: { zh: '通过 spinner 插槽替换内置旋转图标，图标尺寸跟随 size 或 --ew-loading-spinner-size。' },
+      demo: () => (
+        <WaterDemo
+          html={`
+            <ew-loading id="demo-loading-custom" text="自定义图标" style="width: 100%;">
+              <div style="height: 96px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+              <span
+                slot="spinner"
+                style="display: inline-flex; width: 28px; height: 28px; color: #8b5cf6;"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" style="width: 100%; height: 100%;">
+                  <path d="M12 2.5c3.5 4.2 6.5 7.6 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 10.1 8.5 6.7 12 2.5z"></path>
+                </svg>
+              </span>
+            </ew-loading>
+          `}
+        />
+      ),
+      code: `<ew-loading text="自定义图标">
+  <div>内容区域</div>
+  <span slot="spinner" style="display: inline-flex; width: 28px; height: 28px; color: #8b5cf6;">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.5c3.5 4.2 6.5 7.6 6.5 11.2a6.5 6.5 0 1 1-13 0C5.5 10.1 8.5 6.7 12 2.5z" />
+    </svg>
+  </span>
+</ew-loading>`
+    },
+    {
+      title: { zh: '自定义遮罩背景' },
+      desc: {
+        zh: 'background 设置遮罩背景色，也可以省略 text 只保留旋转图标，配合自定义属性 --ew-loading-spinner-size 调整尺寸。'
+      },
+      demo: () => (
+        <WaterDemo
+          class="water-demo--column"
+          html={`
+            <ew-loading background="rgba(14, 165, 233, 0.12)" style="width: 100%;">
+              <div style="height: 96px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+            </ew-loading>
+            <ew-loading
+              text="自定义尺寸"
+              style="width: 100%; --ew-loading-spinner-size: 40px;"
+            >
+              <div style="height: 104px; border: 1px dashed var(--ew-border-color, #cbd5e1); border-radius: 8px;"></div>
+            </ew-loading>
+          `}
+        />
+      ),
+      code: `<ew-loading background="rgba(14, 165, 233, 0.12)">
+  <div>内容区域</div>
+</ew-loading>
+
+<!-- 通过自定义属性调整图标尺寸 -->
+<ew-loading text="自定义尺寸" style="--ew-loading-spinner-size: 40px;">
+  <div>内容区域</div>
+</ew-loading>`
+    }
+  ],
+  props: [
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'true',
+      desc: { zh: '是否处于加载中，false 时只展示内容' }
+    },
+    { name: 'text', type: 'string', desc: { zh: '加载提示文字，为空时只展示旋转图标' } },
+    {
+      name: 'size',
+      type: "'small' | 'medium' | 'large'",
+      default: "'medium'",
+      desc: { zh: '旋转图标尺寸，分别对应 18px / 24px / 32px' }
+    },
+    { name: 'fullscreen', type: 'boolean', default: 'false', desc: { zh: '遮罩是否固定覆盖整个视口' } },
+    { name: 'background', type: 'string', desc: { zh: '遮罩背景色，支持任意 CSS 颜色值' } }
+  ],
+  methods: [
+    { name: 'show()', desc: { zh: '开始加载，等价于 loading="true"' } },
+    { name: 'hide()', desc: { zh: '结束加载，等价于 loading="false"' } },
+    { name: 'getLoading()', desc: { zh: '获取当前加载状态' } },
+    { name: 'setLoading(loading)', desc: { zh: '设置加载状态' } }
+  ],
+  slots: [
+    { name: 'default', desc: { zh: '被遮罩覆盖的内容' } },
+    { name: 'spinner', desc: { zh: '自定义旋转图标，设置后替换内置图标' } }
+  ]
+}
+
+export default defineEntries([
+  modalEntry,
+  tooltipEntry,
+  alertEntry,
+  progressEntry,
+  resultEntry,
+  loadingEntry
+])
 
