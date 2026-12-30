@@ -26,7 +26,7 @@ const getEllipsis = (pagination: EwPagination) =>
 const getTotal = (pagination: EwPagination) =>
   pagination.shadowRoot?.querySelector('.ew-pagination__total') as HTMLElement;
 const getSizes = (pagination: EwPagination) =>
-  pagination.shadowRoot?.querySelector('.ew-pagination__sizes') as HTMLSelectElement;
+  pagination.shadowRoot?.querySelector('.ew-pagination__sizes') as HTMLElement;
 const getJumperInput = (pagination: EwPagination) =>
   pagination.shadowRoot?.querySelector('.ew-pagination__jumper-input') as HTMLInputElement;
 
@@ -139,7 +139,27 @@ describe('EwPagination', () => {
       expect(getTotal(pagination).textContent).toBe('共 100 条');
       expect(getSizes(pagination)).toBeTruthy();
       expect(getJumperInput(pagination)).toBeTruthy();
-      expect(getSizes(pagination).value).toBe('10');
+      expect(getSizes(pagination).getAttribute('model-value')).toBe('10');
+    });
+
+    it('每页条数选择器应该使用 ew-select 组件', async () => {
+      pagination = await createPagination({
+        total: '100',
+        layout: 'sizes, prev, pager, next'
+      });
+
+      const select = getSizes(pagination);
+      const options = Array.from(select.querySelectorAll('ew-select-option'));
+
+      expect(select.tagName.toLowerCase()).toBe('ew-select');
+      expect(options.map((option) => option.getAttribute('value'))).toEqual([
+        '10',
+        '20',
+        '30',
+        '40'
+      ]);
+      expect(options[0].getAttribute('label')).toBe('10 条/页');
+      expect(select.getAttribute('size')).toBe('medium');
     });
 
     it('layout 应该按配置顺序渲染并忽略未知项', async () => {
@@ -167,8 +187,7 @@ describe('EwPagination', () => {
       });
 
       const select = getSizes(pagination);
-      select.value = '20';
-      select.dispatchEvent(new Event('change'));
+      select.dispatchEvent(new CustomEvent('change', { detail: '20' }));
       await tick();
 
       expect(pagination.getAttribute('page-size')).toBe('20');
@@ -185,8 +204,7 @@ describe('EwPagination', () => {
       });
 
       const select = getSizes(pagination);
-      select.value = '40';
-      select.dispatchEvent(new Event('change'));
+      select.dispatchEvent(new CustomEvent('change', { detail: '40' }));
       await tick();
 
       // 100 / 40 向上取整为 3 页，当前页从 10 裁剪到 3

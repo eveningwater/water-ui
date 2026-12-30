@@ -1,6 +1,8 @@
 import { BaseComponent } from '../../utils/base-component';
 import { PaginationProps } from '../../types';
 import { ChevronLeftIcon, ChevronRightIcon } from '@water-ui/icons';
+import '../ew-select';
+import '../ew-select/ew-select-option';
 import { paginationStyles } from './style';
 
 const DEFAULT_LAYOUT = ['prev', 'pager', 'next'];
@@ -146,7 +148,7 @@ export class EwPagination extends BaseComponent {
           root.appendChild(this.createTotal(total));
           break;
         case 'sizes':
-          root.appendChild(this.createSizes(pageSizes, pageSize, disabled));
+          root.appendChild(this.createSizes(pageSizes, pageSize, small, disabled));
           break;
         case 'prev':
           root.appendChild(this.createNavButton('prev', Boolean(disabled) || currentPage <= 1));
@@ -184,27 +186,36 @@ export class EwPagination extends BaseComponent {
     return element;
   }
 
-  private createSizes(pageSizes: number[], pageSize: number, disabled?: boolean): HTMLElement {
-    const select = document.createElement('select');
+  private createSizes(
+    pageSizes: number[],
+    pageSize: number,
+    small: boolean | undefined,
+    disabled: boolean | undefined
+  ): HTMLElement {
+    // 复用库内的 ew-select：先放好 option 子元素，再设置初始值与挂载
+    const select = document.createElement('ew-select');
     select.className = 'ew-pagination__sizes';
     select.setAttribute('aria-label', '每页条数');
-    select.disabled = Boolean(disabled);
+    select.setAttribute('size', small ? 'small' : 'medium');
+    if (disabled) select.setAttribute('disabled', 'true');
 
     const sizes = pageSizes.includes(pageSize)
       ? pageSizes
       : [...pageSizes, pageSize].sort((a, b) => a - b);
 
     sizes.forEach((size) => {
-      const option = document.createElement('option');
-      option.value = String(size);
-      option.textContent = `${size} 条/页`;
-      option.selected = size === pageSize;
+      const option = document.createElement('ew-select-option');
+      option.setAttribute('value', String(size));
+      option.setAttribute('label', `${size} 条/页`);
       select.appendChild(option);
     });
 
-    select.value = String(pageSize);
-    select.addEventListener('change', () => {
-      this.changePageSize(Number(select.value));
+    select.setAttribute('model-value', String(pageSize));
+
+    select.addEventListener('change', (event) => {
+      // 阻止内部 select 的 change 事件冒泡到宿主，避免与分页自身的 change 事件混淆
+      event.stopPropagation();
+      this.changePageSize(Number((event as CustomEvent).detail));
     });
 
     return select;

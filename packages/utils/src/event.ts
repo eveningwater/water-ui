@@ -71,25 +71,63 @@ export function delegate(
   });
 }
 
+/** 合法标识符，可作为 new Function 的参数名 */
+const IDENTIFIER_PATTERN = /^[A-Za-z_$][\w$]*$/;
+
+/** 不能作为参数名的保留字 */
+const RESERVED_WORDS = new Set([
+  'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default',
+  'delete', 'do', 'else', 'enum', 'export', 'extends', 'false', 'finally', 'for',
+  'function', 'if', 'import', 'in', 'instanceof', 'new', 'null', 'return', 'super',
+  'switch', 'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with',
+  'yield', 'let', 'static', 'await', 'implements', 'interface', 'package', 'private',
+  'protected', 'public', 'arguments', 'eval'
+]);
+
+/** 全局对象本身在 new Function 里可直接访问，不需要再作为参数注入 */
+const isGlobalContext = (context: any): boolean =>
+  context === globalThis || (typeof window !== 'undefined' && context === window);
+
+/**
+ * 把 context 的自有属性作为参数注入，内联代码里可以直接引用上下文变量。
+ * 优先按表达式求值（平时写的多是 `a + b` 这类片段），表达式不合法时回退为语句执行。
+ */
+function runInlineCode(code: string, context: any, event?: Event): any {
+  const scope = context ?? (typeof window !== 'undefined' ? window : globalThis);
+  const keys = isGlobalContext(scope)
+    ? []
+    : Object.keys(scope).filter(
+        (key) => key !== 'event' && IDENTIFIER_PATTERN.test(key) && !RESERVED_WORDS.has(key)
+      );
+
+  let func: Function;
+  try {
+    func = new Function(...keys, 'event', `return (${code})`);
+  } catch {
+    func = new Function(...keys, 'event', code);
+  }
+
+  return func.apply(scope, [...keys.map((key) => scope[key]), event]);
+}
+
 /**
  * 执行内联JavaScript代码
  * @param code JavaScript代码字符串
- * @param context 执行上下文（默认为window）
+ * @param context 执行上下文（默认为window），其自有属性会注入为可用变量
  * @param event 事件对象（可选）
- * @returns 执行结果
+ * @returns 执行结果，出错时返回 undefined
  */
 export function executeInlineCode(
   code: string,
-  context: any = window,
+  context?: any,
   event?: Event
 ): any {
   try {
-    const func = new Function('event', code);
-    return func.call(context, event);
+    return runInlineCode(code, context, event);
   } catch (error) {
     console.error('Error executing inline code:', error);
     console.error('Code:', code);
-    return null;
+    return undefined;
   }
 }
 
@@ -103,13 +141,12 @@ export function executeInlineCode(
  */
 export function safeExecuteInlineCode(
   code: string,
-  context: any = window,
+  context?: any,
   event?: Event,
   errorHandler?: (error: Error, code: string) => void
 ): any {
   try {
-    const func = new Function('event', code);
-    return func.call(context, event);
+    return runInlineCode(code, context, event);
   } catch (error) {
     const errorObj = error instanceof Error ? error : new Error(String(error));
     if (errorHandler) {
@@ -118,6 +155,6 @@ export function safeExecuteInlineCode(
       console.error('Error executing inline code:', errorObj);
       console.error('Code:', code);
     }
-    return null;
+    return undefined;
   }
 } 

@@ -33,33 +33,19 @@ export const paginationStyles = `
     font-variant-numeric: tabular-nums;
   }
 
+  /* 每页条数选择器复用 ew-select，高度与分页按钮保持一致 */
   .ew-pagination__sizes {
-    box-sizing: border-box;
-    height: var(--ew-pagination-item-size);
-    padding: 0 8px;
-    color: var(--ew-pagination-text-color);
-    font-family: inherit;
-    font-size: inherit;
-    background: var(--ew-pagination-bg-color);
-    border: 1px solid var(--ew-pagination-border-color);
-    border-radius: var(--ew-pagination-radius);
-    outline: none;
-    cursor: pointer;
-    transition: border-color 0.2s ease;
+    flex: 0 0 auto;
+    width: 108px;
+    /* ew-select 的 border / padding 不参与 min-height 计算，这里按外框高度换算内容高度 */
+    --ew-input-height: calc(var(--ew-pagination-item-size) - 8px);
+    --ew-input-padding-y: 2px;
+    --ew-input-border-radius: var(--ew-pagination-radius);
   }
 
-  .ew-pagination__sizes:hover:not(:disabled) {
-    border-color: var(--ew-pagination-active-color);
-  }
-
-  .ew-pagination__sizes:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  .ew-pagination__sizes option {
-    color: var(--ew-pagination-text-color);
-    background: var(--ew-pagination-bg-color);
+  .ew-pagination--small .ew-pagination__sizes {
+    --ew-input-height: calc(var(--ew-pagination-item-size) - 6px);
+    --ew-input-padding-y: 1px;
   }
 
   .ew-pagination__btn,

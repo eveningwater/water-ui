@@ -2,7 +2,6 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { defineDocsConfig } from 'ew-solid-press'
-import { componentSidebar } from './sidebar'
 
 const docsRoot = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(docsRoot, '..')
@@ -50,7 +49,9 @@ export default defineDocsConfig({
   base: process.env.DOCS_BASE || '/',
   outDir: process.env.DOCS_OUT || 'dist',
   theme: { entry: './theme.tsx' },
-  ssr: { noExternal: ['ew-solid-ui'], conditions: ['ssr'] },
+  // ew-message 的 ESM 入口没有声明 type: module，Node 直接加载会按 CJS 解析报错，
+  // 交给 Vite 内联转译（ew-solid-ui 0.0.13 起的依赖）
+  ssr: { noExternal: ['ew-solid-ui', 'ew-message'], conditions: ['ssr'] },
   locales: {
     root: { label: '简体中文', lang: 'zh-CN', dir: '' }
   },
@@ -63,7 +64,15 @@ export default defineDocsConfig({
     routePrefix: '/components/',
     propsTable: true,
     codeFromSource: false,
-    versionBadge: false
+    versionBadge: false,
+    // 组件条目里 group 的中文分类名，侧边栏 'auto' 会按这里的顺序分组
+    groups: {
+      basic: { zh: '基础组件', en: 'Basic' },
+      form: { zh: '表单组件', en: 'Form' },
+      data: { zh: '数据展示', en: 'Data Display' },
+      feedback: { zh: '反馈组件', en: 'Feedback' },
+      layout: { zh: '布局组件', en: 'Layout' }
+    }
   },
   vite: {
     plugins: [watchWorkspaceSources()],
@@ -111,8 +120,8 @@ export default defineDocsConfig({
           items: [{ text: '组件总览', link: '/components/button' }]
         }
       ],
-      // 组件分组由 docs/sidebar.ts 从 docs/data/*.tsx 自动汇总
-      '/components/': componentSidebar
+      // 组件侧边栏由 press 扫描 data 条目自动生成，按条目 group 分组，新增组件后无需改配置
+      '/components/': 'auto'
     },
     outline: { level: [2, 3], label: '本页目录' },
     search: { maxResults: 12 },

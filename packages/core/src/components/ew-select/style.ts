@@ -419,13 +419,13 @@ export const selectStyles = `
 
   /* 尺寸变体 */
   .ew-select--small .ew-select__wrapper {
-    min-height: 28px;
+    min-height: var(--ew-input-height, 28px);
     padding: 0 8px;
   }
 
   .ew-select--small .ew-select__input {
-    min-height: 28px;
-    padding: 4px 0;
+    min-height: var(--ew-input-height, 28px);
+    padding: var(--ew-input-padding-y, 4px) 0;
     font-size: 12px;
   }
 

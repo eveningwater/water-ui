@@ -1170,7 +1170,9 @@ test.describe('Pagination 分页', () => {
 
     await expect(pagination.locator('.ew-pagination__total')).toHaveText('共 200 条')
 
-    await pagination.locator('.ew-pagination__sizes').selectOption('20')
+    const sizes = pagination.locator('.ew-pagination__sizes')
+    await sizes.locator('.ew-select__wrapper').click()
+    await sizes.locator('.ew-select__option').filter({ hasText: '20 条/页' }).click()
     await expect(pagination.locator('.ew-pagination__item').last()).toHaveText('10')
     await expect(page.locator('#fixture-pagination-log')).toHaveText('分页：第 1 页 / 每页 20 条')
 
